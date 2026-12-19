@@ -208,11 +208,13 @@ integration test are each implemented; the mapping is in TESTING.md §6.
 
 ## 9. Windows verification (not run in this phase)
 
-Only Linux was available to Claude. On Windows, from the repository root:
+Only Linux was available to Claude. On Windows, use a **separate worktree** so the Phase 1 working tree (branch
+`phase-1-data-pipeline`, with its local-only records, `artifacts/` and `data/`) is not touched. From the Phase 1
+repository root, after the branch has been fetched:
 
 ```powershell
-git fetch github
-git switch phase-2-simulation
+git worktree add ..\bama-phase2 phase-2-simulation
+cd ..\bama-phase2
 py -3.12 -m venv .venv-p2
 .venv-p2\Scripts\python -m pip install --require-hashes -r requirements\lock-py312-win_amd64.txt
 .venv-p2\Scripts\python -m pip install --no-deps -e .
