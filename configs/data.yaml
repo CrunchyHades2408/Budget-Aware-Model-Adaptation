@@ -1,0 +1,71 @@
+# Phase 1 data configuration (budget_adaptation.data.config validates this file).
+# Approved inputs: universe A-10, sources A-11, range A-12, total-return method A-20, partitions A-21.
+schema_version: 1
+
+paths:
+  data_dir: data          # repo-relative or absolute; env BAMA_DATA_DIR overrides; must be outside OneDrive (A-03)
+  artifacts_dir: artifacts
+
+universe:                 # A-10 (fixed; do not add NTPC or replace TITAN)
+  stocks:
+    - {symbol: ICICIBANK,  yahoo: ICICIBANK.NS,  company: "ICICI Bank",          sector: "Banking"}
+    - {symbol: INFY,       yahoo: INFY.NS,       company: "Infosys",             sector: "IT"}
+    - {symbol: RELIANCE,   yahoo: RELIANCE.NS,   company: "Reliance Industries", sector: "Energy / diversified"}
+    - {symbol: MARUTI,     yahoo: MARUTI.NS,     company: "Maruti Suzuki",       sector: "Automobiles"}
+    - {symbol: SUNPHARMA,  yahoo: SUNPHARMA.NS,  company: "Sun Pharma",          sector: "Pharmaceuticals"}
+    - {symbol: HINDUNILVR, yahoo: HINDUNILVR.NS, company: "Hindustan Unilever",  sector: "FMCG"}
+    - {symbol: BHARTIARTL, yahoo: BHARTIARTL.NS, company: "Bharti Airtel",       sector: "Telecommunications"}
+    - {symbol: TATASTEEL,  yahoo: TATASTEEL.NS,  company: "Tata Steel",          sector: "Metals"}
+    - {symbol: LT,         yahoo: LT.NS,         company: "Larsen & Toubro",     sector: "Capital goods"}
+    - {symbol: TITAN,      yahoo: TITAN.NS,      company: "Titan Company",       sector: "Consumer discretionary"}
+  benchmark: {symbol: NIFTY50, yahoo: "^NSEI", company: "NIFTY 50", sector: "Market benchmark"}
+
+period:                   # A-12
+  start: "2015-01-01"
+  end: latest             # 'latest' = last complete session at retrieval (rule R1); or a YYYY-MM-DD snapshot end
+
+acquisition:
+  method: yfinance        # yfinance (default, brief §4) | chart_api (direct Yahoo chart JSON, raw bytes kept)
+  max_attempts: 5
+  backoff_base_s: 2.0
+  backoff_max_s: 60.0
+  rate_limit_sleep_s: 90.0
+  pause_between_symbols_s: 1.5
+  timeout_s: 30
+  checks:
+    max_start_gap_days: 7        # first row must be within this many days of the requested start
+    max_end_gap_days: 7          # last row must be within this many days of the expected end
+    min_rows_per_year: 230       # NSE has ~245-250 regular sessions a year (+ Yahoo filler rows)
+
+calendar:                 # rules R1-R5 (A-20 step 2; DATASET_FEASIBILITY §6)
+  complete_after_ist: "16:00"   # R1: a same-day row is complete only if retrieved after this time (close 15:30)
+  special_sessions_file: configs/calendar/nse_special_sessions.csv
+  holidays_file: configs/calendar/nse_trading_holidays.csv   # official list (V-04); may be empty
+  suspect_low_volume_ratio: 0.25   # weekday rows with median relative volume below this are flagged
+
+corporate_actions:
+  registry_file: configs/corporate_actions.csv
+  nse_corporate_actions_glob: "raw/nse/corporate_actions/**/*.csv"   # relative to data_dir (optional user files)
+
+nse:
+  raw_glob: "raw/nse/**/*"      # official NSE bhavcopy / index files (user-supplied), relative to data_dir
+
+returns:                  # A-20 / FORECASTING_MODEL_DESIGN §2A.7 tolerances (provisional until checked)
+  tol_price_rel: 5.0e-4
+  tol_index_rel: 1.0e-4
+  tol_factor_log: 1.0e-3        # P-37: |ln implied factor| for return checks and event factors
+  tol_dividend_abs: 0.005       # P-37: Yahoo vs NSE corporate-action dividend amount (INR per share)
+  tol_adjclose_nondiv: 1.0e-4
+  tol_adjclose_div_mult: 1.5
+  tol_adjclose_div_add: 1.0e-4
+  extreme_abs_return: 0.15      # R7: flagged for manual review, never removed
+
+features:
+  set: core18_v1          # FORECASTING_MODEL_DESIGN §1 (proposal; freeze pending P-32)
+
+partitions:               # A-21
+  warmup_sessions: 30
+  initial_pool_end: "2018-12-31"
+  validation_start: "2019-01-01"
+  validation_end: "2021-12-31"
+  test_start: "2022-01-01"

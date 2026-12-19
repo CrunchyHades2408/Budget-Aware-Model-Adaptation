@@ -1,0 +1,32 @@
+# Laptop Linux VM run, split into 4 foreground invocations (shell-call time limit).
+# Note: two earlier background attempts were killed by the shell when the call returned
+# (only the W=250 linear/ridge lines had printed); those partial outputs were discarded.
+$ python pilot_fit_time.py --windows 250,500 --out r_250_500.json
+linear             W=  250 median=     1.16 ms p90=     1.49 ms max/med=1.53
+ridge              W=  250 median=     1.16 ms p90=     1.42 ms max/med=1.46
+random_forest      W=  250 median=   309.74 ms p90=   335.02 ms max/med=1.09
+gradient_boosting  W=  250 median=   270.77 ms p90=   298.63 ms max/med=1.14
+linear             W=  500 median=     1.77 ms p90=     2.13 ms max/med=1.75
+ridge              W=  500 median=     1.36 ms p90=     1.73 ms max/med=1.61
+random_forest      W=  500 median=   469.55 ms p90=   491.95 ms max/med=1.05
+gradient_boosting  W=  500 median=   530.02 ms p90=   546.38 ms max/med=1.24
+$ python pilot_fit_time.py --windows 750,1000 --out r_750_1000.json
+linear             W=  750 median=     1.57 ms p90=     1.98 ms max/med=1.41
+ridge              W=  750 median=     1.52 ms p90=     2.06 ms max/med=1.83
+random_forest      W=  750 median=   729.00 ms p90=   738.18 ms max/med=1.01
+gradient_boosting  W=  750 median=   794.71 ms p90=  1090.84 ms max/med=1.60
+linear             W= 1000 median=     1.59 ms p90=     1.88 ms max/med=1.45
+ridge              W= 1000 median=     1.61 ms p90=     2.08 ms max/med=1.38
+random_forest      W= 1000 median=   933.38 ms p90=   938.24 ms max/med=1.03
+gradient_boosting  W= 1000 median=  1069.88 ms p90=  1298.68 ms max/med=1.22
+$ python pilot_fit_time.py --windows 1500 --out r_1500.json
+linear             W= 1500 median=     2.09 ms p90=     2.64 ms max/med=1.35
+ridge              W= 1500 median=     1.61 ms p90=     1.87 ms max/med=1.29
+random_forest      W= 1500 median=  1482.16 ms p90=  1500.18 ms max/med=1.06
+gradient_boosting  W= 1500 median=  1540.48 ms p90=  1820.17 ms max/med=1.26
+$ python pilot_fit_time.py --windows 2500 --out r_2500.json
+linear             W= 2500 median=     2.97 ms p90=     3.29 ms max/med=1.31
+ridge              W= 2500 median=     2.68 ms p90=     3.14 ms max/med=1.29
+random_forest      W= 2500 median=  3179.47 ms p90=  3279.40 ms max/med=1.05
+gradient_boosting  W= 2500 median=  2612.55 ms p90=  2642.97 ms max/med=1.02
+# merged into results_laptop_vm.json (sha256 a316638803790faa7e9cddf945948fd11d2a47bf309b2332586418ce8cc7935f)

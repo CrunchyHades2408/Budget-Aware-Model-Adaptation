@@ -1,0 +1,10 @@
+date,kind,on_exchange_holiday,source,verification,note
+2019-10-27,muhurat,yes,"Phase 0 probe (Yahoo row on a Sunday); attribution general knowledge",unverified,"weekend: also removed by R2a"
+2020-11-14,muhurat,yes,"Phase 0 probe (Yahoo row on a Saturday); attribution general knowledge",unverified,"weekend: also removed by R2a"
+2025-02-01,budget_day_session,yes,"Phase 0 probe (Yahoo row on a Saturday); presumed Union Budget special session",unverified,"weekend: also removed by R2a"
+2021-11-04,muhurat,yes,"Phase 0 probe (weekday row with low NIFTY volume); Diwali attribution general knowledge",unverified,"confirm with NSE holiday list (V-04)"
+2022-10-24,muhurat,yes,"Phase 0 probe (weekday row with low NIFTY volume); Diwali attribution general knowledge",unverified,"confirm with NSE holiday list (V-04)"
+2024-11-01,muhurat,yes,"Phase 0 probe (weekday row with low NIFTY volume); Diwali attribution general knowledge",unverified,"confirm with NSE holiday list (V-04)"
+2025-10-21,muhurat,yes,"Phase 0 probe (weekday row with low NIFTY volume); Diwali attribution general knowledge",unverified,"confirm with NSE holiday list (V-04)"
+2017-10-19,muhurat,yes,"A-32 (P-36), 2026-12-19: NSE circular CMTR35993 (read as a search snippet; document not on file): Diwali Muhurat 18:30-19:30; real-data build flag (median relative volume 0.152)",unverified,"official NSE holiday list still outstanding (V-04)"
+2018-11-07,muhurat,yes,"A-32 (P-36), 2026-12-19: broker bulletin and press quoting NSE (search snippets): Muhurat session; real-data build flag (median relative volume 0.097)",unverified,"official NSE holiday list still outstanding (V-04)"

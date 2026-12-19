@@ -1,0 +1,237 @@
+# Changelog
+
+All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
+
+## [Repository publication preparation; Phase 2 authorized] — 2026-12-19 19:42 IST
+### Decisions
+- A-34: Phase 2 authorized by the user; implementation not started (entry decisions P-40, P-26 pending).
+- A-35: public GitHub repository from a clean snapshot commit of the signed-off Phase 1 state; the full development
+  history stays local (contains per-record market-value excerpts and local test logs).
+### Docs and repository hygiene (no code, configs, data, manifests, builds or reports changed)
+- README rewritten for new researchers (problem, objectives, BAAP-v1 scope, target, stack, structure, Windows
+  setup, tests, pipeline, data acquisition, status, Phase 1 summary, roadmap, limitations, licence note).
+- `.gitignore`: `artifacts/`, `data/manifests/`, bundles, model files, secrets patterns, Windows/editor files, and
+  the local-only research-record folders (`docs/nse_validation_*`, `docs/test_outputs/`, `docs/phase1_decisions_*`,
+  `docs/archive/`, `docs/figures/`).
+- New `docs/PHASE_1_PROVENANCE.json`: sanitized provenance of the build of record (IDs, versions, SHA-256 of raw
+  files and outputs; no prices, no machine paths).
+- `docs/NSE_VALIDATION_ANALYSIS.md`: per-row appendices A–D moved unchanged to the local record
+  `docs/nse_validation_20261219/NSE_VALIDATION_ANALYSIS_appendices_A-D.md`.
+- `data/README.md`: manifests are local-only (they had never been committed).
+- Spec v1.11 (v1.10 archived), DECISION_LOG, PHASE_STATUS, acceptance and completion reports: Phase 2 authorized.
+- Absolute local paths in docs written as `%USERPROFILE%\...`; the laptop host name removed from the acceptance
+  report (privacy before publication; test fixture strings unchanged).
+
+## [Phase 1 — final documentation consistency cleanup] — 2026-12-19 19:34 IST
+### Docs only (no code, raw data, manifests, builds or validation outputs changed; no new build)
+- PHASE_1_DECISION_AND_ACCEPTANCE_REPORT rewritten for the final state: §1 final build of record and superseded
+  builds labelled; §2 final Windows tests (141/139/2/0) and A-32 changes Windows-tested; §4 final-build figures
+  primary (superseded figures as historical comparison); §6 completed calendar-change and rebuild record (U-07
+  CLOSED); §7 evidence as a continuing backlog; §8 all criteria met with limitation references; pending-sign-off
+  paragraph replaced by the A-33 approval; §9 Phase 2 boundary.
+- DATA_QUALITY_REPORT: final figures in §4; §3 builds labelled superseded; no "unsigned gate" or "rebuild
+  outstanding" statement left. DECISION_LOG: phase table COMPLETED, V-01/V-03, U-05/U-07 CLOSED, P-40 as a
+  Phase 2 entry decision. Spec status line, README, DATA_CARD header, TEST_CASES, PHASE_1_COMPLETION_REPORT,
+  PHASE_1_REAL_DATA_REVIEW and NSE_VALIDATION_ANALYSIS headers aligned with A-33 (historical text marked).
+
+## [Phase 1 — COMPLETED (A-33)] — 2026-12-19
+### Sign-off
+- User sign-off 19:29 IST with explicit acceptance of the data-quality limitations (A-33). Final build of record
+  `build-20261219T135331Z-b39f2445` (pipeline 1.1.2, commit `08d5a3f`, Windows 11, Python 3.12.10; 141 tests:
+  139 passed, 2 skipped, 0 failed); 2,944 sessions; 29,440 stock and 2,944 NIFTY return records; 27,587 usable
+  origins. Integrity re-checked by Claude (hashes, `builds.jsonl`, equality with the Linux verification build).
+- Evidence backlog U-01, U-02a–c, U-03, U-06 kept open and disclosed as continuing research work; U-07 closed.
+### Added
+- P-40 (pending; future work, a Phase 2 entry decision, not a Phase 1 blocker): build-ID suffix differs by OS because the config CSVs are checked out with CRLF on Windows;
+  data outputs identical. Windows test log and rebuild transcript copied to `docs/test_outputs/windows_20261219/`.
+### Docs
+- Spec v1.10 (v1.9 archived; Phase 1 COMPLETED); DECISION_LOG A-33, §8 signed off, U-07 closed, P-40;
+  DATA_QUALITY_REPORT §4; CORPORATE_ACTION_AUDIT; PHASE_1_COMPLETION_REPORT (status COMPLETE);
+  PHASE_1_DECISION_AND_ACCEPTANCE_REPORT §0, §9; PHASE_STATUS.
+### Not changed
+- Code, configs, raw data, earlier builds, reports and manifests. Phase 2 not started.
+
+## [Phase 1 — decisions A-29–A-32 and acceptance report] — 2026-12-19
+### Decisions (user, 19:06 IST)
+- A-29 (P-33): return tolerances frozen unchanged (Adj Close 1e-4 ordinary; 1.5·a·(|r|+a)+1e-4 dividend); the
+  message's literal wording would have failed all 152 dividend days, so it was clarified with the user first.
+  NSE |ln factor| ≤ 1e-3 (A-24) documented as a separate check.
+- A-30 (P-34): calendar provisional; official NSE holiday list outstanding (U-06); stated as a limitation.
+- A-31 (P-35): NIFTY gaps stay excluded (no NSE substitution, no fill); 1,049 origins excluded; supersedes the
+  Phase 0 R5 recovery proposal.
+- A-32 (P-36): `configs/calendar/nse_special_sessions.csv` + 2017-10-19 and 2018-11-07 (not present before);
+  2017-07-10 kept regular.
+### Changed
+- Pipeline 1.1.2: referenced config files (calendar lists, registry) hashed into the build ID and listed in the
+  manifest (`config_files`). Found because the A-32 build first got the same ID suffix as the build of record.
+  Test `test_calendar_file_change_changes_build_hash`. 141 tests: 139 pass, 2 skipped (Linux).
+- `scripts/phase1_nse_rebuild.ps1 -SkipValidate`.
+### Builds
+- Windows build of record `build-20261219T132239Z-3b809033` (commit `ecc8923`, 138 passed / 2 skipped on
+  Windows) and NSE report `20261219T132236Z` reviewed and recorded.
+- A-32 verification build `build-20261219T134146Z-a2638320` (cloud): 2,944 sessions, 29,440 stock returns,
+  27,587 usable origins; Windows rebuild pending at that time (U-07 — closed 19:27 IST, see the entry above).
+### Docs
+- New `docs/PHASE_1_DECISION_AND_ACCEPTANCE_REPORT.md`; spec v1.9 (v1.8 archived); DECISION_LOG A-29–A-32,
+  V-02 closed, V-04 → U-06, user actions U-01–U-07; DATA_QUALITY_REPORT §3.5–3.7; CORPORATE_ACTION_AUDIT;
+  NSE_VALIDATION_ANALYSIS §8; PHASE_1_COMPLETION_REPORT; PHASE_STATUS; TEST_CASES; DATASET_FEASIBILITY R5 note.
+- Correction: the calendar removed 9 rows (not 11) in the first real build (PHASE_1_REAL_DATA_REVIEW, DQ §3.1).
+### Not changed
+- Raw data, earlier reports and builds, NSE evidence rules, return formula, features, partitions.
+
+## [Phase 1 — canonical provenance paths (A-28)] — 2026-12-19
+### Fixed
+- Windows rebuild of `a1f7f34` failed `test_nse_evidence_labels_records_p37_p38`: `nse_source_file` was serialized
+  with `str(p.relative_to(root))`, i.e. backslashes on Windows. All serialized paths now go through
+  `utils/paths.posix_relpath` (pipeline) / `posix_rel` (tool): relative, '/'-separated, never absolute.
+  Affected writers: `nse.load_nse_files` (evidence `nse_source_file`, manifest `adjust.nse_files`),
+  `corporate_actions.load_nse_corporate_actions` (was writing the **absolute** path; now relative, plus SHA-256),
+  NSE tool fetch manifests (Yahoo and NSE), `nse_files`, `yahoo_files`.
+- Registry `document_path` validated as relative '/' path (`check_relative_posix`, both parsers).
+### Tests
+- Integration assertion split into independent checks (prefix `raw/nse/manual/`, no backslash, SHA-256 =
+  64 lowercase hex characters, manifest paths, SHA-256 re-verified against the raw files).
+- `tests/unit/test_provenance_paths.py` (18 tests; Windows-style paths via `PureWindowsPath`, runs on any OS).
+  140 tests: 138 pass, 2 skipped (Linux). **Not yet run on Windows** at that time (later passed on Windows:
+  `ecc8923` 138 passed; final `08d5a3f` 139 passed).
+### Versions
+- Pipeline 1.1.1, NSE tool 1.1.1. Spec v1.8 (v1.7 archived); DECISION_LOG A-28; DATA_SCHEMA path convention.
+### Not changed
+- Raw data, source hashes, file locations and resolution, earlier manifests/reports/builds, methodology.
+
+## [Phase 1 — approved NSE corrections A-24–A-27 implemented] — 2026-12-19
+### Changed (methodology, approved by the user 11:28 IST)
+- A-24 (P-37): NSE evidence judged on the daily return; price level/volume as diagnostics; `UNEXPLAINED_BASIS`
+  flag; previous-close field used only when no removed calendar row lies in between; dividend days UNVERIFIED
+  without an independent amount check; event days against official factors only. B-09 superseded.
+- A-25 (P-38): registry schema v2 (`configs/corporate_actions.csv`: entitlements, issue prices, factor method,
+  reference/discovered prices, source class, evidence status, document path + SHA-256); VERIFIED events need the
+  original NSE document on file; press/broker sources are corroboration only.
+- A-26 (P-39): "CNX Nifty" = NIFTY 50 in both parsers; original label kept as provenance.
+- A-27: TATASTEEL 2018-01-31 MISSING_EVENT_MISMATCH; RELIANCE 2023-07-20 MISSING_UNVERIFIED_EVENT pending U-03.
+### Added
+- `tests/unit/test_nse_p37_p38_p39.py` (T1–T10, previous-close field, rights factor, provenance, alias, basis,
+  regression); integration tests for P-37/P-38; tool self-test extended (13 checks). 122 tests: 120 pass, 2 skipped.
+- `nse_evidence.csv` provenance/diagnostic columns; `corporate_action_registry_checks.csv`; audit §2a; stock and
+  NIFTY status tables separated in the data-quality report. Pipeline 1.1.0; NSE tool 1.1.0 (`legacy_status` kept).
+- `scripts/phase1_nse_rebuild.ps1` (new NSE report + new build from the existing download; preservation check).
+- docs/nse_validation_20261219/implementation/ (verification JSON, status lists, tool-1.1 report, build reports);
+  docs/test_outputs/phase1_p37_p38_p39/.
+### Docs
+- Spec v1.7 (v1.6 archived); DECISION_LOG (A-24–A-27, U-01–U-05); DATA_QUALITY_REPORT §3; CORPORATE_ACTION_AUDIT;
+  NSE_VALIDATION_ANALYSIS §7; PHASE_1_COMPLETION_REPORT; TEST_CASES_PHASE1; DATA_SCHEMA; FORECASTING_MODEL_DESIGN
+  §2A; tool README §6–7.
+### Not changed
+- Raw data, the v1.0 NSE report, the first build, the return formula, features, partitions. Phase 1 not complete.
+
+## [Phase 1 — NSE sample validation analysed] — 2026-12-19
+### Added
+- docs/NSE_VALIDATION_ANALYSIS.md (+ docs/nse_validation_20261219/*.csv): all 70 non-OK rows explained; event
+  factors vs official factors; P-37 dry run and tests T1–T10.
+### Changed
+- DECISION_LOG: B-09 assumption recorded as false; P-37 revised; P-38, P-39 added; V-01–V-03 partly done.
+  No code, config, raw data or dataset changed.
+
+## [Phase 1 — real-data build reviewed] — 2026-12-19
+### Added
+- docs/PHASE_1_REAL_DATA_REVIEW.md: independent check of `build-20261219T050900Z-798cf288` (hashes, statuses,
+  NIFTY gaps, special sessions, features/leakage, 27,607 origins, corporate actions).
+### Changed
+- DECISION_LOG: V-05 and V-10 resolved; P-35 (NIFTY gaps vs A-11), P-36 (two Muhurat dates), P-37 (NSE check
+  fix for Yahoo rights/demerger adjustments) added; §8 updated. No code, config or data changed.
+
+## [Phase 1 — data pipeline (in progress)] — 2026-12-19 (branch `phase-1-data-pipeline`)
+### Added
+- Package `budget_adaptation`, with `data/` (config, sources yfinance/chart_api, write-once raw store and manifests,
+  response checks, acquisition with retries, quality checks, calendar R1–R3, cleaning R4–R5, corporate actions,
+  NSE evidence, total returns with statuses, partitions, pipeline, reports, diagnostics, CLI `bama-data`),
+  `features/core.py` (core18_v1) and `utils/`.
+- `configs/data.yaml`, `configs/corporate_actions.csv` (12 events with sources), `configs/calendar/*`.
+- Tests: 83 (unit, integration, leakage); `docs/TEST_CASES_PHASE1.md`; output in `docs/test_outputs/`.
+- `requirements/lock-py312-win_amd64.txt` (hash-pinned; B-11); `scripts/phase1_run.ps1` / `.sh`.
+- Docs: DATA_ACQUISITION, DATA_SCHEMA, DATA_QUALITY_REPORT, CORPORATE_ACTION_AUDIT, PHASE_1_COMPLETION_REPORT,
+  `data/README.md`.
+### Changed
+- Spec 1.5 → 1.6 (v1.5 archived): Phase 1 status; implemented structure. No methodology change.
+- DECISION_LOG: Phase 1 in progress; B-04–B-11; P-32–P-34; V-03, V-05 updated; V-10 added; §8 sign-off conditions.
+- FORECASTING_MODEL_DESIGN §2A.6: event count corrected from ≤ 10 to 12; §2A.7 implementation note.
+- NSE validation tool: 4 rights ex-dates (A) and 8 dates (B) added to `sample_dates.csv`; README §1, §3.4–3.6, §6.
+- DATASET_FEASIBILITY §12, DATA_CARD, TESTING, PHASE_STATUS, README, SOFTWARE_ARCHITECTURE updated.
+- `pyproject.toml`: version 0.1.0, `bama-data` script, `network` marker; the deprecated license table is replaced
+  by a comment (license still undecided).
+### Fixed
+- Spec change-history table: blank lines that split the table (left by earlier edits) removed.
+
+## [Repository relocation recorded] — 2026-12-18 (17:19 IST request)
+### Changed
+- Spec 1.4 → 1.5 (v1.4 archived): repository location `%USERPROFILE%\projects\budget-aware-model-adaptation\`; A-03 retained and satisfied.
+- DECISION_LOG: V-07 RESOLVED, C-01 RESOLVED, B-01 location, §7 all prerequisites met except Phase 1 instructions.
+- SOFTWARE_ARCHITECTURE §1, ADR-001, NSE tool README path, PHASE_STATUS, PHASE_0_COMPLETION_REPORT §O.6.
+
+## [Approvals D-04, D-10, B-02b, P-31] — 2026-12-18 (17:02 IST request)
+### Changed
+- PROJECT_SPECIFICATION.md 1.3 → 1.4 (v1.3 archived): A-20–A-23 recorded; exact return formula in §4.5; approved
+  partitions in §6.2; detector baseline in §5.3.
+- FORECASTING_MODEL_DESIGN §2A approved, with new §2A.7 (exact formula, step-by-step procedure, status codes,
+  tolerances). Correction: the Adj Close cross-check tolerance was mis-stated as second order; now
+  ≈ a|r| + a² with a 1e-4 rounding floor (found while writing §2A.7).
+- §5 approved; DECISION_LOG (A-20–A-23, §7 prerequisite table, V-07 user-reported/unverified, P-18 non-blocking).
+- EXPERIMENTAL_PROTOCOL, ARCHITECTURE_DECISIONS (ADR-005, ADR-019 accepted), SOFTWARE_ARCHITECTURE, DATASET_FEASIBILITY,
+  DATA_CARD, SYNTHETIC_DRIFT_DESIGN, ADAPTATION_POLICY_DESIGN, BUDGET_MANAGER_DESIGN, PHASE_STATUS, README,
+  PHASE_0_COMPLETION_REPORT §O.
+### Not changed
+- Later-phase decisions (D-05–D-09, D-11, D-12, P-13–P-26 except P-23/25/27–31) remain pending.
+
+## [Final Phase 0 decisions] — 2026-12-18 (16:42 IST request)
+### Added
+- `tools/nse_validation/`: standalone, standard-library NSE sample-validation procedure (README, sample_dates.csv,
+  nse_validate.py with selftest / fetch-yahoo / plan / download-nse / validate). Self-tested on synthetic files
+  only; no real NSE data downloaded.
+- FORECASTING_MODEL_DESIGN §2A: D-04 recommendation (explicit total return; event validation; leakage rules).
+- DATASET_FEASIBILITY §5A: Phase 0 findings restricted to the approved 2015+ window.
+- ADR-018 (accepted), ADR-019 (proposed). Spec archive v1.1 and v1.2.
+### Changed
+- PROJECT_SPECIFICATION.md 1.2 → 1.3: D-01, D-02, D-03, Python 3.12, NSE procedure, dashboard boundaries and the
+  five-strategy core approved (A-10–A-19).
+- DECISION_LOG.md restructured into phase completion / approved / delegated / pending / blocked / superseded;
+  B-02 split into B-02a (approved) and B-02b (pending).
+- D-10 recommendation revised for 2015+ (warm-up / initial pool → 2018 / validation 2019–2021 / test 2022→).
+- EXPERIMENTAL_PROTOCOL: five core strategies; the two detector variants merged into one baseline with
+  validation-selected detector (P-31); run counts and compute estimate revised.
+- BUDGET_MANAGER_DESIGN: K rule and provisional values 10 / 20 / 59; pilot-implied B values recomputed.
+- SYNTHETIC_DRIFT_DESIGN, ADAPTATION_POLICY_DESIGN, LITERATURE_REVIEW, SOFTWARE_ARCHITECTURE, PHASE_STATUS,
+  PHASE_0_COMPLETION_REPORT, TESTING, DATA_CARD, README updated for consistency.
+### Not changed
+- BAAP-v1 design, research questions, hypotheses, all Phase 0 evidence.
+
+## [Scope clarification] — 2026-12-18 (16:37 IST request)
+### Changed
+- PROJECT_SPECIFICATION.md 1.1 → 1.2: research engine = primary deliverable (Phases 1–6), dashboard = supporting
+  local read-only Streamlit viewer (Phase 7); explicit non-goals (no commercial product, auth, production backend,
+  REST APIs, cloud, complex DB, unnecessary frontend); main contribution = BAAP-v1 development and evaluation; phase
+  titles aligned to the user's roadmap; new §10.4 engine–dashboard output contract; Phase 5/6/7 deliverables and
+  gates updated.
+- SOFTWARE_ARCHITECTURE.md: `reporting` module, read-only `RunReader`/`RunIndex`, dashboard as a Part 2 consumer,
+  §11 output contract, §12 non-goals.
+- EXPERIMENTAL_PROTOCOL.md §8: `events.parquet`, `results/index.csv`, aggregate tables, static figures.
+- ARCHITECTURE_DECISIONS.md: ADR-014, ADR-015 (accepted), ADR-016, ADR-017 (proposed).
+- DECISION_LOG.md: A-07–A-09 (approved), P-27–P-30 (pending), P-21 re-centred on the algorithm.
+- PHASE_STATUS.md, README.md, TESTING.md, RESEARCH_FORMULATION.md §4, pyproject.toml (`dashboard` extra = streamlit only).
+### Not changed
+- BAAP-v1 design, research questions and hypotheses, data and model proposals, budget design, phase order, all
+  Phase 0 evidence.
+
+## [Phase 0] — 2026-12-18
+### Added
+- Phase 0 design documents: ZEROTH_REVIEW_RECONCILIATION, RESEARCH_FORMULATION, LITERATURE_REVIEW,
+  DATASET_FEASIBILITY, DATA_CARD (draft), SYNTHETIC_DRIFT_DESIGN, FORECASTING_MODEL_DESIGN,
+  ADAPTATION_POLICY_DESIGN (BAAP-v1), BUDGET_MANAGER_DESIGN, EXPERIMENTAL_PROTOCOL, SOFTWARE_ARCHITECTURE,
+  ARCHITECTURE_DECISIONS (ADR-001…013), DECISION_LOG, PHASE_STATUS, TESTING, PHASE_0_COMPLETION_REPORT.
+- `phase0_feasibility/`: Yahoo browser probe + results (D-01/D-03), pilot fit-time script + results on two
+  machines (D-06), hard-stop watchdog probe (D-07), dependency checks (River API, Windows wheels).
+- Repository skeleton: README.md, .gitignore, pyproject.toml (dependency declaration only).
+- Original proposal preserved at docs/proposal/; specification v1.0 archived at docs/archive/.
+### Changed
+- PROJECT_SPECIFICATION.md 1.0 → 1.1: records user-approved decisions A-01…A-05 only (see its change history).
+### Not changed
+- Research question, target, market, model set, baselines, budget constraints, phase order, acceptance gates.

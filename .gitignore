@@ -1,0 +1,66 @@
+# --- data (raw data may not be redistributable; all data regenerable by scripts) ---
+data/raw/
+data/processed/
+data/synthetic/
+!data/README.md
+
+# --- generated outputs (kept locally, never published) ---
+results/
+artifacts/
+data/manifests/
+*.bundle
+*.pkl
+*.joblib
+*.pt
+*.ckpt
+
+# --- local-only research records (per-record market values, machine paths, superseded drafts) ---
+docs/nse_validation_*/
+docs/test_outputs/
+docs/phase1_decisions_*/
+docs/archive/
+docs/figures/
+
+# --- Phase 0 pilot scratch (keep scripts, results JSON/CSV and logs; ignore caches) ---
+phase0_feasibility/**/__pycache__/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+pip-wheel-metadata/
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+.env.*
+*.pem
+*.key
+.python-version
+
+# --- tooling ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.swp
+*.tmp
+*.log
+!phase0_feasibility/**/log_*.txt
+
+# --- OS ---
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# --- yfinance local cache ---
+py-yfinance/
+data/logs/

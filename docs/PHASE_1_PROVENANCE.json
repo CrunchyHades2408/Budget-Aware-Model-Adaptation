@@ -1,0 +1,393 @@
+{
+ "description": "Sanitized provenance of the Phase 1 build of record (A-33). Hashes and identifiers only: no prices, no machine paths. Data files themselves are not published.",
+ "build_id": "build-20261219T135331Z-b39f2445",
+ "download_id": "yahoo-yfinance-20261219T050833Z",
+ "pipeline_version": "1.1.2",
+ "created_utc": "2026-12-19T13:53:31+00:00",
+ "code_commit": "08d5a3fe91797bc714d62ea0379281ac2c295799 (development history; the public repository starts from a snapshot of the signed-off state)",
+ "config_hash": "7f54a3199132",
+ "config_files_sha256_as_checked_out_on_windows": [
+  {
+   "file": "configs/calendar/nse_special_sessions.csv",
+   "sha256": "f5e52e3dc6bc17495269f68332227de2c9e43bd869a0fd63a3c70bc66bfed7a4"
+  },
+  {
+   "file": "configs/calendar/nse_trading_holidays.csv",
+   "sha256": "fc7e54e38286b16283c2a56f73311bdb944911cc8b6d2ded7786568f1983c397"
+  },
+  {
+   "file": "configs/corporate_actions.csv",
+   "sha256": "07b5897ef88c89d3b16f4080ae3a41e1eea326d69be0f3421225b7a12a035be8"
+  }
+ ],
+ "config_files_note": "Windows checkout converts LF to CRLF, so these hashes differ from a Linux checkout of the same files (P-40).",
+ "environment": {
+  "python": "3.12.10",
+  "implementation": "CPython",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "packages": {
+   "numpy": "2.5.5",
+   "pandas": "3.1.2",
+   "pydantic": "2.14.4",
+   "pyyaml": "6.0.5",
+   "yfinance": "1.9.0",
+   "matplotlib": "3.11.2",
+   "scipy": "1.18.1",
+   "pytest": "9.2.0"
+  }
+ },
+ "tests": {
+  "collected": 141,
+  "passed": 139,
+  "skipped": 2,
+  "failed": 0,
+  "note": "2 skipped = live-network tests (BAMA_NETWORK_TESTS unset)"
+ },
+ "nse_validation_report_of_record": "artifacts/nse_validation/reports/20261219T132236Z (local only; NSE tool 1.1.1, 60 official NSE files)",
+ "build_outputs_sha256": {
+  "raw_quality_issues.csv": "35ded8f1c0a7441e92a864a24a5f40bf451732657a820f2f5acd68cb190347eb",
+  "calendar.csv": "7a06bc6b96fbb9759991c2ca077e795608620376b15567e32ea7fbb280eee7b7",
+  "clean_panel.csv": "6acefc284102adc6e788921d311a00c815e08f14673b373f87caaf7279c5bb38",
+  "exclusions.csv": "e37ba803fa96a895915933f0541750e511027b30088fad9eaf3e68ed2dbee482",
+  "aligned_sessions.csv": "7ed0548c37f907945c9816373e7b210e00a2e4fab9687d77ecf91b2f3d69342a",
+  "corporate_action_events.csv": "4a973fea93690326150f3e28defa42730ab3b8a1da50d3544b65449a44ea45f1",
+  "session_event_classes.csv": "51b6755bf801d208cb3d36f87b2a543a1deb601d3057d77b6258deafe90adc14",
+  "corporate_action_crosscheck.csv": "6203933dfa74035e04e62e9278fb3f99750a0fa8c5f884a237c44d0e2530938b",
+  "nse_evidence.csv": "01d3ff17a12c19144373cf2c12da725d5c3650565e6c9cf8cc4b746a112036d0",
+  "corporate_action_registry_checks.csv": "7e7e99952ecb0000a76aaedbd2be15215d2e8a3b389fa0c851c34b5d226dc8e6",
+  "returns.csv": "9c85a378c2c85de02eaaa3b2932cfcadea4ac6fcb3e8462c07a4addd2be937e0",
+  "nifty.csv": "546f5d1a8d615b10b21d960e8227e2873c7ccfce1905337d2e55b9f45c4e71b7",
+  "features.csv": "8bca5efb23bc75e1ed57363d59539927471f0e998f7c423567a8bbd76ffe4607",
+  "feature_specs.json": "7024d52b7e2c2eeb553c6de6ca8c8e1be92592273c23ffcbab2f8b55a5948237",
+  "partitions.json": "c082c3200a33ceba654a80a7d311f82624a4ab23d55b97fbba0f87377f84cc8a"
+ },
+ "raw_download_files": {
+  "ICICIBANK": {
+   "rows": 2955,
+   "actual_start": "2015-01-01",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:37+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/ICICIBANK/bars.csv",
+     "bytes": 357756,
+     "sha256": "5d2a125c595f408111693d0804762d166956546754885c92657b1ed30a8d0c78"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/ICICIBANK/dividends.csv",
+     "bytes": 363,
+     "sha256": "f3f7c620aa6656cead625822298f8f1d640c66e7649439f7d3d1615e779aa4c6"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/ICICIBANK/meta.json",
+     "bytes": 1287,
+     "sha256": "87bb51598c1e7535e02ff293cc6118207a0647fb526a62e6f880937068a7e66c"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/ICICIBANK/splits.csv",
+     "bytes": 48,
+     "sha256": "c5c638684a5d3831c6970d1c72b5066e14deaeed48d5049653dd70f544da4434"
+    }
+   ]
+  },
+  "INFY": {
+   "rows": 2955,
+   "actual_start": "2015-01-01",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:39+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/INFY/bars.csv",
+     "bytes": 340312,
+     "sha256": "d4c72bf55a9a46a74bfcf2b926b9134cc181e802f4db45e604253be21e266231"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/INFY/dividends.csv",
+     "bytes": 787,
+     "sha256": "4c4596408527cd54aac0dbae736a22c699f3534ece3aad56b0fd4a8fb80c677a"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/INFY/meta.json",
+     "bytes": 1276,
+     "sha256": "c0cc42ef27b223a0149ee568c8a630ba7586b37d685649671f40ad8fdb403821"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/INFY/splits.csv",
+     "bytes": 78,
+     "sha256": "ea833f9c09ca87485c65c5b01aa9a551d19942261c1f3edc4670423fe830ab39"
+    }
+   ]
+  },
+  "RELIANCE": {
+   "rows": 2955,
+   "actual_start": "2015-01-01",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:42+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/RELIANCE/bars.csv",
+     "bytes": 378129,
+     "sha256": "81f67768ad49b02b0593e1fab1170f2c33e63bd274a42353faa417c151ce9b67"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/RELIANCE/dividends.csv",
+     "bytes": 400,
+     "sha256": "2ad592c5140ab31ba47898f4b6c457c8e2f1a75794a23034d8e32180245a77a0"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/RELIANCE/meta.json",
+     "bytes": 1301,
+     "sha256": "506b3294d90e839549eca53b136fe244de2ba1b5703463fc678b396b9cbf859a"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/RELIANCE/splits.csv",
+     "bytes": 78,
+     "sha256": "4a31f01a5381e304740c4b06648174f4da046d866a0f7b5ca68d08552e74228a"
+    }
+   ]
+  },
+  "MARUTI": {
+   "rows": 2955,
+   "actual_start": "2015-01-01",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:44+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/MARUTI/bars.csv",
+     "bytes": 300591,
+     "sha256": "98158be2ac6910871b55f1b1a2075d9e09bab619efcdc5e3a22f62edc302cfc3"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/MARUTI/dividends.csv",
+     "bytes": 390,
+     "sha256": "11f17269819746283c69393b4ec19476c61ad52a39d6ef43f06f4224c82c584f"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/MARUTI/meta.json",
+     "bytes": 1304,
+     "sha256": "c51add80ac15be4bb2275ccc1dfa763e61eb504b27ea5fdbbbc77d6982ac65de"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/MARUTI/splits.csv",
+     "bytes": 18,
+     "sha256": "715570ce4f942dbe3553268e368388ce2089514b49ddf36b6dacd8bd635f6453"
+    }
+   ]
+  },
+  "SUNPHARMA": {
+   "rows": 2955,
+   "actual_start": "2015-01-01",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:46+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/SUNPHARMA/bars.csv",
+     "bytes": 339506,
+     "sha256": "5297aac27158c8ddee5a3ac1566ca5fa62b625f584df596aa8af09f9fc9ffdf8"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/SUNPHARMA/dividends.csv",
+     "bytes": 588,
+     "sha256": "074dfc1ea60fa9cd980002b4af0a23a1357002970fd4310be202c0b6ac12135f"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/SUNPHARMA/meta.json",
+     "bytes": 1312,
+     "sha256": "c2810597518ffa720b07e96f756961407134de0ca25e7a0889369d4e5aae48fb"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/SUNPHARMA/splits.csv",
+     "bytes": 18,
+     "sha256": "715570ce4f942dbe3553268e368388ce2089514b49ddf36b6dacd8bd635f6453"
+    }
+   ]
+  },
+  "HINDUNILVR": {
+   "rows": 2955,
+   "actual_start": "2015-01-01",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:48+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/HINDUNILVR/bars.csv",
+     "bytes": 331633,
+     "sha256": "0a77690776923bd6ee0b2d96473f72a5c3fc35aff18cce0e7455cfb2d745ce86"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/HINDUNILVR/dividends.csv",
+     "bytes": 783,
+     "sha256": "a62e36addf71b2040476e11048b754696a361b3a1a75ad363e0747e1c684e71e"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/HINDUNILVR/meta.json",
+     "bytes": 1300,
+     "sha256": "64964d14f7501c84d1b219824627bd7041534d857e75b70a05ef85c4f3d88c20"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/HINDUNILVR/splits.csv",
+     "bytes": 18,
+     "sha256": "715570ce4f942dbe3553268e368388ce2089514b49ddf36b6dacd8bd635f6453"
+    }
+   ]
+  },
+  "BHARTIARTL": {
+   "rows": 2955,
+   "actual_start": "2015-01-01",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:50+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/BHARTIARTL/bars.csv",
+     "bytes": 368442,
+     "sha256": "4cbf674095858999b401cfa7cede4ac73395d9592c15f878d5b482161b4c599d"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/BHARTIARTL/dividends.csv",
+     "bytes": 411,
+     "sha256": "769480a53766921c6092a2830c7e291af2a286d6c1cbb236aba800914a64bbed"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/BHARTIARTL/meta.json",
+     "bytes": 1299,
+     "sha256": "17803701933aa3ca386eec980fe65aeb77dcb06ee166b90e48a209e82dafdc2f"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/BHARTIARTL/splits.csv",
+     "bytes": 18,
+     "sha256": "715570ce4f942dbe3553268e368388ce2089514b49ddf36b6dacd8bd635f6453"
+    }
+   ]
+  },
+  "TATASTEEL": {
+   "rows": 2955,
+   "actual_start": "2015-01-01",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:52+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/TATASTEEL/bars.csv",
+     "bytes": 382441,
+     "sha256": "aa0c8f54085e93effbb2f2f0ea076fde4e4bf9b8dc048036dd7c36a19e2c8b4a"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/TATASTEEL/dividends.csv",
+     "bytes": 390,
+     "sha256": "e6ca0a1a9d490aed7d7ce1e5a438d450074a79c9a40c02cefc871f0fe2216e78"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/TATASTEEL/meta.json",
+     "bytes": 1285,
+     "sha256": "da812a77840c6aa7ae25a55fffad34f4cfd76cf3904b40e7e0b6e2ad537aed8d"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/TATASTEEL/splits.csv",
+     "bytes": 49,
+     "sha256": "0d8bc5b72b6444d658fc15c58ad9f995a0013b55a7d6bfee6cc8213de1f80c32"
+    }
+   ]
+  },
+  "LT": {
+   "rows": 2955,
+   "actual_start": "2015-01-01",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:54+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/LT/bars.csv",
+     "bytes": 340378,
+     "sha256": "34cce23bd05fc25b2133fddeb0b75b422be61b2495ac34a46bfa07b643495ee2"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/LT/dividends.csv",
+     "bytes": 489,
+     "sha256": "936d0c3fafbe89871d3639cd1f268e9e8d50c09fbe8d49e6b6d633b054693dfe"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/LT/meta.json",
+     "bytes": 1288,
+     "sha256": "d9bdc39e96c69d9f5bf4a8c82f9bffc7440a1b6b068822a2402184c3d32d0754"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/LT/splits.csv",
+     "bytes": 48,
+     "sha256": "237710a391648349fbb87411330482cab0637632b1c8e02be6ddcef389fe48a4"
+    }
+   ]
+  },
+  "TITAN": {
+   "rows": 2955,
+   "actual_start": "2015-01-01",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:56+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/TITAN/bars.csv",
+     "bytes": 331412,
+     "sha256": "76bec93f539fae16252ce0e78d0a9dc67eab25564525802e9e24f4f681fcfd22"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/TITAN/dividends.csv",
+     "bytes": 380,
+     "sha256": "ce2960fd949527d5d8ab737a73d26d670aece66d1288b27f323a6b8b7544d2b6"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/TITAN/meta.json",
+     "bytes": 1292,
+     "sha256": "db6ca11257921072db5a5980910effc86560ccdde19e7286c0e5e7cf8d615007"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/TITAN/splits.csv",
+     "bytes": 18,
+     "sha256": "715570ce4f942dbe3553268e368388ce2089514b49ddf36b6dacd8bd635f6453"
+    }
+   ]
+  },
+  "NIFTY50": {
+   "rows": 2954,
+   "actual_start": "2015-01-02",
+   "actual_end": "2026-12-18",
+   "retrieved_utc": "2026-12-19T05:08:58+00:00",
+   "raw_files": [
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/NIFTY50/bars.csv",
+     "bytes": 333580,
+     "sha256": "fc277896184a6a908d6e660cacae59f8ec4cf174c8a7e4fe698b7e7229e4ae33"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/NIFTY50/dividends.csv",
+     "bytes": 15,
+     "sha256": "0749d681052b8a2beecda0399483a22b88787825f5b22db43b264230b3f48f8e"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/NIFTY50/meta.json",
+     "bytes": 1263,
+     "sha256": "376379eccfd1f9294410275ce325e1f2b5ed98b723ef3aade22325918a2aa5d5"
+    },
+    {
+     "file": "raw/yahoo/yahoo-yfinance-20261219T050833Z/NIFTY50/splits.csv",
+     "bytes": 18,
+     "sha256": "715570ce4f942dbe3553268e368388ce2089514b49ddf36b6dacd8bd635f6453"
+    }
+   ]
+  }
+ },
+ "summary": {
+  "regular_sessions": 2944,
+  "stock_return_records": 29440,
+  "nifty_return_records": 2944,
+  "usable_forecast_origins": 27587,
+  "stock_status": {
+   "VERIFIED": 270,
+   "UNVERIFIED": 29126,
+   "MISSING_DATA": 32,
+   "MISSING_UNVERIFIED_EVENT": 11,
+   "MISSING_EVENT_MISMATCH": 1
+  },
+  "nifty_status": {
+   "VERIFIED": 13,
+   "UNVERIFIED": 2919,
+   "MISSING_DATA": 12
+  }
+ }
+}

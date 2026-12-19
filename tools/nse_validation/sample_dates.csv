@@ -1,0 +1,42 @@
+date,priority,category,note
+2016-06-15,A,normal,ordinary mid-month Wednesday session
+2019-05-15,A,normal,ordinary mid-month Wednesday session
+2023-06-14,A,normal,ordinary mid-month Wednesday session
+2025-06-11,A,normal,ordinary mid-month Wednesday session
+2015-06-15,A,corporate_action,INFY 1:1 bonus (Yahoo split event 2:1)
+2022-07-28,A,corporate_action,TATASTEEL 10:1 split (Yahoo split event 10:1)
+2023-07-20,A,corporate_action,RELIANCE / Jio Financial demerger (special pre-open session); Yahoo adjustment unverified
+2024-10-28,A,corporate_action,RELIANCE 1:1 bonus (Yahoo split event 2:1)
+2025-03-18,A,yahoo_defect,19 of 20 stocks frozen with zero volume on Yahoo while NIFTY moved
+2016-08-12,A,yahoo_defect,NIFTY close null on Yahoo on an ordinary trading day
+2024-11-01,A,special_session,weekday Diwali Muhurat session present on Yahoo as an ordinary row
+2015-03-18,B,normal,ordinary mid-month Wednesday session
+2017-11-22,B,normal,ordinary mid-month Wednesday session
+2018-09-26,B,normal,ordinary mid-month Wednesday session
+2020-02-12,B,normal,ordinary mid-month Wednesday session
+2021-08-18,B,normal,ordinary mid-month Wednesday session
+2026-11-18,B,normal,ordinary mid-month Wednesday session
+2017-06-20,B,corporate_action,ICICIBANK 1:10 bonus (Yahoo split event 11:10)
+2017-07-13,B,corporate_action,LT 1:2 bonus (Yahoo split event 3:2)
+2017-09-07,B,corporate_action,RELIANCE 1:1 bonus (Yahoo split event 2:1)
+2018-09-04,B,corporate_action,INFY 1:1 bonus (Yahoo split event 2:1)
+2015-08-12,B,yahoo_defect,MARUTI frozen with zero volume on Yahoo while NIFTY moved
+2018-01-01,B,yahoo_defect,NIFTY close null on Yahoo on 1 January
+2020-03-23,B,extreme_move,COVID crash day; large returns across the universe
+2024-06-04,B,extreme_move,2024 election-result day; large falls
+2019-10-27,B,special_session,Sunday Diwali Muhurat session present on Yahoo
+2025-02-01,B,special_session,Saturday session present on Yahoo (presumed Union Budget day)
+2026-01-15,B,holiday_check,Yahoo frozen holiday-filler row; an NSE file is NOT expected
+2026-12-17,B,snapshot_end,last complete session of the Phase 0 snapshot
+2018-01-31,A,corporate_action,TATASTEEL rights 4:25 fully paid + 2:25 partly paid (ex-date from NSE F&O circular FAOP36862; added in Phase 1)
+2019-04-23,A,corporate_action,BHARTIARTL rights 19:67 (ex-date from NSE F&O circular FAOP40799; added in Phase 1)
+2020-05-13,A,corporate_action,RELIANCE rights 1:15 partly paid (ex-date from NSE F&O adjustment notice; added in Phase 1)
+2021-09-27,A,corporate_action,BHARTIARTL rights 1:14 partly paid (ex-date from public reports; added in Phase 1)
+2015-01-01,B,yahoo_defect,NIFTY close null on Yahoo on 1 January (stocks traded)
+2015-04-15,B,yahoo_defect,NIFTY close null on Yahoo on an ordinary weekday
+2016-01-01,B,yahoo_defect,NIFTY close null on Yahoo on 1 January
+2019-01-01,B,yahoo_defect,NIFTY close null on Yahoo on 1 January
+2020-11-14,B,special_session,Saturday Diwali Muhurat session present on Yahoo
+2021-11-04,B,special_session,weekday Diwali Muhurat session present on Yahoo as an ordinary row
+2022-10-24,B,special_session,weekday Diwali Muhurat session present on Yahoo as an ordinary row
+2025-10-21,B,special_session,weekday Diwali Muhurat session present on Yahoo as an ordinary row

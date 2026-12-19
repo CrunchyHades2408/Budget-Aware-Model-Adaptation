@@ -1,0 +1,41 @@
+{
+ "python": "3.13.18",
+ "platform": "Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39",
+ "start_method": "spawn",
+ "worker_startup_s": 0.7755653530000473,
+ "ipc_overhead_s": {
+  "median": 0.00017748099998016187,
+  "max": 0.0005202669999562204
+ },
+ "rf300_worker_fit_s": 0.29884462799998346,
+ "rf300_parent_wall_s": 0.29913949499996306,
+ "hard_stop_trials": [
+  {
+   "deadline_s": 0.25,
+   "finished": false,
+   "poll_returned_at_s": 0.25060504400005357,
+   "worker_dead_at_s": 0.2553295940000453,
+   "overshoot_s": 0.00532959400004529,
+   "exitcode": -15,
+   "restart_s": 0.7671151149999105
+  },
+  {
+   "deadline_s": 0.5,
+   "finished": false,
+   "poll_returned_at_s": 0.5008592440000257,
+   "worker_dead_at_s": 0.5061433050000232,
+   "overshoot_s": 0.006143305000023247,
+   "exitcode": -15,
+   "restart_s": 0.7653138189999709
+  },
+  {
+   "deadline_s": 1.0,
+   "finished": false,
+   "poll_returned_at_s": 1.0013085789998968,
+   "worker_dead_at_s": 1.0065941449998945,
+   "overshoot_s": 0.0065941449998945245,
+   "exitcode": -15,
+   "restart_s": 0.7807403659999181
+  }
+ ]
+}
