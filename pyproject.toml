@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "budget-adaptation"
-version = "0.1.0"  # Phase 1: data layer
+version = "0.2.0"  # Phase 1: data layer; Phase 2: synthetic streams and feedback tracker
 description = "Budget-aware model adaptation for daily NSE return forecasting under delayed feedback (research engine)."
 readme = "README.md"
 requires-python = ">=3.12,<3.14"   # ADR-005: target 3.12; 3.13 documented fallback
@@ -29,6 +29,7 @@ dev = ["pytest>=8", "pytest-cov>=5", "hypothesis>=6"]
 
 [project.scripts]
 bama-data = "budget_adaptation.data.cli:main"
+bama-synth = "budget_adaptation.synthetic.cli:main"   # Phase 2 synthetic streams
 
 [tool.setuptools.packages.find]
 where = ["src"]

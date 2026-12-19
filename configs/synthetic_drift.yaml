@@ -1,0 +1,82 @@
+# Phase 2 synthetic financial-like streams and delayed-feedback settings.
+# Validated by budget_adaptation.synthetic.config (unknown keys are rejected). Research parameters live only here.
+# Status of each value: [APPROVED x] = user decision; [DESIGN] = SYNTHETIC_DRIFT_DESIGN.md default;
+# [IMPL] = implementation choice made in Phase 2 (documented in PHASE_2_IMPLEMENTATION_REPORT.md, open to review).
+# Synthetic streams are stylised: no real dates, no NSE identifiers, no corporate actions or dividends.
+schema_version: 1
+
+seed: 1000                    # [DESIGN §5] validation seeds 1000-1019, test seeds 2000-2029 (Phase 5 runs them)
+burn_in: 500                  # [IMPL] regime-A steps simulated and discarded before session 0
+initial_price: 100.0          # [DESIGN §2] P_0 = 100 (also the market index start)
+
+segments:                     # [DESIGN §4] mirrors the approved D-10 partitions (A-21)
+  warmup: 30
+  initial_pool: 960
+  validation: 745
+  test: 1230
+
+innovations:
+  t_df: 5                     # [DESIGN §4] Student-t degrees of freedom (heavy tails)
+
+market:                       # m_n = mu + rho (m_{n-1} - mu) + s eta_n
+  mu: 0.0004                  # [IMPL] ~10% a year on 250 sessions; regime A
+  rho: 0.05                   # [DESIGN §4]
+  s: 0.0129                   # [DESIGN §4] NIFTY daily sd (stationary sd = s / sqrt(1 - rho^2) = 0.01292)
+
+garch:                        # h_n = omega + alpha u_{n-1}^2 + beta h_{n-1}; omega = long_run_sd^2 (1 - alpha - beta)
+  alpha: 0.08                 # [DESIGN §4]
+  beta: 0.90                  # [DESIGN §4]
+  long_run_sd: 0.0195         # [DESIGN §4] regime-A sqrt(h_bar) (median stock daily sd)
+
+signal:                       # g = c + a r_n + b m_n + kappa tanh(r_mean5 / s0); (a, b, kappa) = lambda * shape
+  target_r2: 0.05             # [APPROVED A-36] population R^2 of g under regime A
+  approved_r2_levels: [0.02, 0.05, 0.10]   # [APPROVED A-36] default and sensitivity levels
+  intercept_c: 0.0003         # [IMPL] regime-A intercept (does not affect R^2)
+  shape: {a: -0.08, b: 0.25, kappa: 0.006} # [IMPL] relative loadings; lambda is calibrated (calibration.py)
+  s0: 0.00872                 # [IMPL] tanh scale = 0.0195 / sqrt(5), the sd of a 5-session mean of noise
+
+volume:                       # ln V_n = log_mean + rho (ln V_{n-1} - log_mean) + loading |u_n| / sqrt(h_bar_A) + xi_n
+  log_mean: 14.5              # [IMPL] exp(14.5) ~ 2 million shares
+  rho: 0.7                    # [IMPL]
+  loading: 0.3                # [IMPL] volume-volatility link
+  noise_sd: 0.25              # [IMPL] sd of xi_n (normal)
+
+shocks:                       # [DESIGN §2] optional jumps J_n = Bernoulli(p) * N(0, sd^2); labelled shock, not drift
+  enabled: false
+  probability: 0.005          # [IMPL] when enabled: ~1 shock per 200 sessions
+  sd: 0.06                    # [IMPL]
+
+drift:                        # the scenario; the CLI and the API override these per stream
+  mechanism: none             # none | concept | covariate | volatility | combined (= concept + volatility)
+  pattern: none               # none | abrupt | gradual | recurring
+  severity: none              # none | low | medium | high
+  gradual_width: 120          # [DESIGN §4] L sessions of linear parameter interpolation
+  recurring_switches: 2       # [DESIGN §3] A -> B -> A; more switches repeat the alternation
+  placement:
+    mode: random              # [DESIGN §4] random per seed, or explicit change_points
+    segment: test             # [IMPL] segment that holds the drift (validation-seed runs set 'validation')
+    middle_fraction: 0.6      # [DESIGN §4] change points inside the middle 60% of the segment
+    min_spacing: 250          # [DESIGN §4] sessions between recurring switch points
+    change_points: null       # explicit mode: abrupt [n0]; gradual [start]; recurring [n1, n2, ...]
+
+severity:
+  concept_delta: {low: 0.01, medium: 0.03, high: 0.06}      # [DESIGN §4] E[(g_A - g_B)^2] / Var(y_A)
+  concept_direction: {dc: 0.0, da: -2.0, db: 0.0, dkappa: -2.0}   # [IMPL] towards reversing a and kappa
+  volatility_ratio: {low: 1.5, medium: 2.5, high: 4.0}     # [DESIGN §4] h_bar_B / h_bar_A
+  covariate:                                               # [DESIGN §4 levels; IMPL mapping to low/medium/high]
+    low: {s_multiplier: 1.5, mu_shift_in_s: 0.0, rho_shift: 0.0}
+    medium: {s_multiplier: 2.5, mu_shift_in_s: 0.0, rho_shift: 0.0}
+    high: {s_multiplier: 2.5, mu_shift_in_s: 0.5, rho_shift: 0.0}
+
+calibration:                  # [IMPL] fixed Monte Carlo sample for population R^2 and concept severity
+  seed: 20261219              # independent of stream seeds; calibration depends on the config only
+  n_steps: 500000             # heavy tails (t5 + GARCH) make Var(g) converge slowly; ~1% relative MC error in R^2
+  burn_in: 1000
+
+feedback:
+  delays: [0, 1, 5, 20]       # [APPROVED A-37] trading sessions
+  primary: [0, 5]             # [APPROVED A-37]
+
+output:
+  dir: data/synthetic         # git-ignored; streams are regenerable from seed + config
+  stream_symbol: SYN
