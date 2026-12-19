@@ -7,7 +7,8 @@ adaptation algorithm **BAAP-v1**.
 
 > **Research only.** This repository is not a trading bot, a trading signal or an investment-recommendation system,
 > and nothing in it is investment advice. No result in this repository shows that BAAP-v1 outperforms any other
-> approach: the experiments that could test this (Phases 2–5) have not been run.
+> approach: the experiments that could test this (Phases 3–5) have not been run. Synthetic streams (Phase 2) are
+> stylised test data with known drift, not market data.
 
 * **Official (proposal) title:** *Budget-Aware Model Adaptation for Time-Series Forecasting*; working title as above
   (decision D-12 pending).
@@ -69,18 +70,22 @@ viewer is planned for Phase 7 only.
 ## 6. Repository structure
 
 ```text
-├── PROJECT_SPECIFICATION.md        single source of truth (v1.10)
+├── PROJECT_SPECIFICATION.md        single source of truth (v1.12)
+├── .gitattributes                  LF line endings for text files (A-38)
 ├── pyproject.toml                  package metadata and dependencies (package: budget-adaptation)
 ├── requirements/
 │   └── lock-py312-win_amd64.txt    hash-pinned Windows / Python 3.12 lock file
 ├── configs/
 │   ├── data.yaml                   universe, dates, tolerances, paths (Phase 1)
+│   ├── synthetic_drift.yaml        synthetic generator, drift scenarios, signal strength, feedback delays (Phase 2)
 │   ├── corporate_actions.csv       corporate-action registry with source and evidence status (schema v2)
 │   └── calendar/                   listed special sessions; official holiday list (empty, outstanding)
 ├── src/budget_adaptation/
 │   ├── data/                       acquisition, raw store, quality checks, calendar, cleaning, corporate actions,
 │   │                               NSE evidence, returns, partitions, pipeline, reports, diagnostics, CLI
 │   ├── features/                   the 18 leakage-safe features (core18_v1)
+│   ├── synthetic/                  seeded synthetic streams with controlled drift and ground truth (Phase 2)
+│   ├── feedback/                   delayed-feedback tracker (Phase 2)
 │   └── utils/                      hashing, write-once I/O, paths, environment capture, logging
 ├── tests/                          unit, integration and leakage tests; synthetic fixtures (no market data)
 ├── tools/nse_validation/           standalone, stdlib-only NSE sample-validation tool (Windows procedure)
@@ -136,6 +141,37 @@ Or step by step:
 
 Every download and build gets a new ID; nothing is overwritten. Outputs go to `data\processed\<build-id>\`.
 
+### Phase 2: synthetic streams and delayed feedback
+
+```powershell
+.venv\Scripts\bama-synth calibrate                                  # population R^2 at 0.02 / 0.05 / 0.10 (A-36)
+.venv\Scripts\bama-synth generate --mechanism concept --pattern abrupt --severity medium --seed 1000
+.venv\Scripts\bama-synth generate --mechanism volatility --pattern gradual --severity high --change-points 2000
+.venv\Scripts\bama-synth samples --seed 1000                        # one stream per pattern and mechanism
+```
+
+Streams go to `data\synthetic\<stream_id>\` (git-ignored): `stream.csv` (observable values), `ground_truth.csv` and
+`ground_truth.json` (regimes, change points, parameters, oracle conditional mean — evaluation only). The same seed and
+configuration give byte-identical files. Settings: [`configs/synthetic_drift.yaml`](configs/synthetic_drift.yaml).
+In Python:
+
+```python
+from budget_adaptation.synthetic import load_synthetic_config, generate
+from budget_adaptation.synthetic.features import core18_frame
+from budget_adaptation.feedback import FeedbackTracker, series_label_source
+
+cfg, _ = load_synthetic_config()
+s = generate(cfg.with_overrides(**{"drift.mechanism": "concept", "drift.pattern": "abrupt",
+                                   "drift.severity": "medium", "seed": 1000}))
+X = core18_frame(s.stream)                                   # the approved core18_v1 features + target
+tracker = FeedbackTracker(5, series_label_source({s.stream_id: s.stream["return"].tolist()}), start_session=1735)
+tracker.record("p1735", s.stream_id, 1735, y_hat=0.0, model_version="demo")
+tracker.advance_to(1741)                                     # D = 5: the target of origin 1735 is revealed at 1741
+```
+
+Timing (A-37): a forecast at origin t targets session t+1 and is revealed at the completion of session t+1+D,
+D ∈ {0, 1, 5, 20}. Details: [`docs/PHASE_2_IMPLEMENTATION_REPORT.md`](docs/PHASE_2_IMPLEMENTATION_REPORT.md).
+
 ## 9. Data acquisition (no data are published here)
 
 Market data are **not** in this repository: Yahoo Finance data are subject to its terms of use, and NSE files to
@@ -156,7 +192,7 @@ Phase 1 snapshot (download and build IDs, SHA-256 of every raw file and build ou
 |---|---|
 | 0 — Research design and feasibility | **Complete** (2026-12-18) |
 | 1 — Financial data acquisition and preprocessing | **Complete and signed off** (2026-12-19, decision A-33) |
-| 2 — Synthetic drift simulation and delayed feedback | **Authorized; implementation pending** |
+| 2 — Synthetic drift simulation and delayed feedback | **In progress** — implemented and tested on branch `phase-2-simulation`; awaiting review and approval |
 | 3 — Forecasting models and adaptation baselines | Not started |
 | 4 — BAAP-v1 algorithm and budget enforcement | Not started |
 | 5 — Experiments, comparison and evaluation | Not started |
@@ -186,8 +222,9 @@ partitions with an evaluation mask; reports and diagnostics; a standalone NSE va
 
 ## 12. Roadmap (Phases 2–7)
 
-* **Phase 2** (authorized, not started): seeded synthetic financial-like streams with known no / abrupt / gradual /
-  recurring drift; delayed-feedback tracker with configurable delay; tests of label visibility and ordering.
+* **Phase 2** (implemented, awaiting review): seeded synthetic financial-like streams with known no / abrupt / gradual /
+  recurring drift (concept, covariate, volatility, combined); delayed-feedback tracker (D ∈ {0, 1, 5, 20});
+  OS-independent build IDs (A-38).
 * **Phase 3:** forecasting models (linear, Ridge, random forest, gradient boosting) and the four adaptation
   baselines under test-then-train evaluation.
 * **Phase 4:** BAAP-v1 and hard budget enforcement (update count and cumulative retraining time).
@@ -195,7 +232,7 @@ partitions with an evaluation mask; reports and diagnostics; a standalone NSE va
 * **Phase 6:** integration, validation and reproducibility audit.
 * **Phase 7:** local read-only Streamlit viewer and final documentation.
 
-Open entry decisions for Phase 2: P-40 (OS-independent build-ID hash) and P-26 (synthetic signal strength).
+Phase 2 entry decisions approved: A-36 (signal strength), A-37 (feedback delays), A-38 (cross-platform hashing).
 
 ## 13. Known data limitations and reproducibility notes
 
@@ -213,8 +250,10 @@ Accepted at the Phase 1 sign-off (A-33) and to be disclosed in all results:
 
 Reproducibility notes:
 
-* The build ID includes hashes of the referenced config files; Git's Windows line-ending conversion makes the
-  8-character suffix differ between Windows and Linux for identical data (P-40, open).
+* The build ID includes hashes of the referenced config files. With pipeline 1.1.2, Git's Windows line-ending
+  conversion made the 8-character suffix differ between Windows and Linux for identical data. From pipeline 1.2.0
+  (A-38) config files are hashed after CRLF → LF normalisation and `.gitattributes` keeps text files LF, so new builds
+  get OS-independent IDs. The Phase 1 build of record keeps its original ID.
 * Evidence files of the Phase 1 work that contain per-record market values, machine paths or superseded drafts
   are kept in the author's local repository and are not published here: the NSE validation working files and
   per-row tables (`docs/nse_validation_20261219/`), raw test logs (`docs/test_outputs/`), the P-36 per-row build

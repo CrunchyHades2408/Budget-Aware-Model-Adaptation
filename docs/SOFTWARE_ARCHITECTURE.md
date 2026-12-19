@@ -58,9 +58,9 @@ abstraction is left to Phase 2/3, where the feedback tracker consumes `features.
 |---|---|---|---|
 | `data` | Source adapters (Yahoo, NSE validation), raw immutable store, manifest, cleaning rules R1–R7, session calendar | `fetch_raw(...)`, `build_calendar(...)`, `clean(raw) -> CleanPanel`, `DataManifest` (P1) | compute features or touch labels' timing |
 | `features` | Leakage-safe feature computation; exclusion mask | `compute_features(panel) -> FeatureFrame` (P1) | read beyond origin t |
-| `synthetic` | Seeded generator, ground truth | `generate(config, seed) -> Stream, GroundTruth` (P2) | depend on real data |
+| `synthetic` | Seeded generator, ground truth | `generate(config, seed) -> Stream, GroundTruth` (P2). **Implemented:** `synthetic.generate(cfg)` (seed inside the validated config) → `SyntheticStream(stream, ground_truth, meta)`; `synthetic.features.core18_frame` adapter | depend on real data |
 | `streams` | Uniform stream abstraction for real and synthetic data | `Stream.origins`, `Stream.features(t)`, `Stream.label_source` (P1/P2) | expose labels to callers |
-| `feedback` | Prediction store, pending-label queue, reveal logic | `FeedbackTracker.record(...)`, `.release(s)`, `.revealed(model_version)` (P2) | return unreleased labels |
+| `feedback` | Prediction store, pending-label queue, reveal logic | `FeedbackTracker.record(...)`, `.release(s)`, `.revealed(model_version)` (P2). **Implemented:** `record`, `advance_to(s)`, `release()`, `take_new()`, `pending()`, `revealed(...)`, `status`, `write_csv` | return unreleased labels |
 | `models` | Model factory and registry (4 families + references), pipeline specs | `make_pipeline(family, params, seed)`, `ModelRegistry` (P3) | make adaptation decisions |
 | `drift` | Wrappers over River detectors fed revealed residuals | `ResidualMonitor.update(e, sigma)`, `.alarm` (P3) | see unrevealed residuals |
 | `policies` | P0–P3 baselines (P3), BAAP-v1 (P4), shared decision/reason types | `Policy.decide(state) -> Decision` | run fits directly |

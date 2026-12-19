@@ -42,7 +42,7 @@ Notes:
   result. Only if the user approves it.
 * A request that the budget manager blocks is logged as REJECT (`R_BUDGET_*`) for **every** policy.
 
-## 2. Delayed-feedback mechanics (Workstream I) [PROPOSED]
+## 2. Delayed-feedback mechanics (Workstream I) [D-08 APPROVED A-37; implemented in Phase 2: `feedback/tracker.py`]
 
 **Prediction store** (one row per stream × origin; append-only):
 `stream_id, origin_idx, origin_date, target_date, model_version, features_ref (hash of the feature row),
@@ -63,8 +63,11 @@ exclusions once per stream, all policies evaluate on the same origins.
 \(n_0\) cannot appear in any error signal before \(n_0+21\). Periodic retraining is not delayed by D, but it trains on
 labels that end \(1+D\) sessions before the decision.
 
-**Settings (D-08):** D ∈ {**0** (control, natural latency), **1**, **5** (one trading week), **20** (≈ one trading
-month)}. Main comparisons use D = 0 and D = 5. The full sweep supports RQ2.
+**Settings (D-08, APPROVED A-37):** D ∈ {**0** (control, natural latency), **1**, **5** (one trading week), **20**
+(≈ one trading month)}. Main comparisons use D = 0 and D = 5. The full sweep supports RQ2. Timing: the target of
+origin t is revealed at the completion of session t+1+D; a model never sees a target before its session has
+occurred. Implementation notes: forecasts are recorded only at their own origin; missing labels are released as
+`unavailable`; same-session releases are ordered by (reveal_idx, origin_idx, stream_id, prediction_id).
 
 ## 3. Common evaluation set and metrics
 

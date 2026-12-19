@@ -2,6 +2,28 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 2 implementation: synthetic streams and delayed feedback] — 2026-12-19
+### Code (new modules; Phase 1 data methodology and core18_v1 unchanged)
+- `synthetic/`: `process.py` (market factor, GARCH(1,1)-t, return and oracle-mean recursions), `calibration.py`
+  (population R² calibration, A-36; concept severity Δ; regime B per mechanism), `schedule.py` (none / abrupt /
+  gradual / recurring; explicit or seeded placement), `generator.py` (stream + ground truth + metadata; generator
+  1.0.0), `features.py` (adapter to `features.core.compute_features`), `io.py` (deterministic CSV/JSON, write-once),
+  `config.py` (pydantic validation of `configs/synthetic_drift.yaml`), `cli.py` (`bama-synth`).
+- `feedback/tracker.py`: `FeedbackTracker` (D ∈ {0, 1, 5, 20}; reveal at t+1+D; A-37), `series_label_source`,
+  feedback CSV schema.
+- `utils/serialize.py`: deterministic CSV writer (shortest round-trip floats, LF).
+- `pyproject.toml`: package 0.2.0; console script `bama-synth`.
+### Configuration and schema
+- New `configs/synthetic_drift.yaml` (values tagged APPROVED / DESIGN / IMPL).
+- DATA_SCHEMA §6 (synthetic stream files), §7 (feedback table).
+### Tests
+- 86 new tests (generator, stylised facts, config, no-future features, outputs/CLI, feedback tracker, end-to-end,
+  P-40). Linux: 227 collected, 225 passed, 2 skipped, 0 failed.
+### Docs
+- `docs/PHASE_2_IMPLEMENTATION_REPORT.md`, `docs/PHASE_2_REFERENCE_HASHES_LINUX.txt`; spec v1.12 status;
+  DECISION_LOG, PHASE_STATUS, TESTING, SYNTHETIC_DRIFT_DESIGN §9, EXPERIMENTAL_PROTOCOL §2, SOFTWARE_ARCHITECTURE,
+  README, data/README.
+
 ## [P-40 / A-38: cross-platform configuration hashing; pipeline 1.2.0] — 2026-12-19
 ### Code (isolated change; no data, feature or methodology change)
 - `utils/hashing.py`: `normalize_line_endings` (CRLF → LF only) and `sha256_text_normalized` (reads, never writes).

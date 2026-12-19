@@ -20,7 +20,7 @@ Each entry records the decision, its reason or evidence, its impact and its stat
 |---|---|
 | 0 — Research design and feasibility | **COMPLETED** as a research-design and feasibility milestone (user, 2026-12-18). This does **not** imply approval of the pending decisions in §4 (A-19). |
 | 1 — Financial data acquisition and preprocessing | **COMPLETED** — signed off by the user 2026-12-19 19:29 IST (A-33). Final build of record `build-20261219T135331Z-b39f2445` (Windows, pipeline 1.1.2, commit `08d5a3f`; 139 passed, 2 skipped, 0 failed); data-quality limitations accepted; evidence backlog continues (§5B). PHASE_1_DECISION_AND_ACCEPTANCE_REPORT.md |
-| 2 — Synthetic drift simulation and delayed feedback | **IN PROGRESS** — authorized 2026-12-19 19:42 IST (A-34); implementation instructions received 2026-12-19 20:09 IST; entry decisions approved (A-36 P-26, A-37 D-08, A-38 P-40). Work on branch `phase-2-simulation` from published `main` `5db419d` |
+| 2 — Synthetic drift simulation and delayed feedback | **IN PROGRESS** — authorized 2026-12-19 19:42 IST (A-34); instructions 20:09 IST; entry decisions approved (A-36 P-26, A-37 D-08, A-38 P-40). Implementation complete and tested on branch `phase-2-simulation` (Linux: 227 tests, 225 passed, 2 skipped); push and the user's review pending (`docs/PHASE_2_IMPLEMENTATION_REPORT.md`). Not COMPLETE until approved |
 | 3–7 | Not started. |
 
 ## 2. Approved decisions
