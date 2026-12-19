@@ -2,6 +2,18 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 2 started — decisions A-36–A-38] — 2026-12-19 20:09 IST
+### Decisions (user, Phase 2 instructions)
+- A-36 (P-26): synthetic population signal R² = 0.05, sensitivity 0.02 / 0.10; stylised, not a claim about NSE.
+- A-37 (D-08): feedback delays D ∈ {0, 1, 5, 20} trading sessions, primary {0, 5}; target of origin t revealed at
+  the completion of session t+1+D.
+- A-38 (P-40): line-ending-normalised hashing of text config files plus `.gitattributes`; the Phase 1 build of
+  record `build-20261219T135331Z-b39f2445` and its manifest are not changed.
+### Docs
+- Spec v1.12; DECISION_LOG (D-08, P-26, P-40 approved); PHASE_STATUS (Phase 2 in progress).
+- Branch `phase-2-simulation` created from the published `main` `5db419d` (clean clone; the private development
+  history is not merged).
+
 ## [Repository publication preparation; Phase 2 authorized] — 2026-12-19 19:42 IST
 ### Decisions
 - A-34: Phase 2 authorized by the user; implementation not started (entry decisions P-40, P-26 pending).
