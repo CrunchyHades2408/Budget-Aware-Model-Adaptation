@@ -22,7 +22,7 @@ import pandas as pd
 
 from ..features import core as feat
 from ..utils.env import capture_environment
-from ..utils.hashing import sha256_file, stable_hash
+from ..utils.hashing import sha256_file, sha256_text_normalized, stable_hash
 from ..utils.io import append_jsonl, write_once_csv, write_once_json
 from ..utils.paths import posix_relpath
 from . import calendar as cal_mod
@@ -38,7 +38,10 @@ from .returns import nifty_returns, stock_returns, wide_usable
 from .schema import ALL_STATUSES, USABLE_STATUSES
 
 STAGES = ["validate", "calendar", "clean", "align", "adjust", "returns", "features"]
-PIPELINE_VERSION = "1.1.2"          # 1.1.0: P-37/P-38/P-39; 1.1.1: canonical "/" paths; 1.1.2: config files in build hash
+PIPELINE_VERSION = "1.2.0"
+# 1.1.0: P-37/P-38/P-39; 1.1.1: canonical "/" paths; 1.1.2: config files in build hash;
+# 1.2.0: build hash uses line-ending-normalised config-file hashes (A-38, P-40). Data outputs are unchanged; only the
+#        build-ID suffix rule changed. Builds made with 1.1.2 (e.g. build-20261219T135331Z-b39f2445) keep their IDs.
 
 
 @dataclass
@@ -52,7 +55,11 @@ class BuildResult:
 def config_files(cfg: DataConfig) -> list[dict]:
     """Files that data.yaml points to and that change the dataset (calendar lists, corporate-action registry):
     repository-relative '/' path and SHA-256 (A-28). Part of the build ID hash, so that a calendar or registry
-    change gives a different build ID suffix even when data.yaml itself is unchanged (pipeline >= 1.1.2)."""
+    change gives a different build ID suffix even when data.yaml itself is unchanged (pipeline >= 1.1.2).
+
+    Each entry keeps ``sha256`` (the exact bytes on disk, the provenance hash of record) and, from pipeline 1.2.0,
+    adds ``sha256_normalized`` (CRLF -> LF before hashing, A-38). The build ID uses the normalised hash, so the same
+    logical content gives the same build-ID suffix on Windows and Linux."""
     out = []
     for f in (cfg.calendar.special_sessions_file, cfg.calendar.holidays_file, cfg.corporate_actions.registry_file):
         p = Path(cfg.repo_path(f))
@@ -60,14 +67,15 @@ def config_files(cfg: DataConfig) -> list[dict]:
             rel = posix_relpath(p, cfg.root())
         except ValueError:
             rel = p.name                                   # outside the repository (tests): name only
-        out.append({"file": rel, "sha256": sha256_file(p) if p.is_file() else None})
+        out.append({"file": rel, "sha256": sha256_file(p) if p.is_file() else None,
+                    "sha256_normalized": sha256_text_normalized(p) if p.is_file() else None})
     return out
 
 
 def _new_build_dir(data_dir: Path, download_id: str, cfg: DataConfig, until: str) -> tuple[str, Path]:
     stamp = utc_now().strftime("%Y%m%dT%H%M%SZ")
     h = stable_hash({"download": download_id, "config": cfg.content_hash(), "pipeline": PIPELINE_VERSION,
-                     "until": until, "config_files": [f["sha256"] for f in config_files(cfg)]}, 8)
+                     "until": until, "config_files": [f["sha256_normalized"] for f in config_files(cfg)]}, 8)
     bid = f"build-{stamp}-{h}"
     d = Path(data_dir) / "processed" / bid
     d.mkdir(parents=True, exist_ok=False)          # never reuse/overwrite a build directory

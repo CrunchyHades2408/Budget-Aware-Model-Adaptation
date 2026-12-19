@@ -2,6 +2,22 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [P-40 / A-38: cross-platform configuration hashing; pipeline 1.2.0] — 2026-12-19
+### Code (isolated change; no data, feature or methodology change)
+- `utils/hashing.py`: `normalize_line_endings` (CRLF → LF only) and `sha256_text_normalized` (reads, never writes).
+- `data/pipeline.py`: `PIPELINE_VERSION` 1.1.2 → 1.2.0. `config_files()` keeps `file` and exact-byte `sha256` and adds
+  `sha256_normalized`; the build-ID suffix now uses the normalised hashes, so a Windows (CRLF) and a Linux (LF)
+  checkout of the same configuration give the same suffix. Data outputs are unchanged.
+- `.gitattributes`: text files LF on every OS (`configs/**`, YAML, CSV, JSON, Python, Markdown); `*.ps1` CRLF;
+  binaries marked; `phase0_feasibility/**` left exactly as recorded (`-text`).
+### Tests
+- `tests/unit/test_p40_hashing.py` (LF/CRLF equality, content change, lone-CR handling, files not modified,
+  provenance format, `.gitattributes` check via `git check-attr`); `tests/integration/test_p40_build_hash.py`
+  (CRLF checkout → same build suffix; content change → different suffix).
+### Not changed
+- The Phase 1 build of record `build-20261219T135331Z-b39f2445` (pipeline 1.1.2), its manifest and evidence. Its ID
+  was computed with the 1.1.2 rule and stays as recorded; a rebuild with 1.2.0 would get a new ID by design.
+
 ## [Phase 2 started — decisions A-36–A-38] — 2026-12-19 20:09 IST
 ### Decisions (user, Phase 2 instructions)
 - A-36 (P-26): synthetic population signal R² = 0.05, sensitivity 0.02 / 0.10; stylised, not a claim about NSE.

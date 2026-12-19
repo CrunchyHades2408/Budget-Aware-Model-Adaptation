@@ -35,7 +35,7 @@ volume`; dividends `date, amount`; splits `date, ratio`. `close` = split/bonus-a
 | `features.csv` | (origin session, stock) | `date, symbol, partition` + 18 features + `target, target_date, target_status, origin_ok, exclusion_reason` |
 | `feature_specs.json` | feature | name, calculation, window_sessions, source, availability, missing_treatment |
 | `partitions.json` | — | config and first/last/count per partition |
-| `build_manifest.json` | — | build/download ids, config + hash, environment (packages, git commit), per-stage summaries, SHA-256 of every output |
+| `build_manifest.json` | — | build/download ids, config + hash, environment (packages, git commit), per-stage summaries, SHA-256 of every output; `config_files`: `file`, `sha256` (exact bytes, provenance of record) and, from pipeline 1.2.0, `sha256_normalized` (CRLF → LF before hashing; used in the build-ID suffix, A-38) |
 | `reports/` | — | `data_quality_report.{md,json}`, `corporate_action_audit.{md,json}` |
 | `diagnostics/` | — | 6 PNG charts, `descriptive_stats.csv`, `diagnostics_summary.json`, README |
 
