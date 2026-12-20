@@ -8,7 +8,7 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 | 0 — Research design and feasibility | — | **COMPLETED** (milestone, user 2026-12-18) | passed |
 | 1 — Financial data acquisition and preprocessing (incl. environment) | Engine | **COMPLETED** (user sign-off 2026-12-19 19:29 IST, A-33); final build `build-20261219T135331Z-b39f2445`; accepted limitations and evidence backlog in DECISION_LOG §2 A-33, §5B | passed |
 | 2 — Synthetic drift simulation and delayed feedback | Engine | **COMPLETED** (user sign-off 2026-12-20, A-41); merged into `main` by PR #1, merge `b59dedd`; Windows and Linux 236 passed, 2 skipped, 0 failed | passed |
-| 3 — Forecasting models and adaptation baselines (+ budget interface, ADR-004) | Engine | **IN PROGRESS** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; M0 (status reconciliation) done | Phase 3 acceptance gate (spec §13); user approval |
+| 3 — Forecasting models and adaptation baselines (+ budget interface, ADR-004) | Engine | **IN PROGRESS** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; M0 (status reconciliation) and M1 (validated configurations) done; awaiting review before M2 | Phase 3 acceptance gate (spec §13); user approval |
 | 4 — Custom BAAP-v1 algorithm and budget enforcement | Engine | Not started | — |
 | 5 — Experiments, comparison and evaluation | Engine | Not started | — |
 | 6 — Research engine integration, validation and reproducibility audit | Engine | Not started | — |
@@ -25,8 +25,11 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 ## Next gate (2026-12-20 20:50 IST)
 
 Phase 2 signed off (A-41) and merged (`b59dedd`). Phase 3 authorized (A-42) with entry decisions A-43–A-52. M0 (branch
-`phase-3-forecasting-baselines` from `b59dedd`; status reconciliation) done. Next: M1 (validated Phase 3
-configurations), then user review of the M0/M1 handover before M2.
+`phase-3-forecasting-baselines` from `b59dedd`; status reconciliation) and M1 (validated configurations
+`configs/models.yaml`, `policies.yaml`, `budgets.yaml`, `experiments/phase3_pilot.yaml`; 80 validation tests) done.
+Open before any pilot run: the two model seeds in `phase3_pilot.yaml` (`model_seeds.real`, `model_seeds.synthetic`)
+are pending approval. Next: user review of the M0/M1 handover before M2 (environment, River API check, Parquet
+determinism probe).
 
 ## Earlier next-gate text (2026-12-20 19:38 IST, kept)
 

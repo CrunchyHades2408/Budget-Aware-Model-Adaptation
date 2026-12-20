@@ -1,0 +1,43 @@
+# Phase 3 forecasting-model configuration (validated by budget_adaptation.experiments.config; unknown keys rejected).
+# Research parameters live only here (no Python defaults). Status of each value:
+#   [APPROVED x]  user decision (docs/DECISION_LOG.md)
+#   [DESIGN doc]  documented design value adopted by that decision
+schema_version: 1
+
+feature_set: core18_v1            # [APPROVED A-48] frozen 18 features of features/core.py; no calendar features
+preprocessing: standard_scaler    # [APPROVED A-44; DESIGN FORECASTING_MODEL_DESIGN §2]
+                                  # Pipeline([("scale", StandardScaler()), ("model", estimator)]) for every family
+
+training_window:                  # [APPROVED A-44; DESIGN FORECASTING_MODEL_DESIGN §6]
+  rule: sliding                   # the most recent `size` labelled origins at the fit's origin s
+  size: 750                       # W; labelled origin = 18 features available and label revealed (t + 1 + D <= s)
+
+seeding:                          # [APPROVED A-44]
+  rule: one_seed_per_run          # one deterministic seed per experiment run, reused for every (re)fit of that run
+  stochastic_families: [random_forest, gradient_boosting]   # receive random_state = the run's model seed
+
+hyperparameters_fixed_during_retraining: true    # [APPROVED A-44]
+
+reference_forecasts: [zero, train_mean]          # [APPROVED A-45] evaluation only; never seen by a policy
+
+families:                         # [APPROVED A-44; DESIGN FORECASTING_MODEL_DESIGN §3] initial configurations
+  linear:
+    estimator: LinearRegression
+    params: {fit_intercept: true}
+  ridge:
+    estimator: Ridge
+    params: {alpha: 1.0}
+  random_forest:
+    estimator: RandomForestRegressor
+    params: {n_estimators: 300, max_depth: null, min_samples_leaf: 20, max_features: 0.33, bootstrap: true,
+             n_jobs: 1}
+  gradient_boosting:
+    estimator: GradientBoostingRegressor
+    params: {n_estimators: 200, learning_rate: 0.05, max_depth: 3, subsample: 0.8, min_samples_leaf: 20}
+
+tuning_grids:                     # [APPROVED A-44; DESIGN FORECASTING_MODEL_DESIGN §3] validation data only;
+                                  # machinery built in Phase 3, frozen selection made in Phase 5
+  linear: {}                      # no hyperparameters tuned
+  ridge: {alpha: [0.1, 1.0, 10.0, 100.0]}
+  random_forest: {min_samples_leaf: [10, 20, 50]}
+  gradient_boosting: {n_estimators: [100, 200], max_depth: [2, 3]}

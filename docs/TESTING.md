@@ -101,3 +101,12 @@ The fixtures are synthetic and contain injected anomalies. They are not market d
 Mechanics tests use a 100,000-step calibration sample for speed; the R² accuracy test uses the production setting
 (500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
 | `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |
+
+## 7. Phase 3 test suite (from 2026-12-20; milestone M1)
+
+| File | Tests | Covers |
+|---|---|---|
+| `tests/unit/test_phase3_config.py` | 80 | M1 configuration validation: approved values of `configs/models.yaml` (A-44, A-45, A-48), `policies.yaml` (A-50, A-23, EXPERIMENTAL_PROTOCOL §1), `budgets.yaml` (A-04, A-43) and `experiments/phase3_pilot.yaml` (A-50); fixed guards equal the approved decisions (A-21, A-37, A-39); unknown and missing keys rejected in every file (no Python defaults); invalid model, policy and budget values rejected (incl. `n_jobs` ≠ 1, grids without the configured value, PH `mode` ≠ "up", tie-break ≠ ADWIN, any non-permissive profile or limit); the pilot refuses the test stage, test-data access, real dates from 2022-01-01 or before 2019-01-01, synthetic test seeds 2000–2029 and non-validation seeds, test placement, unapproved delays and BAAP-v1; cross-file checks against `configs/data.yaml` (A-21 boundaries, A-10 universe) and `configs/synthetic_drift.yaml` (A-37 delays, valid scenarios); pending model seeds block runs; hashes ignore line endings (A-38) |
+
+Phase 3 tests copy the configuration files into a temporary directory before changing them; the repository's files
+are never edited by tests.

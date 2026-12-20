@@ -1,0 +1,20 @@
+# Phase 3 budget configuration (validated by budget_adaptation.experiments.config; unknown keys rejected).
+# Phase 3 has the permissive profile only (A-04 / ADR-004): no update cap, no runtime cap, no enforcement.
+# strict / moderate / relaxed (D-06) and enforcement (D-07) are Phase 4 decisions and are rejected here.
+schema_version: 1
+
+scope: per_stream                 # [APPROVED A-43] each run has its own budget state; aggregate reporting
+profile: permissive               # [APPROVED A-04, A-42]
+
+profiles:
+  permissive:
+    max_deployments: null         # K = infinity (written as null; JSON has no infinity)
+    max_charged_seconds: null     # B = infinity
+    enforcement: none             # admits every request; fits run in-process; times recorded, never limited
+
+accounting:                       # [DESIGN BUDGET_MANAGER_DESIGN §2, §7, §8] same definitions as Phase 4
+  clock: perf_counter             # monotonic high-resolution clock (spec §8.2)
+  charged_interval: pipeline_fit  # Pipeline.fit (scaler + estimator) on the training window
+  initial_fit_charged: false      # common to every policy; recorded, not charged
+  failed_fit_charged: true        # elapsed time of a failed fit still counts (spec §8.2)
+  threads: 1                      # n_jobs = 1 and BLAS/OpenMP thread pools pinned to 1

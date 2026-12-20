@@ -2,6 +2,25 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M1: validated Phase 3 configuration] — 2026-12-20
+### Configuration (new; values only from approved decisions or documented design, each tagged in the file)
+- `configs/models.yaml`: `core18_v1`, StandardScaler pipeline, W = 750 sliding labelled origins, one seed per run,
+  fixed hyperparameters, reference forecasts, the four initial configurations and the validation tuning grids (A-44,
+  A-45, A-48).
+- `configs/policies.yaml`: P0–P3 (no BAAP-v1); P1 pilot period 63 with the 126/63/21 profile mapping and sensitivity
+  grid; P2 pilot τ_e = 0.3, n_e = 40 and the 18-point grid; P3 pilot ADWIN and Page–Hinkley ("up") settings, River
+  0.27.0 defaults written out, and the combined 18-point grid; ADWIN tie-break (A-23, A-50).
+- `configs/budgets.yaml`: per-stream scope, permissive profile only (K and B unlimited, no enforcement), accounting
+  definitions (A-04, A-43).
+- `configs/experiments/phase3_pilot.yaml`: validation-only pilot (real 2019–2021, synthetic seeds 1000–1004, three
+  scenarios, D ∈ {0, 5}); test data forbidden; model seeds left pending (A-50).
+### Code (new module only; no Phase 1 or Phase 2 module changed)
+- `src/budget_adaptation/experiments/config.py`: strict pydantic schemas (`extra="forbid"`, frozen, no research
+  defaults), fixed guards from A-21/A-37/A-39/A-48, cross-checks with `configs/data.yaml` and
+  `configs/synthetic_drift.yaml`, line-ending-normalised file hashes (A-38), `assert_ready_to_run`.
+### Tests
+- `tests/unit/test_phase3_config.py` (80).
+
 ## [Phase 3 M0: Phase 2 completion record, Phase 3 authorization and entry decisions] — 2026-12-20 20:50 IST
 ### Decisions (documentation only; no code or data change)
 - A-41: Phase 2 COMPLETED (user sign-off 2026-12-20); merged into `main` by PR #1, merge
