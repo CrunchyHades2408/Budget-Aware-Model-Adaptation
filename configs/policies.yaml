@@ -14,6 +14,7 @@ common:                           # [DESIGN EXPERIMENTAL_PROTOCOL §1]
 p0_no_retraining: {}              # [APPROVED A-18] fit once on the initial window; never update
 
 p1_periodic:
+  pilot_status: provisional       # [A-53] provisional pilot setting derived from the existing design; not selected
   pilot_period_sessions: 63       # [DESIGN EXPERIMENTAL_PROTOCOL §1 moderate reference P; entry package §5.5]
   profile_periods: {strict: 126, moderate: 63, relaxed: 21}   # [DESIGN] budget-matched mapping, used from Phase 4
   sensitivity_grid: [21, 42, 63, 126, 252]                    # [DESIGN]
@@ -21,6 +22,7 @@ p1_periodic:
 p2_error_threshold:               # request if n_new >= min_new_factor * n_e and
                                   # MAE(last n_e) > (1 + tau_e) * MAE(first n_e of model k)
   min_new_factor: 2               # [DESIGN] n_new >= 2 n_e
+  pilot_status: provisional       # [A-50] preliminary pilot setting; not a selected configuration
   pilot: {tau_e: 0.3, n_e: 40}    # [APPROVED A-50] preliminary pilot setting, not a selected configuration
   grid:                           # [DESIGN] 6 x 3 = 18 configurations, validation only (Phase 5 selection)
     tau_e: [0.1, 0.2, 0.3, 0.5, 0.75, 1.0]
@@ -31,10 +33,13 @@ p3_drift_detector:                # one baseline (A-18, A-23); detector fed the 
   trigger: on_drift_detected      # [DESIGN] request when the detector reports drift
   reset_after_deployment: true    # [DESIGN] new detector instance after each deployment
   selection_tie_break: adwin      # [APPROVED A-23] used by the Phase 5 selection; not applied in Phase 3
+  pilot_status: provisional       # [A-50, A-53] provisional pilot settings, incl. the written-out River parameters
   pilot:                          # [APPROVED A-50] both candidates run for information; no selection in Phase 3
     adwin: {delta: 0.002, grace_period: 30, clock: 32, max_buckets: 5, min_window_length: 5}
     page_hinkley: {mode: up, threshold: 50.0, delta: 0.005, min_instances: 30, alpha: 0.9999}
-    # adwin clock, max_buckets, min_window_length and page_hinkley min_instances, alpha: [RIVER]
+    # adwin clock, max_buckets, min_window_length and page_hinkley min_instances, alpha: [RIVER] defaults of the
+    # pinned river==0.27.0 (pyproject river==0.27.*; requirements/lock-py312-win_amd64.txt river==0.27.0 with hashes),
+    # written out as provisional pilot settings derived from ADAPTATION_POLICY_DESIGN §8 ("River defaults except mode")
   grid:                           # [DESIGN] combined 18 configurations for the Phase 5 selection
     adwin: {delta: [0.002, 0.01, 0.05], grace_period: [10, 30, 60]}
     page_hinkley: {threshold: [10.0, 25.0, 50.0], delta: [0.001, 0.005, 0.01]}

@@ -20,9 +20,12 @@ policies: [p0_no_retraining, p1_periodic, p2_error_threshold, p3_drift_detector]
 delays: [0, 5]                    # [APPROVED A-37 primary delays; A-50]
 budget_profile: permissive        # [APPROVED A-04, A-43]
 
-model_seeds:                      # [APPROVED A-44] one deterministic seed per run, reused for every refit.
-  real: null                      # PENDING: value not yet approved (M0/M1 handover); must be set before any run
-  synthetic: null                 # PENDING: proposed rule = the stream seed; must be set before any run
+model_seeds:                      # MODEL ESTIMATOR random seeds [APPROVED A-44 rule; values A-53]
+  real: 42                        # random_state of RandomForest / GradientBoosting on the real streams
+  synthetic: 42                   # random_state of the estimators on the synthetic streams
+  # These seeds are independent of the synthetic DATA-GENERATION seeds (synthetic.seeds: 1000-1004), which are
+  # unchanged and are not affected by them. The same model seed is used by every comparable run (all policies and
+  # delays of a stream x family) and is reused for every (re)fit within a run (A-44). null = pending: blocks runs.
 
 real:
   build_id: build-20261219T135331Z-b39f2445   # [APPROVED A-33] Phase 1 build of record (read only)
@@ -31,7 +34,7 @@ real:
   period: {start: "2019-01-01", end: "2021-12-31"}   # [APPROVED A-21, A-50] validation stream
 
 synthetic:
-  seeds: [1000, 1001, 1002, 1003, 1004]   # [APPROVED A-50] validation seeds only
+  seeds: [1000, 1001, 1002, 1003, 1004]   # [APPROVED A-50] DATA-GENERATION seeds (validation seeds only)
   placement_segment: validation           # [APPROVED A-39] validation seeds carry their drift in the validation segment
   scenarios:                              # [APPROVED A-50]
     - {name: none, mechanism: none, pattern: none, severity: none}

@@ -2,6 +2,14 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M1 follow-up: model seeds and provisional pilot settings (A-53)] — 2026-12-20 21:05 IST
+- `configs/experiments/phase3_pilot.yaml`: `model_seeds.real = 42`, `model_seeds.synthetic = 42` (model estimator
+  seeds, independent of the unchanged data-generation seeds 1000–1004); comments explain their scope.
+- `configs/policies.yaml`: `pilot_status: provisional` on P1, P2 and P3; River parameter comment names the pin.
+- `experiments/config.py`: model seeds are required strict integers in [0, 2³²−1] or null (pending); the
+  `stream_seed` option is removed; `pilot_status` must be `provisional`.
+- Tests: 30 new tests replacing 1 in `tests/unit/test_phase3_config.py` (net +29; now 109). Spec v1.16; DECISION_LOG A-53.
+
 ## [Phase 3 M1: validated Phase 3 configuration] — 2026-12-20
 ### Configuration (new; values only from approved decisions or documented design, each tagged in the file)
 - `configs/models.yaml`: `core18_v1`, StandardScaler pipeline, W = 750 sliding labelled origins, one seed per run,

@@ -20,10 +20,10 @@ from __future__ import annotations
 import datetime as dt
 import json
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 from ..utils.hashing import sha256_bytes, sha256_text_normalized
 from ..utils.paths import repo_root
@@ -40,6 +40,7 @@ N_FEATURES = 18                                      # A-48
 PHASE3_POLICIES = ("p0_no_retraining", "p1_periodic", "p2_error_threshold", "p3_drift_detector")  # A-18, A-42
 FAMILIES = ("linear", "ridge", "random_forest", "gradient_boosting")                               # spec §5.1
 STOCHASTIC_FAMILIES = ("random_forest", "gradient_boosting")                                       # A-44
+MAX_MODEL_SEED = 2**32 - 1                           # largest seed scikit-learn accepts as random_state
 
 Family = Literal["linear", "ridge", "random_forest", "gradient_boosting"]
 PolicyName = Literal["p0_no_retraining", "p1_periodic", "p2_error_threshold", "p3_drift_detector"]
@@ -186,6 +187,7 @@ class ProfilePeriods(_Strict):
 
 
 class P1Cfg(_Strict):
+    pilot_status: Literal["provisional"]       # A-53: pilot setting derived from the design, not selected
     pilot_period_sessions: int = Field(ge=1)
     profile_periods: ProfilePeriods
     sensitivity_grid: list[int]
@@ -211,6 +213,7 @@ class P2Grid(_Strict):
 
 class P2Cfg(_Strict):
     min_new_factor: Literal[2]
+    pilot_status: Literal["provisional"]       # A-50: preliminary pilot setting, not selected
     pilot: P2Setting
     grid: P2Grid
 
@@ -266,6 +269,7 @@ class P3Cfg(_Strict):
     trigger: Literal["on_drift_detected"]
     reset_after_deployment: Literal[True]
     selection_tie_break: Literal["adwin"]
+    pilot_status: Literal["provisional"]       # A-50, A-53: pilot settings incl. written-out River defaults
     pilot: P3Pilot
     grid: P3Grid
 
@@ -337,9 +341,17 @@ class ConfigRefs(_Strict):
     synthetic: str
 
 
+ModelSeed = Annotated[StrictInt, Field(ge=0, le=MAX_MODEL_SEED)]
+
+
 class ModelSeeds(_Strict):
-    real: int | None = Field(ge=0)             # None = pending approval; refused by ``assert_ready_to_run``
-    synthetic: int | Literal["stream_seed"] | None
+    """Model estimator random seeds (A-44, values A-53). They set ``random_state`` of the stochastic estimators and
+    are **independent of the synthetic data-generation seeds** (``synthetic.seeds``), which they never change.
+    One seed per data kind: every comparable run (all policies and delays of a stream x family) uses the same seed,
+    and each run reuses it for every (re)fit. Both keys are required; ``null`` means pending and blocks execution.
+    Strict integers only (no strings, floats or booleans)."""
+    real: ModelSeed | None
+    synthetic: ModelSeed | None
 
 
 class Period(_Strict):

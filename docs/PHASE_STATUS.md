@@ -27,8 +27,8 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 Phase 2 signed off (A-41) and merged (`b59dedd`). Phase 3 authorized (A-42) with entry decisions A-43–A-52. M0 (branch
 `phase-3-forecasting-baselines` from `b59dedd`; status reconciliation) and M1 (validated configurations
 `configs/models.yaml`, `policies.yaml`, `budgets.yaml`, `experiments/phase3_pilot.yaml`; 80 validation tests) done.
-Open before any pilot run: the two model seeds in `phase3_pilot.yaml` (`model_seeds.real`, `model_seeds.synthetic`)
-are pending approval. Next: user review of the M0/M1 handover before M2 (environment, River API check, Parquet
+M1 follow-up (A-53, 21:05 IST): model estimator seeds set to 42 (real and synthetic), independent of the synthetic
+data-generation seeds; P1 period and written-out River parameters marked provisional. Next: user review of the M0/M1 handover before M2 (environment, River API check, Parquet
 determinism probe).
 
 ## Earlier next-gate text (2026-12-20 19:38 IST, kept)

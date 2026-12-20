@@ -119,15 +119,73 @@ def test_fixed_guards_match_approved_decisions():
     assert C.APPROVED_DELAYS == (0, 1, 5, 20)                                           # A-37
 
 
-def test_pending_seeds_block_runs(cfg, root):
-    assert cfg.pilot.pending_items() == ["model_seeds.real", "model_seeds.synthetic"]
-    with pytest.raises(C.ConfigError, match="pending"):
-        cfg.assert_ready_to_run()
+def test_model_seeds_loaded(cfg):                                                       # A-44, A-53
+    assert (cfg.pilot.model_seeds.real, cfg.pilot.model_seeds.synthetic) == (42, 42)
+    assert type(cfg.pilot.model_seeds.real) is int and type(cfg.pilot.model_seeds.synthetic) is int
+    assert cfg.pilot.pending_items() == []
+    cfg.assert_ready_to_run()                                                           # decided: no error
 
-    def set_seeds(r):
-        r["model_seeds"] = {"real": 7, "synthetic": "stream_seed"}
-    mutate(root, "experiments/phase3_pilot.yaml", set_seeds)
-    load(root).assert_ready_to_run()                                                    # no error once decided
+
+def test_model_seeds_do_not_change_generation_seeds(cfg):
+    """Model estimator seeds are independent of the synthetic data-generation seeds (A-53)."""
+    assert cfg.pilot.synthetic.seeds == [1000, 1001, 1002, 1003, 1004]
+    assert cfg.pilot.model_seeds.synthetic not in C.SYNTHETIC_TEST_SEEDS
+
+
+@pytest.mark.parametrize("key", ["real", "synthetic"])
+def test_null_model_seed_blocks_execution(root, key):
+    mutate(root, "experiments/phase3_pilot.yaml", _set(["model_seeds", key], None))
+    c = load(root)                                                                      # loads: null = pending
+    assert c.pilot.pending_items() == [f"model_seeds.{key}"]
+    with pytest.raises(C.ConfigError, match="pending"):
+        c.assert_ready_to_run()
+
+
+@pytest.mark.parametrize("key", ["real", "synthetic"])
+def test_model_seed_key_required(root, key):
+    def drop(r):
+        del r["model_seeds"][key]
+    mutate(root, "experiments/phase3_pilot.yaml", drop)
+    with pytest.raises(ValidationError):
+        load(root)
+
+
+@pytest.mark.parametrize("key", ["real", "synthetic"])
+@pytest.mark.parametrize("value", ["42", 4.2, 42.0, True, -1, 2**32, "stream_seed", [42]])
+def test_model_seed_must_be_valid_integer(root, key, value):
+    mutate(root, "experiments/phase3_pilot.yaml", _set(["model_seeds", key], value))
+    with pytest.raises(ValidationError):
+        load(root)
+
+
+@pytest.mark.parametrize("value", [0, 7, 2**32 - 1])
+def test_model_seed_integer_range_accepted(root, value):
+    mutate(root, "experiments/phase3_pilot.yaml", _set(["model_seeds", "real"], value))
+    assert load(root).pilot.model_seeds.real == value
+
+
+def test_pilot_settings_marked_provisional(cfg):                                        # A-50, A-53
+    p = cfg.policies
+    assert p.p1_periodic.pilot_status == "provisional"
+    assert p.p2_error_threshold.pilot_status == "provisional"
+    assert p.p3_drift_detector.pilot_status == "provisional"
+
+
+@pytest.mark.parametrize("policy", ["p1_periodic", "p2_error_threshold", "p3_drift_detector"])
+def test_pilot_status_cannot_claim_selected(root, policy):
+    mutate(root, "policies.yaml", _set([policy, "pilot_status"], "selected"))
+    with pytest.raises(ValidationError):
+        load(root)
+
+
+def test_river_version_pinned():
+    """The detector parameters written out in policies.yaml are River 0.27.0 defaults; River must stay pinned."""
+    pyproject = (repo_root() / "pyproject.toml").read_text(encoding="utf-8")
+    assert '"river==0.27.*"' in pyproject
+    lock = (repo_root() / "requirements" / "lock-py312-win_amd64.txt").read_text(encoding="utf-8").splitlines()
+    i = next(k for k, line in enumerate(lock) if line.startswith("river=="))
+    assert lock[i].split()[0] == "river==0.27.0"
+    assert lock[i + 1].strip().startswith("--hash=sha256:")
 
 
 # ------------------------------------------------------------------------------------- strict key handling
