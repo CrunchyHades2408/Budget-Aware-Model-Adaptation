@@ -1,8 +1,15 @@
 # Testing Strategy
 
-**Status:** Phase 1: 83 tests (unit, integration, leakage) for the data layer. On 2026-12-19, 81 passed and 2 live-network
-tests were skipped by design (`docs/TEST_CASES_PHASE1.md`; output in `docs/test_outputs/`). Phase 0 feasibility
-scripts are not unit-tested library code.
+**Status (2026-12-20, Phase 2):** 227 tests. Linux runs on branch `phase-2-simulation` (2026-12-19 and again
+2026-12-20): 225 passed, 2 live-network tests skipped by design, 0 failed (≈ 100–130 s). Phase 1 tests alone on
+2026-12-20: 139 passed, 2 skipped. Windows run 1 of the Phase 2 branch (user, 2026-12-20): 224 passed, 2 skipped,
+1 failed — the P-40 build test assumed LF fixture files, but the `cfg` fixture's `write_text` writes CRLF on
+Windows; fixed in `b7ba283` (explicit LF/CRLF variants via `write_bytes`). Windows run 2 (user, 2026-12-20, `ff9ad3b`):
+225 passed, 2 skipped, 0 failed; P-40 tests 12 passed; `bama-synth samples --seed 2000` byte-identical across two
+Windows runs; Windows vs Linux: identical draws and ground truth, last-bit float differences, equivalent under
+A-40 (report §14, §16). From A-40 on: 238 tests (11 added in `tests/unit/test_synthetic_reproducibility.py`). Phase 1 tests: 141 (final Windows sign-off run: 139 passed, 2 skipped;
+`docs/TEST_CASES_PHASE1.md`). Phase 2 added 86 tests (§6). Phase 0 feasibility scripts are not unit-tested library
+code.
 
 ## 1. Commands (from Phase 1)
 
@@ -10,6 +17,20 @@ scripts are not unit-tested library code.
 python -m pytest                       # all tests
 python -m pytest tests/leakage -q      # leakage suite (mandatory before any phase sign-off)
 python -m pytest -m "not slow"         # fast suite
+```
+
+Phase 2 (synthetic streams, feedback tracker, P-40 hashing):
+
+```bash
+python -m pytest tests/unit/test_synthetic_generator.py tests/unit/test_synthetic_stylised.py \
+    tests/unit/test_synthetic_config.py tests/unit/test_synthetic_io_cli.py \
+    tests/leakage/test_synthetic_features_no_future.py                 # generator
+python -m pytest tests/unit/test_feedback_tracker.py tests/integration/test_phase2_end_to_end.py   # feedback
+python -m pytest tests/unit/test_p40_hashing.py tests/integration/test_p40_build_hash.py           # A-38
+bama-synth samples --seed 2000 --out <dir>   # one stream per pattern/mechanism; run twice and compare SHA-256
+                                             # with docs/PHASE_2_REFERENCE_HASHES_LINUX.txt
+python scripts/phase2_figures.py --out <dir> # documentation figures (synthetic data only)
+bama-synth compare <dir_a> <dir_b>           # A-40 check, e.g. a Windows run against a Linux run (exit 0 = equivalent)
 ```
 
 ## 2. Required categories (spec §12.1) → phase and concrete tests
@@ -58,3 +79,21 @@ python -m pytest -m "not slow"         # fast suite
 | `tests/leakage/` | point-in-time (as-of) adjustment test (D-04 mandatory), future-perturbation test, target alignment, "data layer fits nothing" |
 
 The fixtures are synthetic and contain injected anomalies. They are not market data.
+
+## 6. Phase 2 test suite (2026-12-19)
+
+| File | Tests | Covers (instructions §13) |
+|---|---|---|
+| `tests/unit/test_synthetic_generator.py` | 25 | generator 1–12 and 14: identical bytes for the same seed/config, different seeds differ, no-drift has no change points, exact abrupt point and random placement window, gradual start/end and weights, recurring return to A (incl. 3 switches), concept / covariate / volatility / combined invariants, ground truth = schedule and oracle = g(x), valid prices and volumes (with shocks), shocks not drift, population R² at 0.02 / 0.05 / 0.10 (calibrated exactly; independent 200k sample within 10 %), GARCH long-run variance and constraints |
+| `tests/unit/test_synthetic_stylised.py` | 3 | excess kurtosis > 1, ACF1(|r|) > 0.1, |ACF1(r)| < 0.1, volume–volatility link, market sd (no drift, 20,000 sessions, seeds 1000–1002) |
+| `tests/unit/test_synthetic_config.py` | 13 | approved values present (A-36, A-37, design defaults); invalid combinations and unknown keys rejected; config hash LF = CRLF |
+| `tests/leakage/test_synthetic_features_no_future.py` | 7 | generator 13: core18_v1 used unchanged via the adapter; oracle is a function of the features; features at origin n unchanged by truncating or perturbing sessions > n |
+| `tests/unit/test_synthetic_io_cli.py` | 3 | write-once files, exact float round trip, provenance hashes, no timestamps in deterministic files, CLI |
+| `tests/unit/test_feedback_tracker.py` | 20 | feedback 1–12: reveal at t+1+D for D = 0/1/5/20, configured delays only, no early visibility (randomised origins), pending records hold no actuals, deterministic same-session order, duplicate ids, invalid delays and records, exactly-once release, error and unavailable labels, CSV schema |
+| `tests/integration/test_phase2_end_to_end.py` | 3 | integration: deterministic stream → fixture forecast → tracker → reveal at t+1+D → error, checked against ground truth (D = 0, 5, 20) |
+| `tests/unit/test_p40_hashing.py` | 10 | hashing 1–5: LF = CRLF, content change, lone CR kept, files not modified, provenance format, `.gitattributes` via `git check-attr` |
+| `tests/integration/test_p40_build_hash.py` | 2 | CRLF checkout gives the same build suffix; a content change gives a different one |
+
+Mechanics tests use a 100,000-step calibration sample for speed; the R² accuracy test uses the production setting
+(500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
+| `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |

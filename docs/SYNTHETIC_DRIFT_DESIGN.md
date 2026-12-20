@@ -1,7 +1,9 @@
 # Synthetic Financial-like Stream Design (Phase 0, Workstream E)
 
-**Status:** Phase 0 design only. The generator is **not** built in Phase 0; that is Phase 2. Scenario families are
-**[CONFIRMED]** (spec §4.8). All equations and parameter values are **[PROPOSED]**.
+**Status (2026-12-19):** implemented in Phase 2 (`src/budget_adaptation/synthetic/`, `configs/synthetic_drift.yaml`;
+report `docs/PHASE_2_IMPLEMENTATION_REPORT.md`). Scenario families are **[CONFIRMED]** (spec §4.8). Signal strength is
+**[APPROVED A-36]**. §1–§8 below are the Phase 0 design text, kept unchanged; §9 separates approved settings from
+implementation details. Where an equation or value below is still marked [PROPOSED], §9 says what was implemented.
 
 ---
 
@@ -133,3 +135,31 @@ error from noise. This allows "adaptation regret" to be reported on synthetic da
 * Signal strength is higher than in real markets on purpose.
 * The single-asset generator ignores the cross-sectional dependence among the 10 stocks (except through the shared
   form of the market factor). Multi-asset synthetic panels are an optional extension.
+
+## 9. Approved settings versus implementation details (Phase 2, 2026-12-19)
+
+**Approved by the user:**
+
+| Setting | Value | Decision |
+|---|---|---|
+| Population R² of g_θA | 0.05 default; sensitivity 0.02 and 0.10; stylised, not a claim about NSE predictability | A-36 (P-26) |
+| Feedback delays (used with these streams) | D ∈ {0, 1, 5, 20} trading sessions; primary {0, 5}; reveal at the completion of t+1+D | A-37 (D-08) |
+| Scenario families | none / abrupt / gradual / recurring | spec §4.8 |
+| Segment lengths | 30 / 960 / 745 / 1,230 (mirrors D-10) | A-21 |
+| Reproducibility | byte-identical files within a platform; across platforms identical discrete content and floats within 1e-12 relative / 1e-15 absolute (`bama-synth compare`); full-precision values; environment recorded | A-40 (2026-12-20) |
+| Drift placement | one drift episode per stream, in its evaluation segment: validation seeds 1000–1019 → validation segment, test seeds 2000–2029 → test segment; never both. Within the segment: middle 60 %, recurring switches ≥ 250 apart | A-39 (2026-12-20) |
+
+**Design defaults implemented as written (§2–§4):** the equations of §2; ν = 5; α = 0.08, β = 0.90; h̄_A = 0.0195²;
+ρ_m = 0.05, s_m = 0.0129; gradual width 120; drift points in the middle 60 % with 250-session spacing; concept Δ
+0.01 / 0.03 / 0.06; volatility ratios 1.5 / 2.5 / 4; shocks labelled separately; seeds via `SeedSequence.spawn`;
+ground truth of §6 (CSV + JSON).
+
+**Implementation choices (not design decisions; open to review; tagged `[IMPL]` in the YAML; the default example seed is 2000, a test seed, A-39):** calibration on a
+fixed 500,000-step sample with shape (a, b, κ) = (−0.08, 0.25, 0.006) × λ; c = 0.0003; μ_m = 0.0004; s0 = 0.00872;
+volume parameters; burn-in 500; concept direction (towards reversing a and κ); covariate level mapping
+(low ×1.5, medium ×2.5, high ×2.5 + μ shift); `transition` label; range uses |r_n| (so open and close lie inside
+[low, high]); open = previous close. Placement in one segment is now approved (A-39). Details and reasons:
+PHASE_2_IMPLEMENTATION_REPORT §11.
+
+**Consequence of the defaults, reported:** with α = 0.08, β = 0.90 and ν = 5 the fourth moment of u is infinite
+(β² + 2αβ + 9α² = 1.0116 > 1), so sample kurtosis varies widely between seeds (7–18 on 20,000 sessions).

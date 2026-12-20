@@ -35,7 +35,7 @@ volume`; dividends `date, amount`; splits `date, ratio`. `close` = split/bonus-a
 | `features.csv` | (origin session, stock) | `date, symbol, partition` + 18 features + `target, target_date, target_status, origin_ok, exclusion_reason` |
 | `feature_specs.json` | feature | name, calculation, window_sessions, source, availability, missing_treatment |
 | `partitions.json` | — | config and first/last/count per partition |
-| `build_manifest.json` | — | build/download ids, config + hash, environment (packages, git commit), per-stage summaries, SHA-256 of every output |
+| `build_manifest.json` | — | build/download ids, config + hash, environment (packages, git commit), per-stage summaries, SHA-256 of every output; `config_files`: `file`, `sha256` (exact bytes, provenance of record) and, from pipeline 1.2.0, `sha256_normalized` (CRLF → LF before hashing; used in the build-ID suffix, A-38) |
 | `reports/` | — | `data_quality_report.{md,json}`, `corporate_action_audit.{md,json}` |
 | `diagnostics/` | — | 6 PNG charts, `descriptive_stats.csv`, `diagnostics_summary.json`, README |
 
@@ -103,3 +103,35 @@ Windows too, because pathlib accepts '/'. Absolute or machine-specific paths are
 Legacy records: NSE tool 1.0.0 on Windows wrote backslash paths (`data\raw\…`) into `MANIFEST_validation.jsonl`
 and the report `20261219T054135Z`; they are preserved unchanged. Before 1.1.1 the pipeline wrote the absolute path
 of NSE corporate-action exports (none had been supplied, so no real manifest contains one).
+
+## 6. Synthetic streams (Phase 2; `synthetic/io.py`)
+
+Location `<output.dir>/<stream_id>/` (default `data/synthetic/`, git-ignored, write-once). `stream_id` =
+`syn_<mechanism>_<pattern>_<severity>_r2-<level>_seed<seed>_<config sha256[:8]>`.
+
+| File | Deterministic | Columns / keys |
+|---|---|---|
+| `stream.csv` | yes | `session` (0…N−1), `segment` (warmup / initial_pool / validation / test), `open`, `high`, `low`, `close`, `volume` (int ≥ 1), `return` (log, = ln close_n/close_{n−1}), `market_close`, `market_return` (m_n) |
+| `ground_truth.csv` | yes | `session`, `segment`, `regime` (A / B / transition), `w`, θ(n) = `c, a, b, kappa, mu_m, rho_m, s_m, omega`, `long_run_var`, `cond_var` (h_n), `cond_var_next` (h_{n+1}; empty on the last row), `innovation` (u_n), `shock_flag`, `shock_size`, `oracle_mean` (E[r_{n+1} | F_n]) |
+| `ground_truth.json` | yes | `stream_id`, `data_kind`, `generator_version`, `seed`, `config`, `config_sha256`, `config_file_sha256_normalized`, `mechanism`, `pattern`, `severity`, `severity_values`, `change_points`, `events`, `transitions`, `placement_window`, `segments`, `n_sessions`, `regime_parameters`, `calibration`, `shocks`, `rng`, `timing`, `assumptions`, column lists |
+| `provenance.json` | no | `stream_id`, `generator_version`, `files_sha256` of the three files, `environment` (incl. creation time, git state), `numerical_environment` (A-40: OS, Python, NumPy/SciPy/pandas/pydantic/PyYAML versions, BLAS) |
+
+Floats: Python shortest round-trip repr; NaN = empty field. JSON: sorted keys, indent 1. UTF-8, LF. The oracle mean
+and all ground truth are for evaluation only and never model inputs.
+
+## 7. Feedback table (Phase 2; `feedback/tracker.py`)
+
+`FeedbackTracker.write_csv(path)` (write-once), one row per forecast: released rows in release order, then pending
+rows in their future release order.
+
+| Column | Meaning |
+|---|---|
+| `prediction_id`, `stream_id` | unique forecast id; asset or synthetic stream |
+| `origin_idx`, `target_idx` | trading-session indices (target = origin + 1 by default) |
+| `delay`, `reveal_idx` | D; reveal_idx = target_idx + D (A-37) |
+| `origin_label`, `target_label` | optional labels (e.g. dates for real data; empty for synthetic) |
+| `model_version`, `features_ref`, `config_ref` | references supplied at record time |
+| `y_hat` | forecast |
+| `label_status` | pending / revealed / unavailable |
+| `y_true`, `error` | actual and y_true − y_hat; empty unless revealed |
+| `revealed_at_idx`, `release_seq` | session of release (= reveal_idx) and global release order; empty while pending |

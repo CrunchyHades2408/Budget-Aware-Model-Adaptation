@@ -1,11 +1,11 @@
 # Budget-Aware Model Adaptation for Financial Time-Series Forecasting
 
 **Single Source of Truth (SSOT) — Project Specification**  
-**Version:** 1.11  
-**Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). Phase 2 AUTHORIZED (A-34), implementation not started. Later-phase decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
+**Version:** 1.14  
+**Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). Phase 2 IN PROGRESS: implemented, reviewed, verified on Linux and Windows on branch `phase-2-simulation` (A-36–A-40); Windows run of the final commit, push and approval pending; not complete until approved. Later-phase decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
 **Primary market:** India — National Stock Exchange (NSE)  
 **Forecast target:** Next-trading-day stock returns  
-**Last updated:** 19 December 2026 (v1.11)
+**Last updated:** 20 December 2026 (v1.14)
 
 ### Change history
 
@@ -23,8 +23,11 @@
 | 1.9 | 19 Dec 2026 | **A-29–A-32 (user, 19:06 IST):** return tolerances frozen at their current values (A-29); trading calendar accepted as provisional pending the official NSE holiday list (A-30); NIFTY gaps stay excluded, no NSE substitution, no fill (A-31, supersedes the Phase 0 R5 recovery proposal); 2017-10-19 and 2018-11-07 listed as Muhurat sessions, 2017-07-10 kept (A-32). Pipeline 1.1.2 hashes referenced config files into the build ID. §4.7 and §13 updated | User (A-29–A-32) |
 | 1.10 | 19 Dec 2026 | **Phase 1 COMPLETED (A-33, user sign-off 19:29 IST).** Final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations listed in §13 Phase 1; evidence backlog kept open. New pending item P-40 (OS-independent build-ID hash). No methodology change | User (A-33) |
 | 1.11 | 19 Dec 2026 | **A-34:** Phase 2 authorized (implementation not started). **A-35:** public GitHub repository from a clean snapshot of the signed-off Phase 1 state; full history kept locally. Status lines updated; no methodology change | User (A-34, A-35) |
+| 1.12 | 19 Dec 2026 | **A-36:** synthetic population signal R² = 0.05, sensitivity 0.02 / 0.10, stylised (P-26). **A-37:** feedback delays D ∈ {0, 1, 5, 20}, primary {0, 5}; reveal at the completion of session t+1+D (D-08). **A-38:** cross-platform config hashing with line-ending normalisation and `.gitattributes`; the Phase 1 build of record is unchanged (P-40). Phase 2 implemented on `phase-2-simulation` (synthetic generator, drift scenarios, feedback tracker, `configs/synthetic_drift.yaml`, pipeline 1.2.0; `docs/PHASE_2_IMPLEMENTATION_REPORT.md`); no methodology change to Phase 1 | User (20:09 IST) |
+| 1.13 | 20 Dec 2026 | **A-39:** one synthetic drift episode per stream, in its evaluation segment: validation seeds 1000–1019 → validation segment, test seeds 2000–2029 → test segment (no episodes in both). Phase 2 documentation figures added (synthetic data only). No methodology change | User (18:20 IST) |
+| 1.14 | 20 Dec 2026 | **A-40** (P-41 option a): synthetic outputs byte-identical within a platform; across platforms identical discrete content and floats within 1e-12 relative / 1e-15 absolute (`bama-synth compare`); full-precision values kept; OS, Python and numerical-library versions recorded with every stream and every experiment run | User (19:46 IST) |
 
-Previous versions are archived unchanged: `docs/archive/PROJECT_SPECIFICATION_v1.0.md` … `_v1.10.md` (local research record; not in the public repository, A-35).
+Previous versions are archived unchanged: `docs/archive/PROJECT_SPECIFICATION_v1.0.md` … `_v1.10.md` (local research record; not in the public repository, A-35). From v1.11 on, earlier versions are kept in the public Git history (v1.11 = commit `5db419d`).
 
 ---
 
@@ -694,6 +697,10 @@ Do not create empty directories without purpose. Keep generated data and large a
 (phase1_run.ps1/.sh), `requirements/lock-py312-win_amd64.txt`, `data/` (git-ignored except `data/manifests/`).
 Schemas: `docs/DATA_SCHEMA.md`; commands: `docs/DATA_ACQUISITION.md`.
 
+**Implemented in Phase 2 (v1.12):** `configs/synthetic_drift.yaml`; `src/budget_adaptation/synthetic/` (generator,
+calibration, drift schedules, `core18_v1` adapter, `bama-synth` CLI) and `src/budget_adaptation/feedback/` (delayed-
+feedback tracker); `.gitattributes`; `data/synthetic/` (git-ignored). Schemas: `docs/DATA_SCHEMA.md` §6–§7.
+
 **Repository location (CONFIRMED, A-03; RESOLVED V-07, C-01):** the active working tree is `%USERPROFILE%\projects\budget-aware-model-adaptation\` (outside OneDrive; verified 2026-12-18 17:19 IST by the user and re-checked read-only by Claude: branch `phase-0-design`, HEAD `611a2f6`, clean working tree, up to date with `origin/phase-0-design`, `git fsck --full` passed (190 objects). `origin` = the backup bundle in OneDrive `Desktop\Major\backups` (backups only); `main` is kept as `origin/main`). Phase 0 additionally creates `phase0_feasibility/` (isolated feasibility work, A-01), `docs/proposal/` and `docs/archive/`. The proposed refined layout is in `docs/SOFTWARE_ARCHITECTURE.md` §8.
 
 ### 10.4 Engine–dashboard output contract (CONFIRMED principle, A-07; file details proposed)
@@ -821,7 +828,7 @@ U-06; no corporate-action event may become VERIFIED without the original officia
 
 **Acceptance gate:** All 10 approved stocks and benchmark handling are documented; data coverage/missingness is measured; return calculations are independently tested; feature timestamps are valid; no future information enters features; pipeline is reproducible from documented instructions. (v1.3) Additionally: data restricted to the approved universe and range (A-10, A-12); records labelled verified or unverified against the user-run NSE validation without creating hybrid records (A-11); the approved D-04 methodology implemented, with the point-in-time adjustment leakage test passing.
 
-### Phase 2 — Synthetic drift simulation and delayed feedback — **AUTHORIZED (A-34, 19 Dec 2026); implementation not started**
+### Phase 2 — Synthetic drift simulation and delayed feedback — **IN PROGRESS: implemented and reviewed; Windows verification and push pending (A-34, A-36–A-39; `docs/PHASE_2_IMPLEMENTATION_REPORT.md`)**
 
 **Tasks:** Implement seeded synthetic financial-like generators for no, abrupt, gradual, and recurring drift; persist ground-truth regimes; implement prediction/label queue with configurable trading-session delay; write tests for label visibility, ordering, and delay semantics.
 
@@ -914,7 +921,7 @@ The following are intentionally unresolved and must not be guessed:
 
 Claude should batch these decisions into a Phase 0 decision document, explain trade-offs, and ask the user to approve the decisions together where possible. Do not interrupt the user for minor choices that can safely be deferred.
 
-**Status (v1.4):** D-01, D-02, D-03, D-04 and D-10 **APPROVED** (A-10–A-12, A-20, A-21). D-05, D-06, D-07, D-08, D-09, D-11 and D-12 remain **PENDING** until their phases. See `docs/DECISION_LOG.md` §2, §4, §5 and §7.
+**Status (v1.12):** D-01, D-02, D-03, D-04, D-10 and D-08 **APPROVED** (A-10–A-12, A-20, A-21, A-37). D-05, D-06, D-07, D-09, D-11 and D-12 remain **PENDING** until their phases. See `docs/DECISION_LOG.md` §2, §4, §5 and §7.
 
 **Status after final Phase 0 decisions (v1.3, historical):** D-01, D-02 and D-03 APPROVED; others pending at that time.
 

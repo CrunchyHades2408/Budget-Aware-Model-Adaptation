@@ -33,6 +33,8 @@ pip-wheel-metadata/
 build/
 dist/
 .venv/
+# virtual environments such as .venv-p2 (Phase 2 worktree)
+.venv*/
 venv/
 .env
 .env.*

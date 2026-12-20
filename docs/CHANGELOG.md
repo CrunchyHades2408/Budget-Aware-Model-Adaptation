@@ -2,6 +2,116 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [A-40: cross-platform reproducibility policy] — 2026-12-20 19:46 IST
+### Decision
+- A-40 (P-41 option a): byte-identical synthetic files within a platform; across platforms identical discrete content
+  and floats within 1e-12 relative / 1e-15 absolute; full-precision values kept; numerical environment recorded.
+  Spec v1.14.
+### Code (no change to generated values)
+- New `synthetic/reproducibility.py`: `compare_stream`, `compare_runs`, `floats_agree`, `numerical_environment`;
+  floats parsed with Python's exact `float()`.
+- `bama-synth compare DIR_A DIR_B` (exit 0 = equivalent).
+- `synthetic/io.write_stream`: `provenance.json` gains `numerical_environment` (non-deterministic file only; the
+  three deterministic files and their reference hashes are unchanged).
+### Tests
+- `tests/unit/test_synthetic_reproducibility.py` (11 tests).
+### Correction
+- The cross-platform difference figures recorded in `242ed02` came from a comparison run with pandas 3.0.5, whose
+  CSV float parser is not exact. Exact figures (Python `float()`, confirmed by `bama-synth compare` under pandas
+  3.1.2): returns ≤ 6.9e-18 absolute (≤ 402 sessions per stream); oracle mean ≤ 3.5e-18 (≤ 821 sessions); prices
+  ≤ 5.35e-16 relative (≤ 272 sessions, ≤ 3 ULP). `docs/PHASE_2_CROSS_PLATFORM_DIFFS.csv` regenerated; report §14,
+  DECISION_LOG (P-41 row) corrected. Conclusion unchanged.
+### Docs
+- DECISION_LOG (A-40), PHASE_2_IMPLEMENTATION_REPORT §14/§16, EXPERIMENTAL_PROTOCOL §8, SYNTHETIC_DRIFT_DESIGN §9,
+  DATA_SCHEMA §6, TESTING, README, PHASE_STATUS.
+
+## [Windows verification recorded; P-41 raised] — 2026-12-20 19:38 IST
+- Windows run 2 (user, worktree at `ff9ad3b`): 225 passed, 2 skipped, 0 failed; P-40 tests 12 passed; config files
+  LF in index and working tree.
+- Reproducibility: two Windows `bama-synth samples --seed 2000` runs byte-identical (21/21). Windows vs Linux: 0/21
+  byte-identical; all random draws, regimes, parameters, change points and calibration identical; derived floats
+  differ in the last bits (returns ≤ 1.0e-16 absolute, prices ≤ 4 ULP). Table `docs/PHASE_2_CROSS_PLATFORM_DIFFS.csv`.
+- P-41 (pending): cross-platform reproducibility criterion. No code change.
+
+## [Fix: P-40 build-hash test failed on Windows (test setup, not production code)] — 2026-12-20
+### Cause
+- The `cfg` fixture writes its temporary config files with `Path.write_text` (text mode). On Windows that turns
+  `\n` into `\r\n`, so the files were already CRLF when `test_crlf_checkout_gives_same_build_suffix` asserted an
+  LF starting state. The tracked config files are LF in the Windows checkout (`.gitattributes` works), and the
+  production hashing reads bytes and normalises CRLF correctly.
+### Fix
+- `tests/integration/test_p40_build_hash.py`: both tests now write an explicit LF and an explicit CRLF version of
+  the same logical content with `write_bytes`, and check equal normalised hashes and build-ID suffixes, different
+  exact-byte hashes, a real content change changing the hash and suffix (with LF and CRLF alike), and that builds
+  leave the config files unmodified. No source module, fixture or Phase 1 file changed.
+
+## [Phase 2 review follow-up: A-39, figures, re-verification] — 2026-12-20
+### Decision
+- A-39: one synthetic drift episode per stream, in its evaluation segment (validation seeds 1000–1019 → validation
+  segment; test seeds 2000–2029 → test segment; never both). Spec v1.13. No generator change.
+### Configuration
+- `configs/synthetic_drift.yaml`: default example seed 1000 → 2000 (a test seed, so the defaults conform to A-39);
+  placement comment marked APPROVED A-39. Generator and tracker code unchanged.
+### Figures (synthetic data only)
+- `scripts/phase2_figures.py` (plain matplotlib, DejaVu Sans) → `docs/phase2_figures/p2_drift_patterns.png`,
+  `p2_distribution_drift.png`, `p2_concept_drift.png`, with `docs/phase2_figures/README.md`.
+### Verification and docs
+- Linux: 225 passed, 2 skipped, 0 failed; Phase 1 tests alone 139 passed, 2 skipped; reviewed seed-1000 samples
+  regenerated identically (CSV byte-identical; JSON differs only in the YAML file hash).
+- `docs/PHASE_2_REFERENCE_HASHES_LINUX.txt` regenerated for seed 2000.
+- PHASE_2_IMPLEMENTATION_REPORT §9 (Windows pending; PowerShell `$env:TEMP` fix), §11 (A-39), §13 figures,
+  §14 re-verification, §15 handover; DECISION_LOG, PHASE_STATUS, TESTING, SYNTHETIC_DRIFT_DESIGN §9, README.
+
+## [Phase 2 implementation: synthetic streams and delayed feedback] — 2026-12-19
+### Code (new modules; Phase 1 data methodology and core18_v1 unchanged)
+- `synthetic/`: `process.py` (market factor, GARCH(1,1)-t, return and oracle-mean recursions), `calibration.py`
+  (population R² calibration, A-36; concept severity Δ; regime B per mechanism), `schedule.py` (none / abrupt /
+  gradual / recurring; explicit or seeded placement), `generator.py` (stream + ground truth + metadata; generator
+  1.0.0), `features.py` (adapter to `features.core.compute_features`), `io.py` (deterministic CSV/JSON, write-once),
+  `config.py` (pydantic validation of `configs/synthetic_drift.yaml`), `cli.py` (`bama-synth`).
+- `feedback/tracker.py`: `FeedbackTracker` (D ∈ {0, 1, 5, 20}; reveal at t+1+D; A-37), `series_label_source`,
+  feedback CSV schema.
+- `utils/serialize.py`: deterministic CSV writer (shortest round-trip floats, LF).
+- `pyproject.toml`: package 0.2.0; console script `bama-synth`.
+### Configuration and schema
+- New `configs/synthetic_drift.yaml` (values tagged APPROVED / DESIGN / IMPL).
+- DATA_SCHEMA §6 (synthetic stream files), §7 (feedback table).
+### Tests
+- 86 new tests (generator, stylised facts, config, no-future features, outputs/CLI, feedback tracker, end-to-end,
+  P-40). Linux: 227 collected, 225 passed, 2 skipped, 0 failed.
+### Docs
+- `docs/PHASE_2_IMPLEMENTATION_REPORT.md`, `docs/PHASE_2_REFERENCE_HASHES_LINUX.txt`; spec v1.12 status;
+  DECISION_LOG, PHASE_STATUS, TESTING, SYNTHETIC_DRIFT_DESIGN §9, EXPERIMENTAL_PROTOCOL §2, SOFTWARE_ARCHITECTURE,
+  README, data/README.
+
+## [P-40 / A-38: cross-platform configuration hashing; pipeline 1.2.0] — 2026-12-19
+### Code (isolated change; no data, feature or methodology change)
+- `utils/hashing.py`: `normalize_line_endings` (CRLF → LF only) and `sha256_text_normalized` (reads, never writes).
+- `data/pipeline.py`: `PIPELINE_VERSION` 1.1.2 → 1.2.0. `config_files()` keeps `file` and exact-byte `sha256` and adds
+  `sha256_normalized`; the build-ID suffix now uses the normalised hashes, so a Windows (CRLF) and a Linux (LF)
+  checkout of the same configuration give the same suffix. Data outputs are unchanged.
+- `.gitattributes`: text files LF on every OS (`configs/**`, YAML, CSV, JSON, Python, Markdown); `*.ps1` CRLF;
+  binaries marked; `phase0_feasibility/**` left exactly as recorded (`-text`).
+### Tests
+- `tests/unit/test_p40_hashing.py` (LF/CRLF equality, content change, lone-CR handling, files not modified,
+  provenance format, `.gitattributes` check via `git check-attr`); `tests/integration/test_p40_build_hash.py`
+  (CRLF checkout → same build suffix; content change → different suffix).
+### Not changed
+- The Phase 1 build of record `build-20261219T135331Z-b39f2445` (pipeline 1.1.2), its manifest and evidence. Its ID
+  was computed with the 1.1.2 rule and stays as recorded; a rebuild with 1.2.0 would get a new ID by design.
+
+## [Phase 2 started — decisions A-36–A-38] — 2026-12-19 20:09 IST
+### Decisions (user, Phase 2 instructions)
+- A-36 (P-26): synthetic population signal R² = 0.05, sensitivity 0.02 / 0.10; stylised, not a claim about NSE.
+- A-37 (D-08): feedback delays D ∈ {0, 1, 5, 20} trading sessions, primary {0, 5}; target of origin t revealed at
+  the completion of session t+1+D.
+- A-38 (P-40): line-ending-normalised hashing of text config files plus `.gitattributes`; the Phase 1 build of
+  record `build-20261219T135331Z-b39f2445` and its manifest are not changed.
+### Docs
+- Spec v1.12; DECISION_LOG (D-08, P-26, P-40 approved); PHASE_STATUS (Phase 2 in progress).
+- Branch `phase-2-simulation` created from the published `main` `5db419d` (clean clone; the private development
+  history is not merged).
+
 ## [Repository publication preparation; Phase 2 authorized] — 2026-12-19 19:42 IST
 ### Decisions
 - A-34: Phase 2 authorized by the user; implementation not started (entry decisions P-40, P-26 pending).

@@ -1,0 +1,32 @@
+# Line-ending rules (A-38, P-40). Text files are stored and checked out with LF on every OS, so the same logical
+# configuration content has the same bytes, and therefore the same SHA-256, on Windows and Linux.
+# The pipeline additionally hashes text configuration files after CRLF -> LF normalisation (utils/hashing.py), so a
+# working tree created before these rules (or edited by a CRLF editor) still gives OS-independent build IDs.
+
+* text=auto eol=lf
+
+# Configuration and research inputs: always text with LF
+configs/** text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+
+# Windows scripts keep CRLF (PowerShell runs either way; CRLF is the conventional form on Windows)
+*.ps1 text eol=crlf
+
+# Binary files: never converted
+*.pdf binary
+*.png binary
+*.jpg binary
+*.zip binary
+*.gz binary
+*.bundle binary
+*.parquet binary
+
+# Phase 0 feasibility evidence is frozen exactly as recorded (two CSVs were committed with CRLF); no conversion
+phase0_feasibility/** -text
