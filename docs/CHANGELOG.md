@@ -2,6 +2,18 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Fix: P-40 build-hash test failed on Windows (test setup, not production code)] — 2026-12-20
+### Cause
+- The `cfg` fixture writes its temporary config files with `Path.write_text` (text mode). On Windows that turns
+  `\n` into `\r\n`, so the files were already CRLF when `test_crlf_checkout_gives_same_build_suffix` asserted an
+  LF starting state. The tracked config files are LF in the Windows checkout (`.gitattributes` works), and the
+  production hashing reads bytes and normalises CRLF correctly.
+### Fix
+- `tests/integration/test_p40_build_hash.py`: both tests now write an explicit LF and an explicit CRLF version of
+  the same logical content with `write_bytes`, and check equal normalised hashes and build-ID suffixes, different
+  exact-byte hashes, a real content change changing the hash and suffix (with LF and CRLF alike), and that builds
+  leave the config files unmodified. No source module, fixture or Phase 1 file changed.
+
 ## [Phase 2 review follow-up: A-39, figures, re-verification] — 2026-12-20
 ### Decision
 - A-39: one synthetic drift episode per stream, in its evaluation segment (validation seeds 1000–1019 → validation
