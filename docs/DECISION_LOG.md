@@ -1,7 +1,7 @@
 # Decision Log
 
 Each entry records the decision, its reason or evidence, its impact and its status (spec §0 rule 3).
-**Last updated:** 2026-12-20 18:20 IST (A-39: synthetic drift placement by seed role approved after review of the Phase 2 report; earlier: A-36–A-38 2026-12-19 20:09 IST)
+**Last updated:** 2026-12-20 19:38 IST (Windows verification recorded; P-41 raised; earlier: A-39 2026-12-20 18:20 IST)
 
 ## 0. Status model (kept separate, as instructed)
 
@@ -20,7 +20,7 @@ Each entry records the decision, its reason or evidence, its impact and its stat
 |---|---|
 | 0 — Research design and feasibility | **COMPLETED** as a research-design and feasibility milestone (user, 2026-12-18). This does **not** imply approval of the pending decisions in §4 (A-19). |
 | 1 — Financial data acquisition and preprocessing | **COMPLETED** — signed off by the user 2026-12-19 19:29 IST (A-33). Final build of record `build-20261219T135331Z-b39f2445` (Windows, pipeline 1.1.2, commit `08d5a3f`; 139 passed, 2 skipped, 0 failed); data-quality limitations accepted; evidence backlog continues (§5B). PHASE_1_DECISION_AND_ACCEPTANCE_REPORT.md |
-| 2 — Synthetic drift simulation and delayed feedback | **IN PROGRESS** — authorized 2026-12-19 19:42 IST (A-34); entry decisions A-36–A-38; implementation reviewed by the user 2026-12-20, placement decision A-39; figures added; Linux re-verification 2026-12-20: 225 passed, 2 skipped, 0 failed (Phase 1 tests 139 passed, 2 skipped). Pending: Windows verification, push of `phase-2-simulation`, final approval. Not COMPLETE |
+| 2 — Synthetic drift simulation and delayed feedback | **IN PROGRESS** — authorized 2026-12-19 (A-34); A-36–A-39 approved; Linux tests 225 passed / 2 skipped; Windows tests (user, 2026-12-20 at `ff9ad3b`) 225 passed / 2 skipped after the P-40 test-setup fix (`b7ba283`); generation byte-identical within each platform; across platforms identical draws and ground truth, last-bit float differences (P-41 pending). Open: GitHub publication of `phase-2-simulation` and verification, P-41, final approval. Not COMPLETE |
 | 3–7 | Not started. |
 
 ## 2. Approved decisions
@@ -108,6 +108,7 @@ Each entry records the decision, its reason or evidence, its impact and its stat
 | P-38 | Event VERIFIED status requires official NSE documents for the terms (circulars stored under `data/raw/nse/circulars/`); registry gains rights-terms columns and a source class | NSE_VALIDATION_ANALYSIS §6 | with P-37 | **APPROVED → A-25** (2026-12-19 11:28 IST) |
 | P-39 | Accept "CNX Nifty" (pre-rename index name in 2015 NSE files) as NIFTY 50 in the NSE tool and pipeline parsers | NSE_VALIDATION_ANALYSIS §2 | with P-37 | **APPROVED → A-26** (2026-12-19 11:28 IST) |
 | P-40 | **Build-ID reproducibility across OSes.** Git on Windows checks out the config CSVs with CRLF line endings, so their SHA-256 (in the build ID since pipeline 1.1.2) differs from Linux: the Windows build `…135331Z-b39f2445` and the Linux verification build `…134146Z-a2638320` have different suffixes although all data outputs are identical (max difference 3.6×10⁻¹⁵). Proposal: `.gitattributes` with `eol=lf` for `configs/**` and/or hash config files after normalising line endings; then the suffix depends on content only. Does not affect any Phase 1 data | Claude, 2026-12-19 19:29 | future work: Phase 2 entry decision (not a Phase 1 blocker) | **APPROVED → A-38** |
+| P-41 | **Cross-platform reproducibility criterion for synthetic streams (raised 2026-12-20 19:38 IST).** Windows and Linux give byte-identical files within each platform, and identical random draws, regimes, parameters and change points across platforms, but derived floats differ in the last bits (≤ 1.0e-16 absolute in returns; ≤ 4 ULP in prices; PHASE_2_IMPLEMENTATION_REPORT §14). Options: (a) **recommended:** byte identity required per platform; across platforms equality of all discrete ground truth and numeric agreement within 1e-12 relative / 1e-15 absolute, checked by a comparison tool; record the platform with every experiment run; (b) round written floats (e.g. 12 significant digits) to obtain byte identity across platforms: a new generator output version that changes stored values; (c) accept per-platform identity only, without a cross-platform check | PHASE_2_IMPLEMENTATION_REPORT §14 | Phase 2 sign-off (criterion) / Phase 5 (runs) | PENDING |
 | P-18 | No calendar/time-based features in the core | ZEROTH_REVIEW_RECONCILIATION I-4 | Phase 1, **non-blocking**: Phase 1 implements the confirmed spec §4.6 feature list, which has no calendar features. P-18 decides only whether to *add* them | PENDING |
 | P-19 | Canonical doc names (ADR-013) | — | any time | PENDING |
 | P-20 | Parquet + JSON outputs (ADR-012) | — | Phase 3 | PENDING |

@@ -7,7 +7,7 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 |---|---|---|---|
 | 0 — Research design and feasibility | — | **COMPLETED** (milestone, user 2026-12-18) | passed |
 | 1 — Financial data acquisition and preprocessing (incl. environment) | Engine | **COMPLETED** (user sign-off 2026-12-19 19:29 IST, A-33); final build `build-20261219T135331Z-b39f2445`; accepted limitations and evidence backlog in DECISION_LOG §2 A-33, §5B | passed |
-| 2 — Synthetic drift simulation and delayed feedback | Engine | **IN PROGRESS** — implemented; reviewed 2026-12-20 (A-39 recorded); figures added; Linux re-verified (225 passed, 2 skipped); report `docs/PHASE_2_IMPLEMENTATION_REPORT.md` | Windows run (report §9, §15); push of `phase-2-simulation` verified; user's final approval |
+| 2 — Synthetic drift simulation and delayed feedback | Engine | **IN PROGRESS** — implemented and reviewed (A-36–A-39); Linux and Windows tests pass (225 passed, 2 skipped each); synthetic generation byte-identical within each platform; cross-platform last-bit differences documented (report §14) | GitHub push of `phase-2-simulation` verified; decision P-41; user's final approval |
 | 3 — Forecasting models and adaptation baselines (+ budget interface, ADR-004) | Engine | Not started | — |
 | 4 — Custom BAAP-v1 algorithm and budget enforcement | Engine | Not started | — |
 | 5 — Experiments, comparison and evaluation | Engine | Not started | — |
@@ -22,13 +22,16 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 * **Blocked or open verification tasks:** DECISION_LOG §5 (V-01–V-04 NSE validation, corporate actions, holiday
   list; V-05 Yahoo on Windows; V-10 Windows install; …).
 
-## Next gate (2026-12-20 18:20 IST)
+## Next gate (2026-12-20 19:38 IST)
 
-Phase 2 implementation was reviewed by the user; the drift-placement interpretation was approved (A-39). Figures
-(synthetic data only) were added and the implementation re-verified on Linux. Open before Phase 2 can be marked
-complete: the Windows test and reproducibility run, the push of `phase-2-simulation` to GitHub and its
-verification (report §15), and the user's final approval. Phase 3 does not start without that approval. The
-Phase 1 evidence backlog continues independently.
+Windows verification done by the user: tests pass after the P-40 test-setup fix; samples byte-identical across two
+Windows runs; Windows and Linux agree on all random draws and ground truth, with last-bit differences in derived
+floats (report §14). Open before Phase 2 can be marked complete: push of `phase-2-simulation` to GitHub and its
+verification; the user's decision P-41 (cross-platform criterion); final approval. Phase 3 does not start without it.
+
+## Earlier next-gate text (2026-12-20 18:20 IST, kept)
+
+Open then: Windows run, push, final approval.
 
 ## Earlier next-gate text (2026-12-19 20:09 IST, kept)
 

@@ -2,6 +2,14 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Windows verification recorded; P-41 raised] — 2026-12-20 19:38 IST
+- Windows run 2 (user, worktree at `ff9ad3b`): 225 passed, 2 skipped, 0 failed; P-40 tests 12 passed; config files
+  LF in index and working tree.
+- Reproducibility: two Windows `bama-synth samples --seed 2000` runs byte-identical (21/21). Windows vs Linux: 0/21
+  byte-identical; all random draws, regimes, parameters, change points and calibration identical; derived floats
+  differ in the last bits (returns ≤ 1.0e-16 absolute, prices ≤ 4 ULP). Table `docs/PHASE_2_CROSS_PLATFORM_DIFFS.csv`.
+- P-41 (pending): cross-platform reproducibility criterion. No code change.
+
 ## [Fix: P-40 build-hash test failed on Windows (test setup, not production code)] — 2026-12-20
 ### Cause
 - The `cfg` fixture writes its temporary config files with `Path.write_text` (text mode). On Windows that turns

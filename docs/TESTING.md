@@ -4,7 +4,9 @@
 2026-12-20): 225 passed, 2 live-network tests skipped by design, 0 failed (≈ 100–130 s). Phase 1 tests alone on
 2026-12-20: 139 passed, 2 skipped. Windows run 1 of the Phase 2 branch (user, 2026-12-20): 224 passed, 2 skipped,
 1 failed — the P-40 build test assumed LF fixture files, but the `cfg` fixture's `write_text` writes CRLF on
-Windows; fixed in `b7ba283` (explicit LF/CRLF variants via `write_bytes`). Windows run 2: **pending**. Phase 1 tests: 141 (final Windows sign-off run: 139 passed, 2 skipped;
+Windows; fixed in `b7ba283` (explicit LF/CRLF variants via `write_bytes`). Windows run 2 (user, 2026-12-20, `ff9ad3b`):
+225 passed, 2 skipped, 0 failed; P-40 tests 12 passed; `bama-synth samples --seed 2000` byte-identical across two
+Windows runs; Windows vs Linux: identical draws and ground truth, last-bit float differences (report §14, P-41). Phase 1 tests: 141 (final Windows sign-off run: 139 passed, 2 skipped;
 `docs/TEST_CASES_PHASE1.md`). Phase 2 added 86 tests (§6). Phase 0 feasibility scripts are not unit-tested library
 code.
 

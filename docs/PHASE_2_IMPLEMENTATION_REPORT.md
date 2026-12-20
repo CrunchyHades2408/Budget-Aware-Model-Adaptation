@@ -1,9 +1,10 @@
 # Phase 2 Implementation Report — Synthetic Drift Simulation and Delayed Feedback
 
-**Status (2026-12-20): implementation complete, reviewed by the user, placement decision recorded (A-39), figures
-added, re-verified on Linux. Windows verification and the GitHub push are pending.** Phase 2 is **not** marked
-COMPLETE: the definition of completion (instructions §18) includes "branch pushed and verified" and the Windows run
-is outstanding (§9). Phase 3 does not start without the user's approval.
+**Status (2026-12-20 19:38 IST): implementation complete and reviewed (A-39); Linux and Windows tests pass; generation
+is byte-reproducible on each platform; across Windows and Linux all random draws, regimes, parameters and change
+points are identical and derived floating-point values differ only in the last bits (§14). Open: GitHub
+publication of `phase-2-simulation` and its verification, the user's decision on the cross-platform criterion
+(P-41), and final approval.** Phase 2 is **not** marked COMPLETE. Phase 3 does not start without the user's approval.
 
 | Item | Value |
 |---|---|
@@ -15,7 +16,7 @@ is outstanding (§9). Phase 3 does not start without the user's approval.
 | Unchanged | `core18_v1` features, the stock universe, the real-data methodology, the Phase 1 build of record `build-20261219T135331Z-b39f2445`, its manifest, reports and the Phase 1 completion report |
 | Tests (Linux) | 227 collected: 225 passed, 2 skipped (live network), 0 failed; re-run 2026-12-20 with the same result; Phase 1 tests alone 139 passed, 2 skipped (§8, §14) |
 | Figures | `docs/phase2_figures/` (3 PNGs, synthetic data only) from `scripts/phase2_figures.py` (§13) |
-| Windows | **pending** — not run by Claude; exact commands in §9 |
+| Windows | run by the user 2026-12-20 at `ff9ad3b`: 225 passed, 2 skipped, 0 failed; samples byte-identical across two runs; cross-platform comparison in §14 |
 
 ## 1. What was built
 
@@ -211,7 +212,7 @@ pydantic 2.14.4).
 Coverage of the required tests (instructions §13): generator 1–14, stylised facts, feedback 1–12, hashing 1–5 and the
 integration test are each implemented; the mapping is in TESTING.md §6.
 
-## 9. Windows verification (PENDING — not run by Claude)
+## 9. Windows verification (run by the user, 2026-12-20; results in §14)
 
 Only Linux was available to Claude. Run on Windows in a **separate worktree**, so the Phase 1 working tree (branch
 `phase-1-data-pipeline`, with its local-only records, `artifacts/` and `data/`) is not touched. The full handover
@@ -296,7 +297,12 @@ are byte-identical to the script's output in the recorded run.
 | Diagnosis | **Test-setup defect, not a production or checkout defect.** The `cfg` fixture writes its temporary config files (`cal/special.csv`, `cal/holidays.csv`, `ca.csv`) with `Path.write_text`, i.e. text mode; on Windows `\n` becomes `\r\n`, so the test's assumed LF starting state was already CRLF. Evidence: (1) the tracked configs in the Windows worktree have 0 CRLF and are byte-identical to the committed blobs (SHA-256 checked for all five config files and `.gitattributes`); `git check-attr` gives `text: set`, `eol: lf` and `git ls-files --eol configs/` gives `i/lf w/lf attr/text eol=lf` for every config file; (2) the failure reproduces on Linux when `write_text` is made to behave like Windows text mode, and the failing bytes are the fixture's `special.csv` (`…test_special,yes,synthetic fixture…`), not `configs/calendar/nse_special_sessions.csv`; (3) the production code reads bytes (`read_bytes`) and normalises CRLF → LF before hashing, so it has no text-mode dependence |
 | Fix (`b7ba283`) | the two P-40 build tests write an explicit LF and an explicit CRLF variant with `write_bytes`; checks: equal normalised hashes, equal build-ID suffix, different exact-byte hashes, a content change alters hash and suffix (LF and CRLF alike), files unmodified by the build. Fixture, source modules and Phase 1 files unchanged |
 | Fix verified (Linux) | full suite 225 passed, 2 skipped, 0 failed; the same with Windows text mode simulated; P-40 tests 12/12 pass in both modes; with the pre-P-40 hashing reintroduced (scratch plugin) both build tests fail, so they still guard the behaviour |
-| Windows, run 2 | **pending** (§15) |
+| Windows, run 2 (user, 2026-12-20 19:32 IST, worktree at `ff9ad3b`, clean) | `git check-attr`: `text: set`, `eol: lf`; `git ls-files --eol configs/`: `i/lf w/lf attr/text eol=lf` for all six files; `pytest -q`: **225 passed, 2 skipped, 0 failed** (445.73 s); P-40 tests alone: **12 passed** |
+| Windows reproducibility | `bama-synth samples --seed 2000` twice (`p2run1`, `p2run2`): **21 / 21 files byte-identical** (`run1=run2: True` on every line) |
+| Windows vs Linux reference | **0 / 21 files byte-identical**. Column-by-column comparison of the Windows `p2run1` files with a fresh Linux run that matches the committed reference 21/21 (table: `docs/PHASE_2_CROSS_PLATFORM_DIFFS.csv`): |
+| — identical across platforms | every random draw and everything discrete: `market_return`, `volume`, `segment`, `innovation`, `cond_var`, `shock_size`, `w`, `regime`, θ(n) columns, change points, events, transitions, regime parameters, segments, config hashes, calibration λ and population R² (7 / 7 streams) |
+| — differing (last bits only) | `return`: ≤ 13 of 2,965 sessions per stream, max absolute difference 1.0 × 10⁻¹⁶; `oracle_mean`: ≤ 31 sessions, max abs 1.0 × 10⁻¹⁶; `open`, `high`, `low`, `close`, `market_close`: ≤ 227 sessions, max relative 5.4 × 10⁻¹⁶ (≤ 4 units in the last place); JSON `r2_batch_se`: relative 2–4 × 10⁻¹⁶. No line-ending, column or text differences |
+| Interpretation | the platforms' `exp` / `tanh` implementations and vectorised summation differ in the last bit; differences stay at that level along the stream (no divergence). The generator's semantics are identical on both platforms; byte identity across platforms is not achieved by the current output format. The criterion to adopt is a user decision (P-41) |
 
 ## 15. Handover: import, worktree, Windows tests, push (PowerShell)
 
