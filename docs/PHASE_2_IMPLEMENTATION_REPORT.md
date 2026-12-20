@@ -292,12 +292,25 @@ are byte-identical to the script's output in the recorded run.
 | Approved semantics: the reviewed seed-1000 samples regenerated and compared with the 2026-12-19 reference | all 14 `stream.csv` / `ground_truth.csv` files byte-identical; the 7 `ground_truth.json` files differ only in `config_file_sha256_normalized`, because the YAML's comments and default seed were edited for A-39 |
 | Seed-2000 samples, two separate runs | 21 / 21 files byte-identical; every change point inside the test segment (1735–2964) |
 | Feedback tracker | unchanged code; its 20 unit tests and the 3 end-to-end tests (D = 0, 5, 20) pass |
-| Windows | **pending** (§9, §15) |
+| Windows, run 1 (user, 2026-12-20 19:12 IST, worktree at `81e77e1`) | 227 collected: 224 passed, 2 skipped, **1 failed**: `test_p40_build_hash.py::test_crlf_checkout_gives_same_build_suffix` at `assert b"\r\n" not in data` |
+| Diagnosis | **Test-setup defect, not a production or checkout defect.** The `cfg` fixture writes its temporary config files (`cal/special.csv`, `cal/holidays.csv`, `ca.csv`) with `Path.write_text`, i.e. text mode; on Windows `\n` becomes `\r\n`, so the test's assumed LF starting state was already CRLF. Evidence: (1) the tracked configs in the Windows worktree have 0 CRLF and are byte-identical to the committed blobs (SHA-256 checked for all five config files and `.gitattributes`); `git check-attr` gives `text: set`, `eol: lf` and `git ls-files --eol configs/` gives `i/lf w/lf attr/text eol=lf` for every config file; (2) the failure reproduces on Linux when `write_text` is made to behave like Windows text mode, and the failing bytes are the fixture's `special.csv` (`…test_special,yes,synthetic fixture…`), not `configs/calendar/nse_special_sessions.csv`; (3) the production code reads bytes (`read_bytes`) and normalises CRLF → LF before hashing, so it has no text-mode dependence |
+| Fix (`b7ba283`) | the two P-40 build tests write an explicit LF and an explicit CRLF variant with `write_bytes`; checks: equal normalised hashes, equal build-ID suffix, different exact-byte hashes, a content change alters hash and suffix (LF and CRLF alike), files unmodified by the build. Fixture, source modules and Phase 1 files unchanged |
+| Fix verified (Linux) | full suite 225 passed, 2 skipped, 0 failed; the same with Windows text mode simulated; P-40 tests 12/12 pass in both modes; with the pre-P-40 hashing reintroduced (scratch plugin) both build tests fail, so they still guard the behaviour |
+| Windows, run 2 | **pending** (§15) |
 
 ## 15. Handover: import, worktree, Windows tests, push (PowerShell)
 
-Run in PowerShell on the laptop. Bundle: `budget-aware-model-adaptation_phase2-simulation_2026-12-20.bundle` in the
-OneDrive backups folder (older bundles are kept). Its branch head is given in the handover message.
+Run in PowerShell on the laptop. Bundle: the newest `budget-aware-model-adaptation_phase2-simulation_*.bundle` in
+the OneDrive backups folder (older bundles are kept); its branch head is given in the handover message. If the
+worktree `..\bama-phase2` already exists (it does after run 1), skip steps 1–2 and update it instead:
+
+```powershell
+cd "$env:USERPROFILE\projects\bama-phase2"
+git status --short                                   # expect only untracked .venv-p2/ (ignored from b7ba283 on)
+git fetch "<path to the newest bundle>" phase-2-simulation
+git merge --ff-only FETCH_HEAD
+git log --oneline -3
+```
 
 ```powershell
 # 1. Import the branch into the Phase 1 repository (nothing in its working tree changes)
