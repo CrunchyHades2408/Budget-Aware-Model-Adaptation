@@ -2,6 +2,29 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [A-40: cross-platform reproducibility policy] — 2026-12-20 19:46 IST
+### Decision
+- A-40 (P-41 option a): byte-identical synthetic files within a platform; across platforms identical discrete content
+  and floats within 1e-12 relative / 1e-15 absolute; full-precision values kept; numerical environment recorded.
+  Spec v1.14.
+### Code (no change to generated values)
+- New `synthetic/reproducibility.py`: `compare_stream`, `compare_runs`, `floats_agree`, `numerical_environment`;
+  floats parsed with Python's exact `float()`.
+- `bama-synth compare DIR_A DIR_B` (exit 0 = equivalent).
+- `synthetic/io.write_stream`: `provenance.json` gains `numerical_environment` (non-deterministic file only; the
+  three deterministic files and their reference hashes are unchanged).
+### Tests
+- `tests/unit/test_synthetic_reproducibility.py` (11 tests).
+### Correction
+- The cross-platform difference figures recorded in `242ed02` came from a comparison run with pandas 3.0.5, whose
+  CSV float parser is not exact. Exact figures (Python `float()`, confirmed by `bama-synth compare` under pandas
+  3.1.2): returns ≤ 6.9e-18 absolute (≤ 402 sessions per stream); oracle mean ≤ 3.5e-18 (≤ 821 sessions); prices
+  ≤ 5.35e-16 relative (≤ 272 sessions, ≤ 3 ULP). `docs/PHASE_2_CROSS_PLATFORM_DIFFS.csv` regenerated; report §14,
+  DECISION_LOG (P-41 row) corrected. Conclusion unchanged.
+### Docs
+- DECISION_LOG (A-40), PHASE_2_IMPLEMENTATION_REPORT §14/§16, EXPERIMENTAL_PROTOCOL §8, SYNTHETIC_DRIFT_DESIGN §9,
+  DATA_SCHEMA §6, TESTING, README, PHASE_STATUS.
+
 ## [Windows verification recorded; P-41 raised] — 2026-12-20 19:38 IST
 - Windows run 2 (user, worktree at `ff9ad3b`): 225 passed, 2 skipped, 0 failed; P-40 tests 12 passed; config files
   LF in index and working tree.

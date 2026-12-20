@@ -166,6 +166,12 @@ sweeps) run alone.
 
 ## 8. Result logging and experiment schema [PROPOSED]
 
+**Numerical environment (A-40, 2026-12-20):** every experiment run records `numerical_environment()` from
+`budget_adaptation.synthetic.reproducibility` (OS, OS release and version, platform, machine, byte order, Python
+version, implementation and compiler, NumPy, SciPy, pandas, pydantic, PyYAML versions, NumPy's BLAS) in its run
+metadata, next to the stream ids and their `config_sha256`. Results from different platforms are compared under the
+A-40 tolerances, not by bytes.
+
 **Run ID:** `YYYYMMDDTHHMMSSZ_<stream>_<family>_<policy>_D<d>_<profile>_s<seed>_<8-char config hash>`. Results go to
 `results/<run_id>/`, which is write-once: the run aborts if the directory exists.
 

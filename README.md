@@ -149,6 +149,7 @@ Every download and build gets a new ID; nothing is overwritten. Outputs go to `d
 .venv\Scripts\bama-synth generate --mechanism concept --pattern abrupt --severity medium --seed 1000 --segment validation
 .venv\Scripts\bama-synth generate --mechanism volatility --pattern gradual --severity high --change-points 2000
 .venv\Scripts\bama-synth samples --seed 2000                        # one stream per pattern and mechanism
+.venv\Scripts\bama-synth compare <run_a> <run_b>                    # A-40 reproducibility check (exit 0 = equivalent)
 ```
 
 Streams go to `data\synthetic\<stream_id>\` (git-ignored): `stream.csv` (observable values), `ground_truth.csv` and

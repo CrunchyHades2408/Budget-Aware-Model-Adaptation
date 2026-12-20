@@ -2,14 +2,15 @@
 
 **Status (2026-12-20 19:38 IST): implementation complete and reviewed (A-39); Linux and Windows tests pass; generation
 is byte-reproducible on each platform; across Windows and Linux all random draws, regimes, parameters and change
-points are identical and derived floating-point values differ only in the last bits (§14). Open: GitHub
-publication of `phase-2-simulation` and its verification, the user's decision on the cross-platform criterion
-(P-41), and final approval.** Phase 2 is **not** marked COMPLETE. Phase 3 does not start without the user's approval.
+points are identical and derived floating-point values differ only in the last bits (§14). Reproducibility policy
+approved as A-40 (§16) and implemented (`bama-synth compare`). Open: Windows test run of the final commit, GitHub
+publication of `phase-2-simulation` and its verification, and final approval.** Phase 2 is **not** marked COMPLETE.
+Phase 3 does not start without the user's approval.
 
 | Item | Value |
 |---|---|
 | Branch | `phase-2-simulation`, created from published `main` `5db419d0fed637c6bae4ba570149c9aa5ba830ae` (clean clone; the private development history was not merged) |
-| Decisions applied | A-36 (P-26 signal strength), A-37 (D-08 feedback delays), A-38 (P-40 cross-platform hashing), A-39 (drift placement by seed role, 2026-12-20) |
+| Decisions applied | A-36 (P-26 signal strength), A-37 (D-08 feedback delays), A-38 (P-40 cross-platform hashing), A-39 (drift placement by seed role), A-40 (cross-platform reproducibility policy; P-41 option a), both 2026-12-20 |
 | New modules | `synthetic/` (config, process, calibration, schedule, generator, features, io, cli), `feedback/tracker.py`, `utils/serialize.py` |
 | New configuration | `configs/synthetic_drift.yaml` |
 | Changed Phase 1 code | `utils/hashing.py`, `data/pipeline.py` (P-40 only; pipeline 1.1.2 → 1.2.0); `pyproject.toml` (CLI `bama-synth`, package 0.2.0) |
@@ -301,8 +302,8 @@ are byte-identical to the script's output in the recorded run.
 | Windows reproducibility | `bama-synth samples --seed 2000` twice (`p2run1`, `p2run2`): **21 / 21 files byte-identical** (`run1=run2: True` on every line) |
 | Windows vs Linux reference | **0 / 21 files byte-identical**. Column-by-column comparison of the Windows `p2run1` files with a fresh Linux run that matches the committed reference 21/21 (table: `docs/PHASE_2_CROSS_PLATFORM_DIFFS.csv`): |
 | — identical across platforms | every random draw and everything discrete: `market_return`, `volume`, `segment`, `innovation`, `cond_var`, `shock_size`, `w`, `regime`, θ(n) columns, change points, events, transitions, regime parameters, segments, config hashes, calibration λ and population R² (7 / 7 streams) |
-| — differing (last bits only) | `return`: ≤ 13 of 2,965 sessions per stream, max absolute difference 1.0 × 10⁻¹⁶; `oracle_mean`: ≤ 31 sessions, max abs 1.0 × 10⁻¹⁶; `open`, `high`, `low`, `close`, `market_close`: ≤ 227 sessions, max relative 5.4 × 10⁻¹⁶ (≤ 4 units in the last place); JSON `r2_batch_se`: relative 2–4 × 10⁻¹⁶. No line-ending, column or text differences |
-| Interpretation | the platforms' `exp` / `tanh` implementations and vectorised summation differ in the last bit; differences stay at that level along the stream (no divergence). The generator's semantics are identical on both platforms; byte identity across platforms is not achieved by the current output format. The criterion to adopt is a user decision (P-41) |
+| — differing (last bits only) | returns: up to 402 of 2,965 sessions per stream, max absolute difference 6.9 × 10⁻¹⁸; `oracle_mean`: up to 821 sessions, max abs 3.5 × 10⁻¹⁸; `open`/`high`/`low`/`close`/`market_close`: up to 272 sessions, max relative 5.35 × 10⁻¹⁶ (≤ 3 units in the last place); JSON `r2_batch_se`: relative ≤ 3.7 × 10⁻¹⁶ (≤ 3 ULP). No line-ending, column or text differences. *Corrected 2026-12-20 19:46 IST:* the figures first recorded in `242ed02` ("≤ 13 sessions, max 1.0 × 10⁻¹⁶") came from a comparison run with pandas 3.0.5, whose CSV float parser is not exact; the figures here use Python's exact `float()` and agree with `bama-synth compare` under the pinned pandas 3.1.2. The conclusion is unchanged |
+| Interpretation | the platforms' `exp` / `tanh` implementations and vectorised summation differ in the last bit; differences stay at that level along the stream (no divergence). The generator's semantics are identical on both platforms. Under the approved policy A-40 (§16) the Windows and Linux outputs are **equivalent**: `bama-synth compare` on the Windows `p2run1` folder and the Linux reference: 7 streams, 0 / 21 files byte-identical, all equivalent, exit code 0 |
 
 ## 15. Handover: import, worktree, Windows tests, push (PowerShell)
 
@@ -359,4 +360,26 @@ If a local `phase-2-simulation` branch already exists from the earlier bundle an
 update it inside that worktree instead of step 1's last fetch: `git fetch $bundle phase-2-simulation` then
 `git merge --ff-only FETCH_HEAD`. Send the outputs of steps 3–5 for the record; Phase 2 is marked complete only
 after they are reviewed and approved.
+
+## 16. Reproducibility policy (A-40, approved 2026-12-20 19:46 IST; P-41 option a)
+
+1. **Same platform:** the same configuration, seed and generator version must give byte-identical deterministic files
+   (`stream.csv`, `ground_truth.csv`, `ground_truth.json`). Verified on Linux and on Windows.
+2. **Across platforms:** every discrete element must be identical (session, segment, regime, volume, shock flag,
+   change points, events, transitions, configuration and its hashes, JSON structure), and every float must agree
+   within 1e-12 relative or 1e-15 absolute: `|x − y| ≤ max(1e-15, 1e-12 · max(|x|, |y|))`; missing values must be
+   missing in both. Checked by `bama-synth compare DIR_A DIR_B` (`synthetic/reproducibility.py`; exit code 0 =
+   equivalent). The tool parses floats with Python's exact `float()`, so its verdict does not depend on the pandas
+   version.
+3. **Full precision:** values are written with the shortest round-trip representation; nothing is rounded to force
+   byte identity across platforms.
+4. **Environment metadata:** every stream's `provenance.json` records `numerical_environment` (OS, OS release and
+   version, platform string, machine, byte order, Python version, implementation and compiler, NumPy, SciPy, pandas,
+   pydantic and PyYAML versions, NumPy's BLAS). Phase 5 experiment runs must record the same block
+   (EXPERIMENTAL_PROTOCOL §8).
+
+Tests: `tests/unit/test_synthetic_reproducibility.py` (11): same-platform byte identity; last-bit differences
+equivalent but not identical; a 1e-10 change detected; discrete changes (regime, volume, segment) and JSON change
+points detected; missing files and streams detected; CLI exit codes; the tolerance rule; the environment block in
+`provenance.json`; full-precision output.
 

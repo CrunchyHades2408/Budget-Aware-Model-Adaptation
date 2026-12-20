@@ -6,7 +6,8 @@
 1 failed — the P-40 build test assumed LF fixture files, but the `cfg` fixture's `write_text` writes CRLF on
 Windows; fixed in `b7ba283` (explicit LF/CRLF variants via `write_bytes`). Windows run 2 (user, 2026-12-20, `ff9ad3b`):
 225 passed, 2 skipped, 0 failed; P-40 tests 12 passed; `bama-synth samples --seed 2000` byte-identical across two
-Windows runs; Windows vs Linux: identical draws and ground truth, last-bit float differences (report §14, P-41). Phase 1 tests: 141 (final Windows sign-off run: 139 passed, 2 skipped;
+Windows runs; Windows vs Linux: identical draws and ground truth, last-bit float differences, equivalent under
+A-40 (report §14, §16). From A-40 on: 238 tests (11 added in `tests/unit/test_synthetic_reproducibility.py`). Phase 1 tests: 141 (final Windows sign-off run: 139 passed, 2 skipped;
 `docs/TEST_CASES_PHASE1.md`). Phase 2 added 86 tests (§6). Phase 0 feasibility scripts are not unit-tested library
 code.
 
@@ -29,6 +30,7 @@ python -m pytest tests/unit/test_p40_hashing.py tests/integration/test_p40_build
 bama-synth samples --seed 2000 --out <dir>   # one stream per pattern/mechanism; run twice and compare SHA-256
                                              # with docs/PHASE_2_REFERENCE_HASHES_LINUX.txt
 python scripts/phase2_figures.py --out <dir> # documentation figures (synthetic data only)
+bama-synth compare <dir_a> <dir_b>           # A-40 check, e.g. a Windows run against a Linux run (exit 0 = equivalent)
 ```
 
 ## 2. Required categories (spec §12.1) → phase and concrete tests
@@ -94,3 +96,4 @@ The fixtures are synthetic and contain injected anomalies. They are not market d
 
 Mechanics tests use a 100,000-step calibration sample for speed; the R² accuracy test uses the production setting
 (500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
+| `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |

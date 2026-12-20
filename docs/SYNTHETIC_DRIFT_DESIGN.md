@@ -146,6 +146,7 @@ error from noise. This allows "adaptation regret" to be reported on synthetic da
 | Feedback delays (used with these streams) | D ∈ {0, 1, 5, 20} trading sessions; primary {0, 5}; reveal at the completion of t+1+D | A-37 (D-08) |
 | Scenario families | none / abrupt / gradual / recurring | spec §4.8 |
 | Segment lengths | 30 / 960 / 745 / 1,230 (mirrors D-10) | A-21 |
+| Reproducibility | byte-identical files within a platform; across platforms identical discrete content and floats within 1e-12 relative / 1e-15 absolute (`bama-synth compare`); full-precision values; environment recorded | A-40 (2026-12-20) |
 | Drift placement | one drift episode per stream, in its evaluation segment: validation seeds 1000–1019 → validation segment, test seeds 2000–2029 → test segment; never both. Within the segment: middle 60 %, recurring switches ≥ 250 apart | A-39 (2026-12-20) |
 
 **Design defaults implemented as written (§2–§4):** the equations of §2; ν = 5; α = 0.08, β = 0.90; h̄_A = 0.0195²;
