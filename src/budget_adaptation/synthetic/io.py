@@ -5,7 +5,8 @@ Files written for one stream, in ``<output dir>/<stream_id>/`` (write-once, neve
 * ``stream.csv``          observable values (``STREAM_COLUMNS``)                       deterministic
 * ``ground_truth.csv``    per-session truth incl. oracle mean (``TRUTH_COLUMNS``)       deterministic
 * ``ground_truth.json``   seed, version, full config + SHA-256, drift metadata          deterministic
-* ``provenance.json``     creation time, environment, git state, SHA-256 of the three files above  (not deterministic)
+* ``provenance.json``     creation time, environment, git state, numerical environment (A-40), SHA-256 of the three
+                          files above  (not deterministic)
 
 Deterministic files: stable column order, floats written with Python's shortest round-trip repr (reading the CSV
 back gives the identical float64 values), JSON with sorted keys, UTF-8, LF line endings, no timestamps.
@@ -77,12 +78,14 @@ def write_stream(s: SyntheticStream, out_dir: str | Path) -> Path:
     d = output_dir(out_dir) / s.stream_id
     if d.exists():
         raise FileExistsError(f"stream directory already exists (write-once): {d}")
+    from .reproducibility import numerical_environment      # local import: reproducibility imports this module
     files = serialise(s)
     for name, data in files.items():
         write_once_bytes(d / name, data)
     prov = {"stream_id": s.stream_id, "generator_version": s.meta["generator_version"],
             "files_sha256": {k: sha256_bytes(v) for k, v in files.items()},
             "environment": capture_environment(repo_root()),
+            "numerical_environment": numerical_environment(),     # A-40: OS, Python, numerical-library versions
             "note": "provenance.json holds the creation time and environment; it is the only non-deterministic file"}
     write_once_bytes(d / "provenance.json", json_bytes(_jsonable(prov)))
     return d
