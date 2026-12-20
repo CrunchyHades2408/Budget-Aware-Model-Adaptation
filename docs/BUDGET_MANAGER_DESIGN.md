@@ -39,7 +39,7 @@ Execution environment for reproducible timing: one worker process per run, `n_jo
 `OMP_NUM_THREADS = MKL_NUM_THREADS = OPENBLAS_NUM_THREADS = 1`. Every run records CPU model, OS, Python and package
 versions (EXPERIMENTAL_PROTOCOL §8).
 
-## 3. Budget scope (D-05) [PROPOSED]
+## 3. Budget scope (D-05) [**APPROVED** per-stream, A-43, 2026-12-20]
 
 **Default: per-stream budgets.** One run = one (asset or synthetic stream) × model family × policy × D × profile ×
 seed, with its **own** \(K\) and \(B\). Reasons: simple and unambiguous; runs can be executed independently and in

@@ -2,6 +2,21 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M0: Phase 2 completion record, Phase 3 authorization and entry decisions] — 2026-12-20 20:50 IST
+### Decisions (documentation only; no code or data change)
+- A-41: Phase 2 COMPLETED (user sign-off 2026-12-20); merged into `main` by PR #1, merge
+  `b59dedd18c4d59baf4e69b242e9ec5ed39675831` (parents `5db419d`, `40751c9`; tree `7d53456…` identical to `40751c9`);
+  Windows and Linux 236 passed, 2 skipped (live network), 0 failed.
+- A-42: Phase 3 authorized (2026-12-20); branch `phase-3-forecasting-baselines` created from `b59dedd`.
+- A-43–A-52: Phase 3 entry decisions D-05, D-11, P-14, P-16, P-20, P-32, P-42, P-43, P-44, B-12 approved.
+- A-35 correction (dated, A-35 text kept): the GitHub repository is private; README and spec wording corrected.
+### Docs
+- Spec v1.15 (status, change history, §4.6, §5.1, §6.2, §8.4, §11, §13 Phase 2/3); DECISION_LOG; PHASE_STATUS;
+  README; PHASE_2_IMPLEMENTATION_REPORT (status line, header test rows, new §17 completion record); TESTING;
+  FORECASTING_MODEL_DESIGN (§1 A-51 clarification, status tags §1, §3, §6, §8); BUDGET_MANAGER_DESIGN §3;
+  EXPERIMENTAL_PROTOCOL (§2 A-51 note, §8 formats/reproducibility, §9 NIFTY decision).
+- Editorial: EXPERIMENTAL_PROTOCOL §4 listed "policy (6)"; corrected to five core policies (A-18).
+
 ## [A-40: cross-platform reproducibility policy] — 2026-12-20 19:46 IST
 ### Decision
 - A-40 (P-41 option a): byte-identical synthetic files within a platform; across platforms identical discrete content

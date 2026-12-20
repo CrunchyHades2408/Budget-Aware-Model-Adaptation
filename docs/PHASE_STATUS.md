@@ -7,8 +7,8 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 |---|---|---|---|
 | 0 — Research design and feasibility | — | **COMPLETED** (milestone, user 2026-12-18) | passed |
 | 1 — Financial data acquisition and preprocessing (incl. environment) | Engine | **COMPLETED** (user sign-off 2026-12-19 19:29 IST, A-33); final build `build-20261219T135331Z-b39f2445`; accepted limitations and evidence backlog in DECISION_LOG §2 A-33, §5B | passed |
-| 2 — Synthetic drift simulation and delayed feedback | Engine | **IN PROGRESS** — implemented and reviewed (A-36–A-40); Linux and Windows tests pass; synthetic generation byte-identical within each platform and equivalent across platforms under A-40 | Windows test run of the final commit; GitHub push of `phase-2-simulation` verified; user's final approval |
-| 3 — Forecasting models and adaptation baselines (+ budget interface, ADR-004) | Engine | Not started | — |
+| 2 — Synthetic drift simulation and delayed feedback | Engine | **COMPLETED** (user sign-off 2026-12-20, A-41); merged into `main` by PR #1, merge `b59dedd`; Windows and Linux 236 passed, 2 skipped, 0 failed | passed |
+| 3 — Forecasting models and adaptation baselines (+ budget interface, ADR-004) | Engine | **IN PROGRESS** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; M0 (status reconciliation) done | Phase 3 acceptance gate (spec §13); user approval |
 | 4 — Custom BAAP-v1 algorithm and budget enforcement | Engine | Not started | — |
 | 5 — Experiments, comparison and evaluation | Engine | Not started | — |
 | 6 — Research engine integration, validation and reproducibility audit | Engine | Not started | — |
@@ -16,13 +16,19 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 
 ## Status categories (A-19)
 
-* **Phase completion:** Phases 0 and 1 completed; Phase 2 in progress; Phases 3–7 not started.
-* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-40). Delegated: §3 (B-01 … B-11).
-* **Pending decisions:** DECISION_LOG §4 (P-32 feature set; later-phase items). P-26, D-08 and P-40 approved (A-36–A-38). Evidence backlog: §5B (U-01, U-02a–c, U-03, U-06; optional U-04).
+* **Phase completion:** Phases 0, 1 and 2 completed; Phase 3 in progress; Phases 4–7 not started.
+* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-52, plus the dated A-35 correction). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
+* **Pending decisions:** DECISION_LOG §4 (later-phase items: D-06, D-07, D-09, D-12, P-13, P-15, P-17–P-19, P-21, P-22, P-24). Phase 3 entry items D-05, D-11, P-14, P-16, P-20, P-32, P-42–P-44 decided (A-43–A-51). Evidence backlog: §5B (U-01, U-02a–c, U-03, U-06; optional U-04).
 * **Blocked or open verification tasks:** DECISION_LOG §5 (V-01–V-04 NSE validation, corporate actions, holiday
   list; V-05 Yahoo on Windows; V-10 Windows install; …).
 
-## Next gate (2026-12-20 19:38 IST)
+## Next gate (2026-12-20 20:50 IST)
+
+Phase 2 signed off (A-41) and merged (`b59dedd`). Phase 3 authorized (A-42) with entry decisions A-43–A-52. M0 (branch
+`phase-3-forecasting-baselines` from `b59dedd`; status reconciliation) done. Next: M1 (validated Phase 3
+configurations), then user review of the M0/M1 handover before M2.
+
+## Earlier next-gate text (2026-12-20 19:38 IST, kept)
 
 Windows verification done by the user: tests pass after the P-40 test-setup fix; samples byte-identical across two
 Windows runs; Windows and Linux agree on all random draws and ground truth, with last-bit differences in derived

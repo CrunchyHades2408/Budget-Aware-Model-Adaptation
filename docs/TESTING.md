@@ -1,6 +1,10 @@
 # Testing Strategy
 
-**Status (2026-12-20, Phase 2):** 227 tests. Linux runs on branch `phase-2-simulation` (2026-12-19 and again
+**Status (2026-12-20 20:50 IST, Phase 2 complete, A-41):** 238 tests; final Phase 2 results: Windows (user, merged code,
+clean working tree) 236 passed, 2 skipped, 0 failed; Linux (`40751c9`) 236 passed, 2 skipped, 0 failed; the skipped tests
+are the two live-network tests. History follows.
+
+**Earlier status (2026-12-20, Phase 2):** 227 tests. Linux runs on branch `phase-2-simulation` (2026-12-19 and again
 2026-12-20): 225 passed, 2 live-network tests skipped by design, 0 failed (≈ 100–130 s). Phase 1 tests alone on
 2026-12-20: 139 passed, 2 skipped. Windows run 1 of the Phase 2 branch (user, 2026-12-20): 224 passed, 2 skipped,
 1 failed — the P-40 build test assumed LF fixture files, but the `cfg` fixture's `write_text` writes CRLF on

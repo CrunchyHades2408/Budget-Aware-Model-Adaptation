@@ -197,8 +197,8 @@ Phase 1 snapshot (download and build IDs, SHA-256 of every raw file and build ou
 |---|---|
 | 0 — Research design and feasibility | **Complete** (2026-12-18) |
 | 1 — Financial data acquisition and preprocessing | **Complete and signed off** (2026-12-19, decision A-33) |
-| 2 — Synthetic drift simulation and delayed feedback | **In progress** — implemented, reviewed and re-verified on Linux (branch `phase-2-simulation`); Windows verification, push and final approval pending |
-| 3 — Forecasting models and adaptation baselines | Not started |
+| 2 — Synthetic drift simulation and delayed feedback | **Complete and signed off** (2026-12-20, decision A-41) — merged into `main` (PR #1, merge `b59dedd`); Windows and Linux 236 passed, 2 skipped |
+| 3 — Forecasting models and adaptation baselines | **In progress** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines` |
 | 4 — BAAP-v1 algorithm and budget enforcement | Not started |
 | 5 — Experiments, comparison and evaluation | Not started |
 | 6 — Research-engine integration, validation and reproducibility audit | Not started |
@@ -227,18 +227,23 @@ partitions with an evaluation mask; reports and diagnostics; a standalone NSE va
 
 ## 12. Roadmap (Phases 2–7)
 
-* **Phase 2** (implemented and reviewed; Windows check and push pending): seeded synthetic financial-like streams with known no / abrupt / gradual /
+* **Phase 2** (complete, A-41): seeded synthetic financial-like streams with known no / abrupt / gradual /
   recurring drift (concept, covariate, volatility, combined); delayed-feedback tracker (D ∈ {0, 1, 5, 20});
   OS-independent build IDs (A-38).
-* **Phase 3:** forecasting models (linear, Ridge, random forest, gradient boosting) and the four adaptation
-  baselines under test-then-train evaluation.
+* **Phase 3** (in progress, A-42): forecasting models (linear, Ridge, random forest, gradient boosting) and the four
+  adaptation baselines under test-then-train evaluation, with the budget-manager interface (permissive) and a
+  validation-only pilot (A-50).
 * **Phase 4:** BAAP-v1 and hard budget enforcement (update count and cumulative retraining time).
 * **Phase 5:** experiments on synthetic and real streams; accuracy, cost and compliance comparison.
 * **Phase 6:** integration, validation and reproducibility audit.
 * **Phase 7:** local read-only Streamlit viewer and final documentation.
 
 Phase 2 decisions approved: A-36 (signal strength), A-37 (feedback delays), A-38 (cross-platform hashing),
-A-39 (one drift episode per stream, in its evaluation segment).
+A-39 (one drift episode per stream, in its evaluation segment), A-40 (cross-platform reproducibility), A-41 (Phase 2
+sign-off). Phase 3 entry decisions: A-43 (per-stream budgets), A-44 (W = 750 and model configurations), A-45
+(reference forecasts), A-46 (no NIFTY target in Phase 3), A-47 (Parquet/JSON/CSV), A-48 (`core18_v1` frozen), A-49
+(experiment reproducibility), A-50 (validation-only pilot), A-51 (forecast eligibility), A-52 (baseline reason
+codes).
 
 ## 13. Known data limitations and reproducibility notes
 
@@ -265,8 +270,8 @@ Reproducibility notes:
   per-row tables (`docs/nse_validation_20261219/`), raw test logs (`docs/test_outputs/`), the P-36 per-row build
   comparison (`docs/phase1_decisions_20261219/`), archived specification versions (`docs/archive/`) and synthetic
   demo figures (`docs/figures/`). Documents that cite these paths refer to that local record.
-* This public repository starts from a single snapshot commit of the signed-off Phase 1 state; the full
-  development history is kept locally.
+* This repository (currently private on GitHub; A-35 correction of 2026-12-20) starts from a single snapshot commit
+  of the signed-off Phase 1 state; the full development history is kept locally.
 
 ## 14. Licence
 

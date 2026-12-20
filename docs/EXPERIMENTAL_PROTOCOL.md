@@ -66,7 +66,8 @@ labels that end \(1+D\) sessions before the decision.
 **Settings (D-08, APPROVED A-37):** D ∈ {**0** (control, natural latency), **1**, **5** (one trading week), **20**
 (≈ one trading month)}. Main comparisons use D = 0 and D = 5. The full sweep supports RQ2. Timing: the target of
 origin t is revealed at the completion of session t+1+D; a model never sees a target before its session has
-occurred. Implementation notes: forecasts are recorded only at their own origin; missing labels are released as
+occurred. Implementation notes: forecasts are recorded only at their own origin; a forecast is made at every origin whose 18
+features are available, without regard to whether its target will exist (A-51); missing labels are released as
 `unavailable`; same-session releases are ordered by (reveal_idx, origin_idx, stream_id, prediction_id).
 
 ## 3. Common evaluation set and metrics
@@ -101,7 +102,8 @@ identical across policies, families, D and profiles for that stream.
 
 ## 4. Experimental design [PROPOSED; to be re-sized after Phase 3]
 
-Factors: stream (10 stocks; NIFTY 50 as an optional 11th target, see §9), model family (4), policy (6), D (4),
+Factors: stream (10 stocks; NIFTY 50 is not a target in Phase 3, A-46; see §9), model family (4), policy (5: the core
+P0–P4, A-18), D (4),
 budget profile (3), synthetic scenario (11 core), seed (30 test seeds).
 
 | Tier | Purpose | Factors | Runs (approx.) |
@@ -164,7 +166,15 @@ sweeps) run alone.
 * With n = 10 stocks, real-data tests have low power. Non-significant results are reported as inconclusive, not as
   "no difference".
 
-## 8. Result logging and experiment schema [PROPOSED]
+## 8. Result logging and experiment schema [PROPOSED; formats APPROVED A-47, reproducibility A-49]
+
+**Formats (A-47):** Parquet for structured run tables, JSON for manifests, configurations and metrics, CSV for
+`results/index.csv` and aggregate exports; if the Parquet writer fails the byte-determinism test, run tables use the
+CSV serializer `utils/serialize.py` instead (documented fallback). **Reproducibility (A-49):** deterministic run
+outputs are byte-identical on one platform for equivalent inputs and environment; across platforms discrete outcomes
+match exactly and numbers agree within the A-40 tolerances; timestamps, run IDs, environment provenance and measured
+timings are recorded but excluded from byte-identity checks; differences are reported, never tuned away. Phase 3
+metadata also records scikit-learn, River, pyarrow, joblib and threadpoolctl versions and the thread settings.
 
 **Numerical environment (A-40, 2026-12-20):** every experiment run records `numerical_environment()` from
 `budget_adaptation.synthetic.reproducibility` (OS, OS release and version, platform, machine, byte order, Python
@@ -202,7 +212,8 @@ these files and nothing else.
 
 ## 9. Open protocol decisions (also in DECISION_LOG)
 
-* NIFTY 50 as an 11th forecast target: the spec's Phase 5 mentions evaluating "the NIFTY benchmark where
+* (Decided for Phase 3, A-46: NIFTY 50 is **not** a target in Phase 3 and stays a market-context feature; the
+  proposal below is kept for a possible later decision.) NIFTY 50 as an 11th forecast target: the spec's Phase 5 mentions evaluating "the NIFTY benchmark where
   available". Proposed: yes, as a separately reported stream with a reduced feature set (no volume features, market
   features dropped because they would duplicate the target's own lags). It stays a market-context feature for the
   10 stocks either way.

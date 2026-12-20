@@ -1,11 +1,15 @@
 # Phase 2 Implementation Report — Synthetic Drift Simulation and Delayed Feedback
 
-**Status (2026-12-20 19:38 IST): implementation complete and reviewed (A-39); Linux and Windows tests pass; generation
-is byte-reproducible on each platform; across Windows and Linux all random draws, regimes, parameters and change
-points are identical and derived floating-point values differ only in the last bits (§14). Reproducibility policy
-approved as A-40 (§16) and implemented (`bama-synth compare`). Open: Windows test run of the final commit, GitHub
-publication of `phase-2-simulation` and its verification, and final approval.** Phase 2 is **not** marked COMPLETE.
-Phase 3 does not start without the user's approval.
+**Status (2026-12-20 20:50 IST): COMPLETED — signed off by the user on 2026-12-20 (A-41).** Merged into `main` by
+PR #1 (merge `b59dedd18c4d59baf4e69b242e9ec5ed39675831`; tree identical to the branch tip `40751c9`). Windows and
+Linux: 236 passed, 2 skipped (live network), 0 failed. Completion record: §17. Phase 3 was authorized the same day
+(A-42).
+
+*Earlier status line (2026-12-20 19:38 IST, kept): implementation complete and reviewed (A-39); Linux and Windows
+tests pass; generation is byte-reproducible on each platform; across Windows and Linux all random draws, regimes,
+parameters and change points are identical and derived floating-point values differ only in the last bits (§14).
+Reproducibility policy approved as A-40 (§16). Open at that time: Windows test run of the final commit, GitHub
+publication and its verification, final approval.*
 
 | Item | Value |
 |---|---|
@@ -15,9 +19,9 @@ Phase 3 does not start without the user's approval.
 | New configuration | `configs/synthetic_drift.yaml` |
 | Changed Phase 1 code | `utils/hashing.py`, `data/pipeline.py` (P-40 only; pipeline 1.1.2 → 1.2.0); `pyproject.toml` (CLI `bama-synth`, package 0.2.0) |
 | Unchanged | `core18_v1` features, the stock universe, the real-data methodology, the Phase 1 build of record `build-20261219T135331Z-b39f2445`, its manifest, reports and the Phase 1 completion report |
-| Tests (Linux) | 227 collected: 225 passed, 2 skipped (live network), 0 failed; re-run 2026-12-20 with the same result; Phase 1 tests alone 139 passed, 2 skipped (§8, §14) |
+| Tests (Linux) | Final commit `40751c9`: 238 collected, 236 passed, 2 skipped (live network), 0 failed. Before A-40 (§8, §14): 227 collected, 225 passed, 2 skipped; Phase 1 tests alone 139 passed, 2 skipped |
 | Figures | `docs/phase2_figures/` (3 PNGs, synthetic data only) from `scripts/phase2_figures.py` (§13) |
-| Windows | run by the user 2026-12-20 at `ff9ad3b`: 225 passed, 2 skipped, 0 failed; samples byte-identical across two runs; cross-platform comparison in §14 |
+| Windows | Final (user, 2026-12-20, merged Phase 2 code, clean working tree): 236 passed, 2 skipped, 0 failed. Earlier at `ff9ad3b`: 225 passed, 2 skipped, 0 failed; samples byte-identical across two runs; cross-platform comparison in §14 |
 
 ## 1. What was built
 
@@ -383,3 +387,20 @@ equivalent but not identical; a 1e-10 change detected; discrete changes (regime,
 points detected; missing files and streams detected; CLI exit codes; the tolerance rule; the environment block in
 `provenance.json`; full-precision output.
 
+## 17. Publication and completion record (2026-12-20; A-41)
+
+| Item | Value |
+|---|---|
+| Branch published | `phase-2-simulation` at `40751c916b6fa597e4716eb3f5581257e253dc50`, pushed by the user from Windows |
+| Pull request | PR #1 "Merge pull request #1 from CrunchyHades2408/phase-2-simulation" ("Phase 2 simulation") |
+| Merge commit on `main` | `b59dedd18c4d59baf4e69b242e9ec5ed39675831`, 2026-12-20 20:09 IST; parents `5db419d0fed637c6bae4ba570149c9aa5ba830ae` (previous `main`) and `40751c916b6fa597e4716eb3f5581257e253dc50` |
+| Content check | merge tree `7d53456df1450816e3581e07186c912ca164f638` = tree of `40751c9`; `git diff --stat 40751c9 github/main` empty (user, 20:11 IST) |
+| Tests, Windows | 236 passed, 2 skipped, 0 failed; working tree clean (user report, 2026-12-20) |
+| Tests, Linux | 236 passed, 2 skipped, 0 failed at `40751c9` (238 collected) |
+| Skipped tests | the two live-network tests (`BAMA_NETWORK_TESTS` unset), disabled by design |
+| Reproducibility | A-40 (§16): byte-identical per platform; Windows and Linux equivalent within 1e-12 relative / 1e-15 absolute |
+| Sign-off | user, 2026-12-20 (A-41); Phase 3 authorized the same day (A-42) |
+| Repository visibility | private on GitHub at sign-off (A-35 correction) |
+
+Nothing in §1–§16 was changed by this record except the status line and the two test rows of the header table, whose
+earlier values are kept above.

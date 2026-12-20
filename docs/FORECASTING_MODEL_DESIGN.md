@@ -6,7 +6,7 @@ windows and partitions are **[PROPOSED]**.
 
 ---
 
-## 1. Feature set [PROPOSED]
+## 1. Feature set [**APPROVED and frozen** as `core18_v1`, A-48, 2026-12-20]
 
 Every feature for asset \(i\) at origin \(t\) uses only \(\mathcal{F}_t\) (sessions ≤ t) and obeys the
 scale-invariance rule (RESEARCH_FORMULATION §3.3). All windows are backward-looking and **include** session t,
@@ -36,6 +36,9 @@ Rules:
 * A feature is NaN if any input session in its window is missing for that asset (or for NIFTY). **Rows with any NaN
   feature or an undefined target are excluded** from training and from the forecast set. Exclusion is decided once,
   in the data layer, so **every policy and model sees the same forecast origins** (EXPERIMENTAL_PROTOCOL §3).
+  **Clarified by A-51 (2026-12-20):** the *forecast* set is decided from the features alone: a forecast is made at
+  every origin whose 18 features are available. An undefined target does not suppress the forecast; the label is
+  released as `unavailable` and the origin is excluded from training, error windows and metrics for every policy.
 * No calendar features (day of week, month). They are not in the spec's candidate list and would add multiple-testing
   risk. They can be added later only with approval.
 * Volume uses Yahoo's split-adjusted volume, and only through differences of logs within the window, so later
@@ -219,7 +222,7 @@ produces ex-dividend drops that are artefacts of the payout. (C) Yahoo `adjclose
 construction is undocumented, levels depend on retrieval date, and the formula cannot be applied to NSE data in the
 same way. Either could be reported as a robustness check if approved.
 
-## 3. Model configurations (D-11) [PROPOSED initial defaults]
+## 3. Model configurations (D-11) [**APPROVED** as the Phase 3 configuration, A-44, 2026-12-20; tuning grids implemented in Phase 3, frozen selection in Phase 5; one random seed per run reused for every refit]
 
 | Family | Estimator (scikit-learn) | Initial defaults | Notes |
 |---|---|---|---|
@@ -302,7 +305,7 @@ every policy.
 Synthetic streams mirror these lengths by index (warm-up 30, initial pool 960, validation 745, test 1,230;
 SYNTHETIC_DRIFT_DESIGN §4). Validation seeds and test seeds are disjoint.
 
-## 6. Training-window rule for every fit [PROPOSED]
+## 6. Training-window rule for every fit [**APPROVED** W = 750 labelled origins, A-44; sensitivities stay Phase 5 items]
 
 * **Default:** sliding window of the **most recent W = 750 labelled origins** in \(\mathcal{L}_s\) (≈ 3 years).
   This applies to the initial fit and to every retrain, for every policy.
@@ -318,7 +321,7 @@ Test-then-train at each origin (spec §6.2): forecast → log → reveal labels 
 policy decision → possible fit (only on \(\mathcal{L}_s\)) → deploy from the next origin. No shuffling. No k-fold
 cross-validation anywhere (Bergmeir & Benítez 2012; Cerqueira et al. 2020 discuss time-series estimation).
 
-## 8. Reference forecasts (evaluation only) [PROPOSED; DECISION_LOG P-14]
+## 8. Reference forecasts (evaluation only) [**APPROVED**, A-45, 2026-12-20; never used by any policy]
 
 Two trivial forecasts are recorded on the same origins as reference points. They **do not** change the confirmed
 model set:

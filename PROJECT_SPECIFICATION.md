@@ -1,11 +1,11 @@
 # Budget-Aware Model Adaptation for Financial Time-Series Forecasting
 
 **Single Source of Truth (SSOT) — Project Specification**  
-**Version:** 1.14  
-**Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). Phase 2 IN PROGRESS: implemented, reviewed, verified on Linux and Windows on branch `phase-2-simulation` (A-36–A-40); Windows run of the final commit, push and approval pending; not complete until approved. Later-phase decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
+**Version:** 1.15  
+**Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). **Phase 2 COMPLETED** (signed off by the user 20 Dec 2026, A-41; merged into `main` by PR #1, merge `b59dedd`). **Phase 3 IN PROGRESS** (authorized 20 Dec 2026, A-42; entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`). Phase 4+ decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
 **Primary market:** India — National Stock Exchange (NSE)  
 **Forecast target:** Next-trading-day stock returns  
-**Last updated:** 20 December 2026 (v1.14)
+**Last updated:** 20 December 2026 (v1.15)
 
 ### Change history
 
@@ -26,8 +26,9 @@
 | 1.12 | 19 Dec 2026 | **A-36:** synthetic population signal R² = 0.05, sensitivity 0.02 / 0.10, stylised (P-26). **A-37:** feedback delays D ∈ {0, 1, 5, 20}, primary {0, 5}; reveal at the completion of session t+1+D (D-08). **A-38:** cross-platform config hashing with line-ending normalisation and `.gitattributes`; the Phase 1 build of record is unchanged (P-40). Phase 2 implemented on `phase-2-simulation` (synthetic generator, drift scenarios, feedback tracker, `configs/synthetic_drift.yaml`, pipeline 1.2.0; `docs/PHASE_2_IMPLEMENTATION_REPORT.md`); no methodology change to Phase 1 | User (20:09 IST) |
 | 1.13 | 20 Dec 2026 | **A-39:** one synthetic drift episode per stream, in its evaluation segment: validation seeds 1000–1019 → validation segment, test seeds 2000–2029 → test segment (no episodes in both). Phase 2 documentation figures added (synthetic data only). No methodology change | User (18:20 IST) |
 | 1.14 | 20 Dec 2026 | **A-40** (P-41 option a): synthetic outputs byte-identical within a platform; across platforms identical discrete content and floats within 1e-12 relative / 1e-15 absolute (`bama-synth compare`); full-precision values kept; OS, Python and numerical-library versions recorded with every stream and every experiment run | User (19:46 IST) |
+| 1.15 | 20 Dec 2026 | **A-41:** Phase 2 COMPLETED (merge `b59dedd`, tests Windows and Linux 236 passed / 2 skipped). **A-42:** Phase 3 authorized. **Phase 3 entry decisions A-43–A-52:** per-stream budgets (D-05); W = 750 and the documented model configurations, one seed per run, fixed hyperparameters, tuning grids implemented in Phase 3 and frozen selection in Phase 5 (D-11); zero and training-mean reference forecasts (P-14); NIFTY not a target in Phase 3 (P-16); Parquet/JSON/CSV with a determinism test and CSV fallback (P-20); `core18_v1` frozen (P-32); experiment reproducibility (P-42); validation-only pilot (P-43); forecast eligibility (P-44); baseline reason codes (B-12). Correction: the GitHub repository is private (A-35 correction). Editorial: EXPERIMENTAL_PROTOCOL §4 lists five core policies. No change to the research question, target, market, models, baselines, budgets, phase order or acceptance gates | User (20:16, 20:50 IST) |
 
-Previous versions are archived unchanged: `docs/archive/PROJECT_SPECIFICATION_v1.0.md` … `_v1.10.md` (local research record; not in the public repository, A-35). From v1.11 on, earlier versions are kept in the public Git history (v1.11 = commit `5db419d`).
+Previous versions are archived unchanged: `docs/archive/PROJECT_SPECIFICATION_v1.0.md` … `_v1.10.md` (local research record; not in the GitHub repository, A-35). From v1.11 on, earlier versions are kept in the GitHub repository's Git history (v1.11 = commit `5db419d`). The GitHub repository is private (A-35 correction, 2026-12-20).
 
 ---
 
@@ -360,6 +361,8 @@ Initial candidate features:
 
 All feature windows must be backward-looking. Fit scalers and other learned preprocessing on training data only. Use a pipeline or equivalent mechanism so preprocessing is refitted consistently during retraining. Do not use future high/low/close/volume values for a forecast made before those values are known.
 
+**Frozen feature set (v1.15, APPROVED A-48):** `core18_v1`, the 18 features of `docs/FORECASTING_MODEL_DESIGN.md` §1 as implemented in `src/budget_adaptation/features/core.py`. No calendar features and no other predictors; any change requires a separately approved feature-set version. NIFTY 50 is a market-context feature, not a prediction target, in Phase 3 (A-46).
+
 ### 4.7 Missing data and corporate actions
 
 - Sort data by trading date and remove duplicates using a documented rule.
@@ -404,6 +407,8 @@ The confirmed intermediate model set is:
 4. Gradient Boosting Regressor
 
 Use scikit-learn implementations unless Phase 0 documents a version-compatible reason to choose a close equivalent. Keep model hyperparameters configurable and record them in each run. Hyperparameter tuning must use training/validation data only and must not inspect the final test period.
+
+**Approved configurations (v1.15, A-44):** the initial configurations of `docs/FORECASTING_MODEL_DESIGN.md` §3, each in `Pipeline([("scale", StandardScaler()), ("model", estimator)])`; training window = the most recent W = 750 labelled origins for the initial fit and every retrain; one deterministic random seed per experiment run, reused for every (re)fit; hyperparameters fixed during retraining. The validation tuning grids are implemented in Phase 3; the frozen selection is made in Phase 5. Zero-return and training-window-mean reference forecasts are recorded for evaluation only and never influence a policy (A-45). Values: `configs/models.yaml`.
 
 ### 5.2 Fair model/policy comparisons
 
@@ -463,6 +468,8 @@ Use chronological train/validation/test partitions or a clearly documented initi
 baseline and detector selection); 2022-01-01 → latest complete verified session = final test stream, reserved from
 all selection and run once per frozen configuration. Prequential walk-forward within each stream. The same
 boundaries and calendar apply to all stocks and strategies (`docs/FORECASTING_MODEL_DESIGN.md` §5).
+
+**Forecast eligibility (v1.15, APPROVED A-51):** a forecast is made at every origin whose 18 features are all available at that origin; whether the future target will exist is never used to decide whether to forecast. A missing actual label is released as `unavailable` at its reveal time and excluded from training, error calculations and evaluation metrics, identically for every policy.
 
 ### 6.3 Required leakage controls
 
@@ -552,6 +559,8 @@ The runtime limit must not be merely a number checked after all work is complete
 Provide configurable **strict**, **moderate**, and **relaxed** profiles. Exact values are **PHASE 0 APPROVAL REQUIRED** and must be calibrated from pilot fit-time measurements, machine capacity, dataset size, and experiment duration. Do not invent arbitrary seconds or update limits. Also allow explicit custom values.
 
 The scope of a budget (per asset/model stream versus shared across the full multi-asset experiment) is **PHASE 0 APPROVAL REQUIRED**. Claude must recommend a simple, unambiguous default and show how aggregate consumption across the 10 stocks will be reported.
+
+**Budget scope (v1.15, APPROVED A-43):** per-stream budgets. Each run has its own budget state; consumption is reported in aggregate across streams (`docs/BUDGET_MANAGER_DESIGN.md` §3). Phase 3 uses only the permissive profile (no limits, A-04); the strict/moderate/relaxed values (D-06) remain pending for Phase 4.
 
 ### 8.5 Budget compliance outputs
 
@@ -747,6 +756,8 @@ Every experiment run must have a unique ID and save:
 
 Results must be append-only or immutable by run ID. Rerunning an experiment must create a new run, not silently overwrite prior output. Export machine-readable CSV/JSON summaries so all report tables and charts can be regenerated.
 
+**Formats and reproducibility (v1.15, APPROVED A-47, A-49):** Parquet for structured run tables, JSON for manifests, configurations and metrics, CSV for indexes and aggregate exports; a byte-determinism test of the Parquet writer decides whether the documented CSV fallback (`utils/serialize.py`) is needed. Deterministic run outputs are byte-identical on the same platform for equivalent inputs and environment; across platforms, discrete outcomes must match exactly and numbers agree within the A-40 tolerances. Timestamps, run IDs, environment-specific provenance and measured timings are recorded but excluded from byte-identity checks. Unexplained differences are reported, never concealed or tuned away.
+
 ---
 
 ## 12. Testing and quality requirements
@@ -828,7 +839,9 @@ U-06; no corporate-action event may become VERIFIED without the original officia
 
 **Acceptance gate:** All 10 approved stocks and benchmark handling are documented; data coverage/missingness is measured; return calculations are independently tested; feature timestamps are valid; no future information enters features; pipeline is reproducible from documented instructions. (v1.3) Additionally: data restricted to the approved universe and range (A-10, A-12); records labelled verified or unverified against the user-run NSE validation without creating hybrid records (A-11); the approved D-04 methodology implemented, with the point-in-time adjustment leakage test passing.
 
-### Phase 2 — Synthetic drift simulation and delayed feedback — **IN PROGRESS: implemented and reviewed; Windows verification and push pending (A-34, A-36–A-39; `docs/PHASE_2_IMPLEMENTATION_REPORT.md`)**
+### Phase 2 — Synthetic drift simulation and delayed feedback — **COMPLETED (signed off 20 Dec 2026, A-41)**
+
+**Status (v1.15): COMPLETED — signed off by the user on 20 December 2026 (A-41).** Merged into `main` by PR #1: merge commit `b59dedd18c4d59baf4e69b242e9ec5ed39675831` (parents `5db419d` and the branch tip `40751c916b6fa597e4716eb3f5581257e253dc50`; tree `7d53456df1450816e3581e07186c912ca164f638`, identical to the branch tip). Tests: Windows 236 passed, 2 skipped, 0 failed (clean working tree); Linux 236 passed, 2 skipped, 0 failed; the skipped tests are the live-network tests. Decisions A-34, A-36–A-40. Report: `docs/PHASE_2_IMPLEMENTATION_REPORT.md` (§17 completion record).
 
 **Tasks:** Implement seeded synthetic financial-like generators for no, abrupt, gradual, and recurring drift; persist ground-truth regimes; implement prediction/label queue with configurable trading-session delay; write tests for label visibility, ordering, and delay semantics.
 
@@ -836,7 +849,9 @@ U-06; no corporate-action event may become VERIFIED without the original officia
 
 **Acceptance gate:** Same seed/config generates the same stream; drift locations and regimes are known and verifiable; labels are not accessible before reveal; zero-delay and positive-delay behaviours are tested; no real-world drift is falsely assigned exact ground truth.
 
-### Phase 3 — Forecasting models and adaptation baselines
+### Phase 3 — Forecasting models and adaptation baselines — **IN PROGRESS (authorized 20 Dec 2026, A-42)**
+
+**Status (v1.15):** authorized 20 December 2026 (A-42); entry decisions A-43–A-52 approved; work on branch `phase-3-forecasting-baselines` from `b59dedd`. Pilots use validation data only (A-50); BAAP-v1 and hard budget enforcement stay in Phase 4.
 
 **Tasks:** Implement Linear Regression, Ridge, Random Forest, and Gradient Boosting pipelines; establish initial training; implement no-retraining, periodic, error-threshold, and detector-based baselines; evaluate with test-then-train chronological logic; log predictions and decisions.
 
