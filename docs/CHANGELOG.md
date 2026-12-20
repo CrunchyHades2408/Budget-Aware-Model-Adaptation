@@ -2,6 +2,23 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 2 review follow-up: A-39, figures, re-verification] — 2026-12-20
+### Decision
+- A-39: one synthetic drift episode per stream, in its evaluation segment (validation seeds 1000–1019 → validation
+  segment; test seeds 2000–2029 → test segment; never both). Spec v1.13. No generator change.
+### Configuration
+- `configs/synthetic_drift.yaml`: default example seed 1000 → 2000 (a test seed, so the defaults conform to A-39);
+  placement comment marked APPROVED A-39. Generator and tracker code unchanged.
+### Figures (synthetic data only)
+- `scripts/phase2_figures.py` (plain matplotlib, DejaVu Sans) → `docs/phase2_figures/p2_drift_patterns.png`,
+  `p2_distribution_drift.png`, `p2_concept_drift.png`, with `docs/phase2_figures/README.md`.
+### Verification and docs
+- Linux: 225 passed, 2 skipped, 0 failed; Phase 1 tests alone 139 passed, 2 skipped; reviewed seed-1000 samples
+  regenerated identically (CSV byte-identical; JSON differs only in the YAML file hash).
+- `docs/PHASE_2_REFERENCE_HASHES_LINUX.txt` regenerated for seed 2000.
+- PHASE_2_IMPLEMENTATION_REPORT §9 (Windows pending; PowerShell `$env:TEMP` fix), §11 (A-39), §13 figures,
+  §14 re-verification, §15 handover; DECISION_LOG, PHASE_STATUS, TESTING, SYNTHETIC_DRIFT_DESIGN §9, README.
+
 ## [Phase 2 implementation: synthetic streams and delayed feedback] — 2026-12-19
 ### Code (new modules; Phase 1 data methodology and core18_v1 unchanged)
 - `synthetic/`: `process.py` (market factor, GARCH(1,1)-t, return and oracle-mean recursions), `calibration.py`

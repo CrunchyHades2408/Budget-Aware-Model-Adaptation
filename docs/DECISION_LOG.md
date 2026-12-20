@@ -1,7 +1,7 @@
 # Decision Log
 
 Each entry records the decision, its reason or evidence, its impact and its status (spec §0 rule 3).
-**Last updated:** 2026-12-19 20:09 IST (A-36–A-38: P-26, D-08 and P-40 approved with the Phase 2 implementation instructions; Phase 2 implementation IN PROGRESS; earlier: A-34/A-35 19:42 IST, A-33 Phase 1 sign-off 19:29 IST)
+**Last updated:** 2026-12-20 18:20 IST (A-39: synthetic drift placement by seed role approved after review of the Phase 2 report; earlier: A-36–A-38 2026-12-19 20:09 IST)
 
 ## 0. Status model (kept separate, as instructed)
 
@@ -20,7 +20,7 @@ Each entry records the decision, its reason or evidence, its impact and its stat
 |---|---|
 | 0 — Research design and feasibility | **COMPLETED** as a research-design and feasibility milestone (user, 2026-12-18). This does **not** imply approval of the pending decisions in §4 (A-19). |
 | 1 — Financial data acquisition and preprocessing | **COMPLETED** — signed off by the user 2026-12-19 19:29 IST (A-33). Final build of record `build-20261219T135331Z-b39f2445` (Windows, pipeline 1.1.2, commit `08d5a3f`; 139 passed, 2 skipped, 0 failed); data-quality limitations accepted; evidence backlog continues (§5B). PHASE_1_DECISION_AND_ACCEPTANCE_REPORT.md |
-| 2 — Synthetic drift simulation and delayed feedback | **IN PROGRESS** — authorized 2026-12-19 19:42 IST (A-34); instructions 20:09 IST; entry decisions approved (A-36 P-26, A-37 D-08, A-38 P-40). Implementation complete and tested on branch `phase-2-simulation` (Linux: 227 tests, 225 passed, 2 skipped); push and the user's review pending (`docs/PHASE_2_IMPLEMENTATION_REPORT.md`). Not COMPLETE until approved |
+| 2 — Synthetic drift simulation and delayed feedback | **IN PROGRESS** — authorized 2026-12-19 19:42 IST (A-34); entry decisions A-36–A-38; implementation reviewed by the user 2026-12-20, placement decision A-39; figures added; Linux re-verification 2026-12-20: 225 passed, 2 skipped, 0 failed (Phase 1 tests 139 passed, 2 skipped). Pending: Windows verification, push of `phase-2-simulation`, final approval. Not COMPLETE |
 | 3–7 | Not started. |
 
 ## 2. Approved decisions
@@ -64,6 +64,7 @@ Each entry records the decision, its reason or evidence, its impact and its stat
 | A-36 | **P-26 synthetic signal strength (APPROVED).** Default population R² = 0.05 for the regime-A conditional mean g_θA; sensitivity levels R² = 0.02 and 0.10. These are intentionally stylised, learnable signals; they are **not** claims about the predictability of actual NSE returns. The level is configurable and documented. Population R² = Var(g(x))/Var(y) under the stationary regime-A process (not the realized R² of a fitted model) | User 2026-12-19 20:09 IST (Phase 2 instructions §2) | `configs/synthetic_drift.yaml`; SYNTHETIC_DRIFT_DESIGN §4 |
 | A-37 | **D-08 delayed-feedback settings (APPROVED).** Trading-session delays D ∈ {0, 1, 5, 20}; primary comparisons D ∈ {0, 5}. Timing: a forecast at origin t targets session t+1; with D = 0 the target is revealed when session t+1 has completed and its value is observable; with D the reveal is at the completion of session t+1+D (D = 1 → t+2, D = 5 → t+6, D = 20 → t+21). A model never sees a target before the target session has occurred | User 2026-12-19 20:09 IST | EXPERIMENTAL_PROTOCOL §2; `feedback/tracker.py` |
 | A-38 | **P-40 cross-platform configuration hashing (APPROVED).** `.gitattributes` rules for consistent text line endings; text configuration files hashed after normalising CRLF to LF, so identical logical content gives identical hashes on Windows and Linux; tests for LF, CRLF and content changes; SHA-256 and provenance integrity kept. The historical Phase 1 build of record `build-20261219T135331Z-b39f2445`, its manifest and evidence are **not** rewritten; only new builds receive normalized, OS-independent IDs | User 2026-12-19 20:09 IST | `utils/hashing.py`; `data/pipeline.py`; `.gitattributes` |
+| A-39 | **Synthetic drift placement by seed role (APPROVED; resolves the open question in PHASE_2_IMPLEMENTATION_REPORT §11).** Each synthetic stream has exactly **one** drift episode, placed in its designated evaluation segment: validation-seed streams (seeds 1000–1019) in the **validation** segment; test-seed streams (seeds 2000–2029) in the **test** segment. Drift episodes are not added to both segments. Within the segment the design rule holds (middle 60 %, recurring switches ≥ 250 sessions apart). Implemented by the existing setting `drift.placement.segment` (`validation` / `test`); the Phase 5 runner sets it from the seed role. No generator change | User 2026-12-20 18:20 IST | SYNTHETIC_DRIFT_DESIGN §9; `configs/synthetic_drift.yaml` |
 | A-19 | **P-30 status separation:** Phase 0 completion ≠ approval of individual decisions. Separate statuses are kept for phase completion, confirmed decisions, pending decisions and blocked verification tasks | item 4 | this document §0 |
 
 ## 3. Decided under delegation (reversible)

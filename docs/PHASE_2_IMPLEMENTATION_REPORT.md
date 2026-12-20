@@ -1,19 +1,21 @@
 # Phase 2 Implementation Report — Synthetic Drift Simulation and Delayed Feedback
 
-**Status: implementation complete and tested on Linux; awaiting the user's review and approval.** Phase 2 is not
-marked COMPLETE: the definition of completion (instructions §18) includes "branch pushed and verified", which is
-still open (§11), and Phase 3 does not start without the user's approval.
+**Status (2026-12-20): implementation complete, reviewed by the user, placement decision recorded (A-39), figures
+added, re-verified on Linux. Windows verification and the GitHub push are pending.** Phase 2 is **not** marked
+COMPLETE: the definition of completion (instructions §18) includes "branch pushed and verified" and the Windows run
+is outstanding (§9). Phase 3 does not start without the user's approval.
 
 | Item | Value |
 |---|---|
 | Branch | `phase-2-simulation`, created from published `main` `5db419d0fed637c6bae4ba570149c9aa5ba830ae` (clean clone; the private development history was not merged) |
-| Decisions applied | A-36 (P-26 signal strength), A-37 (D-08 feedback delays), A-38 (P-40 cross-platform hashing) |
+| Decisions applied | A-36 (P-26 signal strength), A-37 (D-08 feedback delays), A-38 (P-40 cross-platform hashing), A-39 (drift placement by seed role, 2026-12-20) |
 | New modules | `synthetic/` (config, process, calibration, schedule, generator, features, io, cli), `feedback/tracker.py`, `utils/serialize.py` |
 | New configuration | `configs/synthetic_drift.yaml` |
 | Changed Phase 1 code | `utils/hashing.py`, `data/pipeline.py` (P-40 only; pipeline 1.1.2 → 1.2.0); `pyproject.toml` (CLI `bama-synth`, package 0.2.0) |
 | Unchanged | `core18_v1` features, the stock universe, the real-data methodology, the Phase 1 build of record `build-20261219T135331Z-b39f2445`, its manifest, reports and the Phase 1 completion report |
-| Tests (Linux) | 227 collected: 225 passed, 2 skipped (live network), 0 failed (§8) |
-| Windows | not run in this phase; commands in §9 |
+| Tests (Linux) | 227 collected: 225 passed, 2 skipped (live network), 0 failed; re-run 2026-12-20 with the same result; Phase 1 tests alone 139 passed, 2 skipped (§8, §14) |
+| Figures | `docs/phase2_figures/` (3 PNGs, synthetic data only) from `scripts/phase2_figures.py` (§13) |
+| Windows | **pending** — not run by Claude; exact commands in §9 |
 
 ## 1. What was built
 
@@ -97,7 +99,8 @@ calibration sample. Achieved Δ equals the target to 10⁻¹⁵.
 θ(n) governs origin n, so a change at n0 first affects the forecast made at n0 (target n0 + 1). Change points are
 either explicit (`placement.mode: explicit`) or drawn per seed (default): uniformly inside the middle 60 % of the
 configured segment, recurring switches at least 250 sessions apart. Each seed fixes the noise and the positions;
-for seed 1000 the abrupt point is 2480 in every mechanism (paired design).
+for seed 2000 the abrupt point is 2578 in every mechanism (paired design). A-39: test seeds (2000–2029) place their
+single drift episode in the test segment, validation seeds (1000–1019) in the validation segment; never both.
 
 ## 4. Signal strength (A-36) and calibration
 
@@ -181,9 +184,11 @@ Deterministic files use a fixed column order, Python's shortest round-trip float
 identical float64 values, tested), sorted JSON keys, UTF-8 and LF line endings, and contain no timestamps. The
 feedback table has its own schema (`FEEDBACK_COLUMNS`, DATA_SCHEMA §7).
 
-**Reproducibility verified (Linux):** `bama-synth samples --seed 1000` was run twice in separate processes; all 21
-deterministic files (7 scenarios × 3) were byte-identical. Their SHA-256 values are in
-`docs/PHASE_2_REFERENCE_HASHES_LINUX.txt` for a cross-platform comparison.
+**Reproducibility verified (Linux):** `bama-synth samples --seed 1000` (2026-12-19) and `bama-synth samples --seed
+2000` (2026-12-20) were each run twice in separate processes; all 21 deterministic files (7 scenarios × 3) were
+byte-identical each time. The seed-2000 SHA-256 values (a test seed, conforming to A-39) are in
+`docs/PHASE_2_REFERENCE_HASHES_LINUX.txt` for a cross-platform comparison; `ground_truth.json` records the
+normalised hash of `configs/synthetic_drift.yaml`, so it matches only with that file unchanged.
 
 ## 8. Tests and actual results
 
@@ -206,27 +211,17 @@ pydantic 2.14.4).
 Coverage of the required tests (instructions §13): generator 1–14, stylised facts, feedback 1–12, hashing 1–5 and the
 integration test are each implemented; the mapping is in TESTING.md §6.
 
-## 9. Windows verification (not run in this phase)
+## 9. Windows verification (PENDING — not run by Claude)
 
-Only Linux was available to Claude. On Windows, use a **separate worktree** so the Phase 1 working tree (branch
-`phase-1-data-pipeline`, with its local-only records, `artifacts/` and `data/`) is not touched. From the Phase 1
-repository root, after the branch has been fetched:
+Only Linux was available to Claude. Run on Windows in a **separate worktree**, so the Phase 1 working tree (branch
+`phase-1-data-pipeline`, with its local-only records, `artifacts/` and `data/`) is not touched. The full handover
+procedure (import, worktree, tests, reproducibility, push) is in §15. Expected results:
 
-```powershell
-git worktree add ..\bama-phase2 phase-2-simulation
-cd ..\bama-phase2
-py -3.12 -m venv .venv-p2
-.venv-p2\Scripts\python -m pip install --require-hashes -r requirements\lock-py312-win_amd64.txt
-.venv-p2\Scripts\python -m pip install --no-deps -e .
-.venv-p2\Scripts\python -m pytest -q
-.venv-p2\Scripts\bama-synth samples --seed 1000 --out %TEMP%\p2run1
-.venv-p2\Scripts\bama-synth samples --seed 1000 --out %TEMP%\p2run2
-Get-ChildItem %TEMP%\p2run1 -Recurse -Include stream.csv,ground_truth.csv,ground_truth.json | Get-FileHash -Algorithm SHA256
-```
-
-Expected: the test suite passes; the two Windows runs are byte-identical to each other. Identity with the Linux
-hashes is likely but not guaranteed: NumPy's Student-t sampler and `exp`/`tanh` rely on the platform's math library,
-which can differ in the last bit. Any difference is a platform effect to report, not a seed or configuration change.
+* `pytest -q`: 225 passed, 2 skipped (network), 0 failed.
+* Two `bama-synth samples --seed 2000` runs: byte-identical to each other.
+* Against `docs/PHASE_2_REFERENCE_HASHES_LINUX.txt`: identity is likely but not guaranteed. NumPy's Student-t sampler
+  and `exp`/`tanh` rely on the platform's math library, which can differ in the last bit. Any difference is a
+  platform effect to report, not a seed or configuration change.
 
 ## 10. Known limitations
 
@@ -237,8 +232,8 @@ which can differ in the last bit. Any difference is a platform effect to report,
 4. Covariate drift raises the signal share (b·m gets wider); the high level's μ_m shift (+0.5 s_m = 0.00645 per session)
    is large in market terms.
 5. No overnight gaps, no corporate actions, no missing sessions, no cross-sectional dependence between streams.
-6. Example plots (a spec §13 Phase 2 deliverable) were not produced; ground truth was inspected numerically (§11).
-7. Cross-platform byte identity is unverified (§9).
+6. The figures (§13) are illustrations of single seeds; they are not evidence about forecasting performance.
+7. Cross-platform byte identity and the Windows test run are unverified (§9).
 
 ## 11. Deviations from the approved design and implementation choices (for review)
 
@@ -250,17 +245,16 @@ which can differ in the last bit. Any difference is a platform effect to report,
 | 4 | Volume parameters, c, μ_m, s0, shape, shock settings | not specified | values in the YAML, tagged [IMPL] | needed to run |
 | 5 | Concept direction | not specified | towards reversing a and κ; step solved for Δ | keeps b; Δ exact |
 | 6 | Covariate severity levels | s_m ×{1.5, 2.5}; μ_m + 0.5 s_m | low ×1.5, medium ×2.5, high ×2.5 plus the μ shift | design gives levels, not the mapping |
-| 7 | Drift placement | "middle 60 % of each segment" | middle 60 % of one configured segment (default `test`; validation-seed runs use `validation`) | an A → B schedule has one drift episode; see open question below |
+| 7 | Drift placement | "middle 60 % of each segment" | **approved as A-39 (2026-12-20):** one drift episode per stream, in its evaluation segment (validation seeds 1000–1019 → validation; test seeds 2000–2029 → test); middle 60 % of that segment. The default example seed in the YAML is now 2000 (a test seed) so the defaults conform | an A → B schedule has one drift episode; see open question below |
 | 8 | Gradual labels | regime label A/B | A, B, and `transition` for 0 < w < 1 | w alone already records it; the label makes transitions explicit |
 | 9 | Shocks | added to u_n | added to u_n (so GARCH reacts); off by default | literal design |
 | 10 | Calibration | "coefficients scaled so population R² = 0.05" | fixed 500k-step Monte Carlo sample, Brent's method | Var(g) has no closed form |
 | 11 | Output format | design: Parquet or CSV | CSV + JSON | instructions §11 |
 | 12 | Pipeline version | — | 1.1.2 → 1.2.0 (P-40) | new builds get normalised IDs; a 1.2.0 rebuild of the same data gets a different ID than the 1.1.2 build of record by design |
 
-**Open question for the user (no default changed until answered):** design §4 places drift points "inside the middle
-60 % of each segment". This implementation reads it as "the segment in which the run is evaluated" (test for test
-seeds, validation for validation seeds), so each stream has one drift episode. If the intended meaning is a drift
-episode in both the validation and the test segment of every stream, the schedule needs an extension.
+**Resolved (A-39, 2026-12-20):** the user approved the interpretation above. Each stream has exactly one drift
+episode, in its designated evaluation segment; episodes are not added to both segments. The setting
+`drift.placement.segment` already implements this; the Phase 5 runner sets it from the seed role. No generator change.
 
 ## 12. Documentation updated
 
@@ -268,3 +262,82 @@ PROJECT_SPECIFICATION v1.12 (A-36–A-38, Phase 2 status), DECISION_LOG, PHASE_S
 SYNTHETIC_DRIFT_DESIGN (§9 approved vs implementation), DATA_SCHEMA (§6 synthetic outputs, §7 feedback table),
 EXPERIMENTAL_PROTOCOL §2 (D-08 approved), README (status and Phase 2 usage), data/README. The Phase 1 completion report
 and all Phase 1 results are unchanged.
+
+## 13. Figures (added 2026-12-20; synthetic data only)
+
+`scripts/phase2_figures.py` (plain matplotlib, DejaVu Sans) regenerates `docs/phase2_figures/*.png` from seed 2000.
+Every figure is titled and footnoted as **SYNTHETIC DATA**, names the generator version, configuration and seed, and
+states that it is not NSE data and shows no real market events. Values below are from the generated ground truth.
+
+| Figure | Content |
+|---|---|
+| `p2_drift_patterns.png` | The four patterns with one high-severity volatility change (true noise sd 1.95 % → 3.90 %): no drift; abrupt at 2578; gradual 2578–2698; recurring 2040 and 2626. Returns, 21-session rolling sd against the true long-run sd, and w(n). |
+| `p2_distribution_drift.png` | Covariate (true market-factor sd 1.29 % → 3.23 %), volatility and combined drift (true noise sd 1.95 % → 3.08 %), abrupt at 2578, medium. The market factor moves only under covariate drift; the noise moves only under volatility and combined drift. |
+| `p2_concept_drift.png` | Concept drift at 2578, medium (Δ = 0.03): a and κ fall to −0.0776 × their regime-A values, b unchanged; the own-history part of the true conditional mean is flat in regime B while the market part is identical; the rolling volatility follows the no-drift stream with the same seed. |
+
+The concept stream's sample volatility rises after 2578 (1.41 % → 2.30 % over the test segment) although its noise
+variance is unchanged: the no-drift stream with the same seed rises the same way (1.41 % → 2.32 %), because both
+share every random draw. Panel d shows this so that the rise is not mistaken for an effect of concept drift.
+
+Checks: the layout was checked by bounding box and by eye; two standalone runs are byte-identical; the committed PNGs
+are byte-identical to the script's output in the recorded run.
+
+## 14. Re-verification (2026-12-20, Linux)
+
+| Check | Result |
+|---|---|
+| Code under `src/` and `tests/` since the reviewed commit `61ce03c` | unchanged (no diff) |
+| Full test suite | 227 collected: **225 passed, 2 skipped** (live network), **0 failed** |
+| Phase 1 tests alone (Phase 2 files excluded) | **139 passed, 2 skipped** — same as the Phase 1 sign-off; no Phase 1 test file changed since `5db419d` |
+| Approved semantics: the reviewed seed-1000 samples regenerated and compared with the 2026-12-19 reference | all 14 `stream.csv` / `ground_truth.csv` files byte-identical; the 7 `ground_truth.json` files differ only in `config_file_sha256_normalized`, because the YAML's comments and default seed were edited for A-39 |
+| Seed-2000 samples, two separate runs | 21 / 21 files byte-identical; every change point inside the test segment (1735–2964) |
+| Feedback tracker | unchanged code; its 20 unit tests and the 3 end-to-end tests (D = 0, 5, 20) pass |
+| Windows | **pending** (§9, §15) |
+
+## 15. Handover: import, worktree, Windows tests, push (PowerShell)
+
+Run in PowerShell on the laptop. Bundle: `budget-aware-model-adaptation_phase2-simulation_2026-12-20.bundle` in the
+OneDrive backups folder (older bundles are kept). Its branch head is given in the handover message.
+
+```powershell
+# 1. Import the branch into the Phase 1 repository (nothing in its working tree changes)
+cd "$env:USERPROFILE\projects\budget-aware-model-adaptation"
+$bundle = "$env:USERPROFILE\OneDrive\Desktop\Major\backups\budget-aware-model-adaptation_phase2-simulation_2026-12-20.bundle"
+git bundle verify $bundle
+git fetch github
+git rev-parse github/main                      # must print 5db419d0fed637c6bae4ba570149c9aa5ba830ae
+git fetch $bundle phase-2-simulation:phase-2-simulation
+git log --oneline github/main..phase-2-simulation
+
+# 2. Separate worktree for Phase 2
+git worktree add ..\bama-phase2 phase-2-simulation
+cd ..\bama-phase2
+
+# 3. Windows environment and tests (expect 225 passed, 2 skipped)
+py -3.12 -m venv .venv-p2
+.venv-p2\Scripts\python -m pip install --require-hashes -r requirements\lock-py312-win_amd64.txt
+.venv-p2\Scripts\python -m pip install --no-deps -e .
+.venv-p2\Scripts\python -m pytest -q
+
+# 4. Reproducibility: two runs, compared with each other and with the Linux reference
+$a = Join-Path $env:TEMP "p2run1"; $b = Join-Path $env:TEMP "p2run2"
+.venv-p2\Scripts\bama-synth samples --seed 2000 --out $a
+.venv-p2\Scripts\bama-synth samples --seed 2000 --out $b
+Get-Content docs\PHASE_2_REFERENCE_HASHES_LINUX.txt | Where-Object { $_ -notmatch '^#' -and $_.Trim() } | ForEach-Object {
+  $h, $p = $_ -split '\s+', 2
+  $ha = (Get-FileHash (Join-Path $a $p) -Algorithm SHA256).Hash.ToLower()
+  $hb = (Get-FileHash (Join-Path $b $p) -Algorithm SHA256).Hash.ToLower()
+  "{0}  run1=run2:{1}  same-as-Linux:{2}" -f $p, ($ha -eq $hb), ($ha -eq $h)
+}
+
+# 5. Push the branch (new branch on GitHub; never --force; never push phase-1-data-pipeline)
+git ls-remote github phase-2-simulation        # must print nothing
+git push github phase-2-simulation
+git ls-remote github phase-2-simulation        # must show the bundle's branch head
+```
+
+If a local `phase-2-simulation` branch already exists from the earlier bundle and is checked out in a worktree,
+update it inside that worktree instead of step 1's last fetch: `git fetch $bundle phase-2-simulation` then
+`git merge --ff-only FETCH_HEAD`. Send the outputs of steps 3–5 for the record; Phase 2 is marked complete only
+after they are reviewed and approved.
+

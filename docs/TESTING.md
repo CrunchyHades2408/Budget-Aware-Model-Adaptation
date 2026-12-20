@@ -1,7 +1,8 @@
 # Testing Strategy
 
-**Status (2026-12-19, Phase 2):** 227 tests. Linux run on branch `phase-2-simulation`: 225 passed, 2 live-network
-tests skipped by design, 0 failed (≈ 100 s). Phase 1 tests: 141 (final Windows sign-off run: 139 passed, 2 skipped;
+**Status (2026-12-20, Phase 2):** 227 tests. Linux runs on branch `phase-2-simulation` (2026-12-19 and again
+2026-12-20): 225 passed, 2 live-network tests skipped by design, 0 failed (≈ 100–130 s). Phase 1 tests alone on
+2026-12-20: 139 passed, 2 skipped. Windows run of the Phase 2 branch: **pending**. Phase 1 tests: 141 (final Windows sign-off run: 139 passed, 2 skipped;
 `docs/TEST_CASES_PHASE1.md`). Phase 2 added 86 tests (§6). Phase 0 feasibility scripts are not unit-tested library
 code.
 
@@ -21,7 +22,9 @@ python -m pytest tests/unit/test_synthetic_generator.py tests/unit/test_syntheti
     tests/leakage/test_synthetic_features_no_future.py                 # generator
 python -m pytest tests/unit/test_feedback_tracker.py tests/integration/test_phase2_end_to_end.py   # feedback
 python -m pytest tests/unit/test_p40_hashing.py tests/integration/test_p40_build_hash.py           # A-38
-bama-synth samples --seed 1000 --out <dir>   # one stream per pattern/mechanism; run twice and compare SHA-256
+bama-synth samples --seed 2000 --out <dir>   # one stream per pattern/mechanism; run twice and compare SHA-256
+                                             # with docs/PHASE_2_REFERENCE_HASHES_LINUX.txt
+python scripts/phase2_figures.py --out <dir> # documentation figures (synthetic data only)
 ```
 
 ## 2. Required categories (spec §12.1) → phase and concrete tests

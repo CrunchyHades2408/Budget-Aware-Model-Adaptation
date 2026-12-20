@@ -1,11 +1,11 @@
 # Budget-Aware Model Adaptation for Financial Time-Series Forecasting
 
 **Single Source of Truth (SSOT) — Project Specification**  
-**Version:** 1.12  
-**Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). Phase 2 IN PROGRESS: implemented and tested on branch `phase-2-simulation` (A-36–A-38 approved 19 Dec 2026); awaiting the user's review. Later-phase decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
+**Version:** 1.13  
+**Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). Phase 2 IN PROGRESS: implemented, reviewed and re-verified on Linux on branch `phase-2-simulation` (A-36–A-39); Windows verification and push pending; not complete until approved. Later-phase decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
 **Primary market:** India — National Stock Exchange (NSE)  
 **Forecast target:** Next-trading-day stock returns  
-**Last updated:** 19 December 2026 (v1.12)
+**Last updated:** 20 December 2026 (v1.13)
 
 ### Change history
 
@@ -24,6 +24,7 @@
 | 1.10 | 19 Dec 2026 | **Phase 1 COMPLETED (A-33, user sign-off 19:29 IST).** Final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations listed in §13 Phase 1; evidence backlog kept open. New pending item P-40 (OS-independent build-ID hash). No methodology change | User (A-33) |
 | 1.11 | 19 Dec 2026 | **A-34:** Phase 2 authorized (implementation not started). **A-35:** public GitHub repository from a clean snapshot of the signed-off Phase 1 state; full history kept locally. Status lines updated; no methodology change | User (A-34, A-35) |
 | 1.12 | 19 Dec 2026 | **A-36:** synthetic population signal R² = 0.05, sensitivity 0.02 / 0.10, stylised (P-26). **A-37:** feedback delays D ∈ {0, 1, 5, 20}, primary {0, 5}; reveal at the completion of session t+1+D (D-08). **A-38:** cross-platform config hashing with line-ending normalisation and `.gitattributes`; the Phase 1 build of record is unchanged (P-40). Phase 2 implemented on `phase-2-simulation` (synthetic generator, drift scenarios, feedback tracker, `configs/synthetic_drift.yaml`, pipeline 1.2.0; `docs/PHASE_2_IMPLEMENTATION_REPORT.md`); no methodology change to Phase 1 | User (20:09 IST) |
+| 1.13 | 20 Dec 2026 | **A-39:** one synthetic drift episode per stream, in its evaluation segment: validation seeds 1000–1019 → validation segment, test seeds 2000–2029 → test segment (no episodes in both). Phase 2 documentation figures added (synthetic data only). No methodology change | User (18:20 IST) |
 
 Previous versions are archived unchanged: `docs/archive/PROJECT_SPECIFICATION_v1.0.md` … `_v1.10.md` (local research record; not in the public repository, A-35). From v1.11 on, earlier versions are kept in the public Git history (v1.11 = commit `5db419d`).
 
@@ -826,7 +827,7 @@ U-06; no corporate-action event may become VERIFIED without the original officia
 
 **Acceptance gate:** All 10 approved stocks and benchmark handling are documented; data coverage/missingness is measured; return calculations are independently tested; feature timestamps are valid; no future information enters features; pipeline is reproducible from documented instructions. (v1.3) Additionally: data restricted to the approved universe and range (A-10, A-12); records labelled verified or unverified against the user-run NSE validation without creating hybrid records (A-11); the approved D-04 methodology implemented, with the point-in-time adjustment leakage test passing.
 
-### Phase 2 — Synthetic drift simulation and delayed feedback — **IN PROGRESS: implementation complete, awaiting review (A-34, A-36–A-38; `docs/PHASE_2_IMPLEMENTATION_REPORT.md`)**
+### Phase 2 — Synthetic drift simulation and delayed feedback — **IN PROGRESS: implemented and reviewed; Windows verification and push pending (A-34, A-36–A-39; `docs/PHASE_2_IMPLEMENTATION_REPORT.md`)**
 
 **Tasks:** Implement seeded synthetic financial-like generators for no, abrupt, gradual, and recurring drift; persist ground-truth regimes; implement prediction/label queue with configurable trading-session delay; write tests for label visibility, ordering, and delay semantics.
 

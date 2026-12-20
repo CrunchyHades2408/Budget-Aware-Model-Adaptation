@@ -5,7 +5,8 @@
 # Synthetic streams are stylised: no real dates, no NSE identifiers, no corporate actions or dividends.
 schema_version: 1
 
-seed: 1000                    # [DESIGN §5] validation seeds 1000-1019, test seeds 2000-2029 (Phase 5 runs them)
+seed: 2000                    # example default: a test seed (A-39). [DESIGN §5] validation seeds 1000-1019,
+                              # test seeds 2000-2029 (Phase 5 runs them)
 burn_in: 500                  # [IMPL] regime-A steps simulated and discarded before session 0
 initial_price: 100.0          # [DESIGN §2] P_0 = 100 (also the market index start)
 
@@ -54,7 +55,8 @@ drift:                        # the scenario; the CLI and the API override these
   recurring_switches: 2       # [DESIGN §3] A -> B -> A; more switches repeat the alternation
   placement:
     mode: random              # [DESIGN §4] random per seed, or explicit change_points
-    segment: test             # [IMPL] segment that holds the drift (validation-seed runs set 'validation')
+    segment: test             # [APPROVED A-39] one drift episode, in the stream's evaluation segment:
+                              # test seeds 2000-2029 -> test; validation seeds 1000-1019 -> validation
     middle_fraction: 0.6      # [DESIGN §4] change points inside the middle 60% of the segment
     min_spacing: 250          # [DESIGN §4] sessions between recurring switch points
     change_points: null       # explicit mode: abrupt [n0]; gradual [start]; recurring [n1, n2, ...]

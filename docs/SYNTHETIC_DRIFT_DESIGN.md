@@ -146,17 +146,18 @@ error from noise. This allows "adaptation regret" to be reported on synthetic da
 | Feedback delays (used with these streams) | D ∈ {0, 1, 5, 20} trading sessions; primary {0, 5}; reveal at the completion of t+1+D | A-37 (D-08) |
 | Scenario families | none / abrupt / gradual / recurring | spec §4.8 |
 | Segment lengths | 30 / 960 / 745 / 1,230 (mirrors D-10) | A-21 |
+| Drift placement | one drift episode per stream, in its evaluation segment: validation seeds 1000–1019 → validation segment, test seeds 2000–2029 → test segment; never both. Within the segment: middle 60 %, recurring switches ≥ 250 apart | A-39 (2026-12-20) |
 
 **Design defaults implemented as written (§2–§4):** the equations of §2; ν = 5; α = 0.08, β = 0.90; h̄_A = 0.0195²;
 ρ_m = 0.05, s_m = 0.0129; gradual width 120; drift points in the middle 60 % with 250-session spacing; concept Δ
 0.01 / 0.03 / 0.06; volatility ratios 1.5 / 2.5 / 4; shocks labelled separately; seeds via `SeedSequence.spawn`;
 ground truth of §6 (CSV + JSON).
 
-**Implementation choices (not design decisions; open to review; tagged `[IMPL]` in the YAML):** calibration on a
+**Implementation choices (not design decisions; open to review; tagged `[IMPL]` in the YAML; the default example seed is 2000, a test seed, A-39):** calibration on a
 fixed 500,000-step sample with shape (a, b, κ) = (−0.08, 0.25, 0.006) × λ; c = 0.0003; μ_m = 0.0004; s0 = 0.00872;
 volume parameters; burn-in 500; concept direction (towards reversing a and κ); covariate level mapping
 (low ×1.5, medium ×2.5, high ×2.5 + μ shift); `transition` label; range uses |r_n| (so open and close lie inside
-[low, high]); open = previous close; placement in one configured segment. Details and reasons:
+[low, high]); open = previous close. Placement in one segment is now approved (A-39). Details and reasons:
 PHASE_2_IMPLEMENTATION_REPORT §11.
 
 **Consequence of the defaults, reported:** with α = 0.08, β = 0.90 and ν = 5 the fourth moment of u is infinite
