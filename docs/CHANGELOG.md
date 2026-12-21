@@ -2,6 +2,22 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M2.2: environment API] — 2026-12-21
+### Code (new module only)
+- `src/budget_adaptation/utils/environment.py`: `experiment_environment()` (schema `bama.experiment_environment/1`):
+  wraps the unchanged A-40 `numerical_environment()` and records the versions of numpy, scipy, pandas, pydantic,
+  pyyaml, scikit-learn, river, pyarrow, joblib and threadpoolctl (metadata only), thread environment variables,
+  native thread pools without file paths, CPU model and logical cores, and PyArrow CPU/IO pool sizes; JSON-safe.
+  `single_thread()`: limits every detected BLAS/OpenMP pool to one thread with threadpoolctl, yields the effective
+  limits, restores the previous limits in `finally` (normal exit, exceptions, nesting); environment variables and
+  PyArrow pools are not changed.
+- Recorded architecture exception: `utils/environment.py` imports `numerical_environment` from the frozen Phase 2
+  module inside the function (no import-time dependency of `utils` on `synthetic`).
+### Tests
+- `tests/unit/test_environment.py` (20), with feature detection for platform-specific pools.
+### Docs
+- SOFTWARE_ARCHITECTURE §3 (utils row, recorded exception); TESTING §7; PHASE_STATUS.
+
 ## [Phase 3 M2.1: environment and dependency API validation] — 2026-12-21
 ### Decisions
 - A-54 (D-1), A-55 (D-2), A-56 (D-3), A-57 (B-13 table persistence contract), A-58 (B-14); spec v1.17.

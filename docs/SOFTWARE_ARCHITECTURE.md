@@ -74,7 +74,7 @@ abstraction is left to Phase 2/3, where the feedback tracker consumes `features.
 | `reporting` | Engine-side aggregate tables (model/policy comparisons, synthetic vs real, test results), `events.parquet` derivation, **static figures** (Matplotlib) for every dashboard view and the report | `build_aggregates(experiment_id)`, `make_figures(experiment_id)` (P3 basic, P5 full) | depend on Streamlit |
 | `experiments` | Runner (prequential loop), config loading/validation, run IDs, registry | `run(config) -> run_dir` (P3) | contain algorithm logic of other modules |
 | `persistence` | Write-once run directories, schemas, versioning, file-based run index (`results/index.csv`), **read-only results reader** used by reporting and the dashboard | `RunWriter`, `RunReader`, `RunIndex`, `SCHEMA_VERSION` (P3) | overwrite existing runs; contain research logic |
-| `utils` | Logging, timing, environment capture, hashing, seeding | `capture_environment()`, `stable_hash()` (P1) | — |
+| `utils` | Logging, timing, environment capture, hashing, seeding | `capture_environment()`, `stable_hash()` (P1); `experiment_environment()`, `single_thread()` (P3 M2.2, `utils/environment.py`) | — |
 | `dashboard/` (outside the package; Phase 7 only) | Local read-only Streamlit viewer: run selection, filtering, sorting and comparison of persisted runs, plots of engine outputs, export of displayed tables | imports only `persistence.RunReader`/`RunIndex` and reads `results/aggregates` (P7) | compute metrics, fit or predict, run policies, launch experiments, retrain models or execute configurations (A-15); write to `results/`; be imported by the engine |
 
 Dependency direction (no cycles): `utils` ← `data`/`synthetic` ← `streams` ← `features` ← `feedback`, `models`,
@@ -82,6 +82,11 @@ Dependency direction (no cycles): `utils` ← `data`/`synthetic` ← `streams` �
 `experiments`, `evaluation` and `reporting`. The **dashboard depends on `persistence` (read side) only; nothing in
 the engine depends on the dashboard**, and Streamlit is an optional extra that the engine never imports.
 `policies` depends on the `budget` *protocol* only, never on an implementation.
+
+**Recorded exception (Phase 3 M2.2):** `utils/environment.py` wraps the A-40 function `numerical_environment()`,
+which lives in the Phase 2 module `synthetic/reproducibility.py` (frozen; not moved). It imports it inside
+`experiment_environment()`, so importing `utils.environment` does not load the synthetic package and no import cycle
+arises (tested). This is the only upward dependency of `utils`.
 
 ## 4. Architecture diagram
 
