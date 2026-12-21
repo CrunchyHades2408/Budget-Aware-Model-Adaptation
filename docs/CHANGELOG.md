@@ -2,6 +2,21 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M2.1: environment and dependency API validation] — 2026-12-21
+### Decisions
+- A-54 (D-1), A-55 (D-2), A-56 (D-3), A-57 (B-13 table persistence contract), A-58 (B-14); spec v1.17.
+### Environment (Linux verification, A-56)
+- All 52 Windows-lock pins installed at their exact versions (runtime, data and dev extras; 12 packages added, none
+  changed); `pip check` clean; baseline suite before source changes 345 passed, 2 skipped. Record:
+  `docs/PHASE_3_M2_ENVIRONMENT_LINUX.txt`.
+### Dependencies
+- `pyproject.toml`: `"threadpoolctl>=3.1"` declared as a direct dependency (A-54). Lock unchanged.
+### Tests
+- `tests/unit/test_dependency_apis.py` (34): lock versions, dependency declaration, configured scikit-learn
+  estimators and grids (construction only), River 0.27.0 ADWIN / Page–Hinkley settings and behaviour.
+### Docs
+- SOFTWARE_ARCHITECTURE §2 (threadpoolctl reason, Phase 3 versions); TESTING §7; PHASE_STATUS; DECISION_LOG.
+
 ## [Phase 3 M1 follow-up: model seeds and provisional pilot settings (A-53)] — 2026-12-20 21:05 IST
 - `configs/experiments/phase3_pilot.yaml`: `model_seeds.real = 42`, `model_seeds.synthetic = 42` (model estimator
   seeds, independent of the unchanged data-generation seeds 1000–1004); comments explain their scope.

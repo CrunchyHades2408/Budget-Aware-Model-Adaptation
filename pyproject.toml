@@ -19,6 +19,7 @@ dependencies = [
   "pyarrow>=16",
   "pyyaml>=6",
   "pydantic>=2.7",
+  "threadpoolctl>=3.1",   # direct import from Phase 3 M2 (D-1): single-thread limits and thread-pool records
 ]
 
 [project.optional-dependencies]

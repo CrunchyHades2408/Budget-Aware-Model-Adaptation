@@ -44,6 +44,11 @@ baseline). **Pending:** P-20 (Parquet).
   * **pydantic**: validated configuration (spec §12.2, "centralised configuration and validated parameters").
   * **scipy**: statistics (Wilcoxon, bootstrap helpers).
   * **yfinance** (optional): data retrieval, decided in Phase 1.
+  * **threadpoolctl** (direct from Phase 3 M2, A-54): limit native BLAS/OpenMP thread pools to one thread for
+    reproducible fit timing and record the thread pools in run metadata. Already pinned (3.8.0) in the lock as a
+    scikit-learn dependency; `joblib` is not a direct dependency.
+* Phase 3 versions (lock, verified M2.1 on Linux; `docs/PHASE_3_M2_ENVIRONMENT_LINUX.txt`): scikit-learn 1.10.0,
+  river 0.27.0, pyarrow 26.0.1, joblib 1.6.0, threadpoolctl 3.8.0, numpy 2.5.5, scipy 1.18.1, pandas 3.1.2.
 * The Phase 0 pilots used Python 3.13 / sklearn 1.9.1 (cloud) and Python 3.10 / sklearn 1.7.2 (laptop VM). These
   were measurement environments only, not the project environment.
 
