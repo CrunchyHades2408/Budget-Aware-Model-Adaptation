@@ -73,7 +73,7 @@ abstraction is left to Phase 2/3, where the feedback tracker consumes `features.
 | `evaluation` | Metrics, compliance, delays, statistics | `compute_metrics(run_dir)`, `paired_tests(...)` (P3/P5) | recompute predictions |
 | `reporting` | Engine-side aggregate tables (model/policy comparisons, synthetic vs real, test results), `events.parquet` derivation, **static figures** (Matplotlib) for every dashboard view and the report | `build_aggregates(experiment_id)`, `make_figures(experiment_id)` (P3 basic, P5 full) | depend on Streamlit |
 | `experiments` | Runner (prequential loop), config loading/validation, run IDs, registry | `run(config) -> run_dir` (P3) | contain algorithm logic of other modules |
-| `persistence` | Write-once run directories, schemas, versioning, file-based run index (`results/index.csv`), **read-only results reader** used by reporting and the dashboard | `RunWriter`, `RunReader`, `RunIndex`, `SCHEMA_VERSION` (P3); implemented so far (M2.3): canonical JSON `persistence/jsonio.py` and typed Parquet tables `persistence/tables.py` (DATA_SCHEMA §9) | overwrite existing runs; contain research logic |
+| `persistence` | Write-once run directories, schemas, versioning, file-based run index (`results/index.csv`), **read-only results reader** used by reporting and the dashboard | `RunWriter`, `RunReader`, `RunIndex`, `SCHEMA_VERSION` (P3); implemented so far: canonical JSON `persistence/jsonio.py` and typed Parquet tables `persistence/tables.py` (M2.3, DATA_SCHEMA §9); Parquet determinism probe `persistence/determinism.py` (M2.4, DATA_SCHEMA §9.8; validation tool, not exported, never imported by production code) | overwrite existing runs; contain research logic |
 | `utils` | Logging, timing, environment capture, hashing, seeding | `capture_environment()`, `stable_hash()` (P1); `experiment_environment()`, `single_thread()` (P3 M2.2, `utils/environment.py`) | — |
 | `dashboard/` (outside the package; Phase 7 only) | Local read-only Streamlit viewer: run selection, filtering, sorting and comparison of persisted runs, plots of engine outputs, export of displayed tables | imports only `persistence.RunReader`/`RunIndex` and reads `results/aggregates` (P7) | compute metrics, fit or predict, run policies, launch experiments, retrain models or execute configurations (A-15); write to `results/`; be imported by the engine |
 
@@ -193,7 +193,7 @@ budget-aware-model-adaptation/
 ├── dashboard/app.py                  P7 only (read-only viewer; optional `dashboard` extra)
 ├── notebooks/                        as needed
 ├── tests/{unit,integration,leakage}/ ✅ P1 (+ fixtures/)
-├── scripts/                          ✅ P1 (phase1_run.ps1/.sh)
+├── scripts/                          ✅ P1 (phase1_run.ps1/.sh); P3 M2.4: phase3_determinism_probe.py (probe CLI)
 ├── requirements/                     ✅ P1 (lock-py312-win_amd64.txt)
 ├── artifacts/{models,figures,reports}/  generated (git-ignored except selected reports)
 ├── results/                          generated, write-once (git-ignored)

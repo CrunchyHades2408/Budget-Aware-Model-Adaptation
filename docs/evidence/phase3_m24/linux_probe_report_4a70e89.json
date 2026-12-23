@@ -1,0 +1,5109 @@
+{
+ "children": [
+  {
+   "change": {},
+   "description": "baseline: PYTHONHASHSEED=0, TZ=UTC0, locale C, plain working directory and output path, default Arrow pools",
+   "id": "C01"
+  },
+  {
+   "change": {
+    "hashseed": "1"
+   },
+   "description": "PYTHONHASHSEED=1",
+   "id": "C02"
+  },
+  {
+   "change": {
+    "hashseed": null
+   },
+   "description": "PYTHONHASHSEED unset (randomised)",
+   "id": "C03"
+  },
+  {
+   "change": {
+    "tz": "IST-5:30"
+   },
+   "description": "time zone IST-5:30 (Asia/Kolkata, UTC+05:30)",
+   "id": "C04"
+  },
+  {
+   "change": {
+    "tz": "EST5EDT"
+   },
+   "description": "time zone EST5EDT (America/New_York)",
+   "id": "C05"
+  },
+  {
+   "change": {
+    "locale": [
+     "de-DE",
+     "de_DE.UTF-8",
+     "de_DE.utf8",
+     "German_Germany.1252",
+     "de_DE"
+    ]
+   },
+   "description": "locale de-DE (decimal comma)",
+   "id": "C06"
+  },
+  {
+   "change": {
+    "locale": [
+     "tr-TR",
+     "tr_TR.UTF-8",
+     "tr_TR.utf8",
+     "Turkish_Turkey.1254",
+     "tr_TR"
+    ]
+   },
+   "description": "locale tr-TR (decimal comma, Turkish casing)",
+   "id": "C07"
+  },
+  {
+   "change": {
+    "cwd": "special"
+   },
+   "description": "working directory with a space and non-ASCII characters",
+   "id": "C08"
+  },
+  {
+   "change": {
+    "out": "special"
+   },
+   "description": "deeply nested output path with a space and non-ASCII characters",
+   "id": "C09"
+  },
+  {
+   "change": {
+    "arrow_threads": 1
+   },
+   "description": "PyArrow CPU and IO thread pools at 1",
+   "id": "C10"
+  }
+ ],
+ "environment": {
+  "cpu": {
+   "logical_cores": 2,
+   "model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "model_source": "proc-cpuinfo"
+  },
+  "numerical_environment": {
+   "byteorder": "little",
+   "machine": "x86_64",
+   "numpy_blas": {
+    "name": "scipy-openblas",
+    "version": "0.3.34.237.2"
+   },
+   "os": "Linux",
+   "os_release": "6.18.44-fc-v5705",
+   "os_version": "#1 SMP PREEMPT_DYNAMIC @0",
+   "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "pydantic": "2.14.4",
+    "pyyaml": "6.0.5",
+    "scipy": "1.18.1"
+   },
+   "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+   "python": "3.12.3",
+   "python_compiler": "GCC 13.3.0",
+   "python_implementation": "CPython"
+  },
+  "packages": {
+   "joblib": "1.6.0",
+   "numpy": "2.5.5",
+   "pandas": "3.1.2",
+   "pyarrow": "26.0.1",
+   "pydantic": "2.14.4",
+   "pyyaml": "6.0.5",
+   "river": "0.27.0",
+   "scikit-learn": "1.10.0",
+   "scipy": "1.18.1",
+   "threadpoolctl": "3.8.0"
+  },
+  "pyarrow": {
+   "controlled_by_threadpoolctl": false,
+   "cpu_count": 2,
+   "io_thread_count": 8,
+   "version": "26.0.1"
+  },
+  "schema": "bama.experiment_environment/1",
+  "thread_env": {
+   "BLIS_NUM_THREADS": null,
+   "MKL_NUM_THREADS": null,
+   "NUMEXPR_NUM_THREADS": null,
+   "OMP_NUM_THREADS": null,
+   "OMP_THREAD_LIMIT": null,
+   "OPENBLAS_NUM_THREADS": "1",
+   "VECLIB_MAXIMUM_THREADS": null
+  },
+  "thread_pools": [
+   {
+    "internal_api": "openblas",
+    "num_threads": 1,
+    "prefix": "libscipy_openblas",
+    "user_api": "blas",
+    "version": "0.3.31.dev"
+   },
+   {
+    "internal_api": "openblas",
+    "num_threads": 1,
+    "prefix": "libscipy_openblas",
+    "user_api": "blas",
+    "version": "0.3.34.237.2"
+   }
+  ]
+ },
+ "git": {
+  "changed_entries": 0,
+  "commit": "4a70e89e49d0110284fdcdc03662f48ac6bd5c0c",
+  "dirty": false
+ },
+ "inputs": {
+  "digests": {
+   "probe_deterministic_0": {
+    "deterministic": {
+     "columns": {
+      "d": "618c0d6e445bf300073e014bf7c626d3e2fe3b111f5243fab944070495c89fcb",
+      "d_n": "a0d5810b1eeea91f5427d7c77fecc5706998e8a5ca008ee459df293a35412055",
+      "f64": "5fb7d4312c98f7dffb3032c9aa9e93efee726f945d607e0949fee61624331ea2",
+      "f64_n": "41db9781d4acb1d24b9f734bc3592d73db33addba4f1ba39549eb66be68bd8db",
+      "flag": "fc22ab5a8fc011c8395ca10361b14a4f35f07b6ef0b4309e02614b69fb998563",
+      "flag_n": "7f698ef8394b9dd0d106a510841ee000e1639172323d565eb07ef9c68e2b1f9b",
+      "i64": "9ac0aaf1fa9d2bd701f8041a64beaec2df4387ce090f881199a5c199cd20dd03",
+      "i64_n": "9360fda06ac4d86027613afe20bc29edb9548548a7c95aec7bddf37b4c21f6c1",
+      "s_hi": "bf6657924f51217700494efe10719efa9f4761668ffd57254d8cf6f2d7299ef3",
+      "s_n": "a70f53393925e291779234fa88bf51c03a7fb799a6a0aa982e406b593e658523",
+      "s_rep": "f3c0cfc2b668ce05a0e1e219221360606428241e804a9a4e96c9faa8838c42cd"
+     },
+     "sha256": "2f3bca0e62c95fc358321e7dc9d22377650588e394f61de76cf9511a7f08f5ee"
+    }
+   },
+   "probe_deterministic_1": {
+    "deterministic": {
+     "columns": {
+      "d": "374ba984f369fc9c1bc7a55c02dfc0f5ac72d5b739c916aa5968a18b228030e4",
+      "d_n": "e328d19752211640ccf0b958ffd88d73cdf815c3912e739a5af61d549033c826",
+      "f64": "5239248d9bce018371c62cab64861ce2d1681144abc9b7a843848403a22663bf",
+      "f64_n": "85ab11d66b628b4d22d0cd33e5faac9b2098bfbc6d462a93adcbc15ae6eecf6c",
+      "flag": "023e1a708d480fbe9dea02250aa019d34db39df8e4f02e87e18b88c3060bb753",
+      "flag_n": "c97ce6ad105472217bb55fd402a55bc119dc054a923f2258cb52ac9647e49d84",
+      "i64": "b731bacef487a156e236804a8ebe9fadd5baaf49476748a2f4a48467a65ddc6b",
+      "i64_n": "ab7a68b6d61d6f5a36507a056c97c19b202caf613ba912b4a82c33786ace6d96",
+      "s_hi": "3cabfa4b1df0885d1cf16fe342961854199c479f26638b1f711048b5f106b0a0",
+      "s_n": "41a773274f56798a5c406d01991f0b3319850661ba9a3b2d87be3f7726785569",
+      "s_rep": "296bf82379a9ece95be5600f30d27fdcf307e59140b903065c7c8f849d1b72a0"
+     },
+     "sha256": "1bb6eea7cbfd52b6d260f68840aa38ab98d919c5098336a6ff7f79ec33a2aa96"
+    }
+   },
+   "probe_deterministic_1230": {
+    "deterministic": {
+     "columns": {
+      "d": "7aefe10313524437ed0007a2189f240321065543365734914db6051a469d42f0",
+      "d_n": "91510ebf351a037a18206a993c3cadd9542c8a747a6368ae26deb1b4d32d55c8",
+      "f64": "de0c1eb13480f41ea70c1caea8417abb31025387a3b7f94acbf23cf00cc25ad7",
+      "f64_n": "9b9d30d022a6c900d819c65c5f84298ea3ed6b453add633ffda0bf1d38274ec5",
+      "flag": "936382332e2a7c5a50590fddb1f029da65cd73f9e6b8a48fda054f4221bf25f1",
+      "flag_n": "fead53d44bebc0c6dd841ffe03abc6b058026a6837fe5ba7c5c7603f44acf4df",
+      "i64": "6570efe31858a9c327df2a897daa74d39be24699d0d78ed7daf876840ae11928",
+      "i64_n": "f1382bed608e564f050d94c0ef635dbe475e7266fe0ce4e16977bab20653748e",
+      "s_hi": "1e4d7df7af0ef5c99cf5a0385acc4072ac612a71d944caf6dc627d7fe83fc3dc",
+      "s_n": "b7a5bfcd9178c5e0c7e782b645e2b81484980dc45fdf32a341e98c407b17f4c8",
+      "s_rep": "4132e1ed034acfae9cb809209106b800e97056c92568e8af4debc9a16d473119"
+     },
+     "sha256": "0e4a28fdd06749299c9824abede9e51f98284b61379fa4f56fb4bb8f048eb3e3"
+    }
+   },
+   "probe_deterministic_200000": {
+    "deterministic": {
+     "columns": {
+      "d": "3d494086dfeaa34fbadd82b5ffeeab094ea72d28d1acb86d657c7c5bd1842645",
+      "d_n": "eec5d9bab316280d1b49b738974860ce5219f68efaaea2ba54e3a4a9ab2558c5",
+      "f64": "50c455e455b65f57652a60f4c73abb933938a51772bde2d1bf0ce3873a79b3e3",
+      "f64_n": "ac1eaf6615f928d3f81b7455f776d0635b290dd6eae0f4e7f6c2c8aeb3541f2e",
+      "flag": "ccf0dddf03dd4a682c8f92a71fa52cec326f473a05711c5b8a116782ff561ff7",
+      "flag_n": "644cb8a543c20b68fa6dfb326915ba74da5c6820659027a020611c79e0cad7ab",
+      "i64": "83fb6b1bd07df202c27306fc85969044ae631661c45c45860d24917c63e55e3b",
+      "i64_n": "63b26b60e3c0dec10b1b70241fa062d9def5a3591d0f9e78ede5b632bb063e30",
+      "s_hi": "e3731c39e55e287ce03566ceef90faa807968033538482a6cf947b7aa1d44fe4",
+      "s_n": "609302b72956aa660fa11c1bf9077d9c1b23f82e230ebaa16314c94fcb7efd3d",
+      "s_rep": "f42b05ce13331e08f79429fcb82cc7433665d4dce627cf89f0a5f51cbd0522f8"
+     },
+     "sha256": "b19b2e5f17937730cfbfb636f3cd4030005f656d5d62bfade2f1575e3773ef8d"
+    }
+   },
+   "probe_measurement_0": {
+    "deterministic": {
+     "columns": {
+      "d": "618c0d6e445bf300073e014bf7c626d3e2fe3b111f5243fab944070495c89fcb",
+      "f64_n": "41db9781d4acb1d24b9f734bc3592d73db33addba4f1ba39549eb66be68bd8db",
+      "flag_n": "7f698ef8394b9dd0d106a510841ee000e1639172323d565eb07ef9c68e2b1f9b",
+      "i64": "9ac0aaf1fa9d2bd701f8041a64beaec2df4387ce090f881199a5c199cd20dd03",
+      "s_rep": "f3c0cfc2b668ce05a0e1e219221360606428241e804a9a4e96c9faa8838c42cd"
+     },
+     "sha256": "508aa2ff3876bb76fc7fc50853d4705823405a1d25498ee566fe7a28a0bc7efb"
+    },
+    "process_values_sha256": "2726c6c280434077dacc658d01a13fd4d4651817d130340c92e57f193c40eb55"
+   },
+   "probe_measurement_1": {
+    "deterministic": {
+     "columns": {
+      "d": "374ba984f369fc9c1bc7a55c02dfc0f5ac72d5b739c916aa5968a18b228030e4",
+      "f64_n": "85ab11d66b628b4d22d0cd33e5faac9b2098bfbc6d462a93adcbc15ae6eecf6c",
+      "flag_n": "c97ce6ad105472217bb55fd402a55bc119dc054a923f2258cb52ac9647e49d84",
+      "i64": "b731bacef487a156e236804a8ebe9fadd5baaf49476748a2f4a48467a65ddc6b",
+      "s_rep": "17bd0226eea5d7bbe803a37f449f17510f26bcd591205b683fcfc9e4d6dcf30d"
+     },
+     "sha256": "f947786e1f84f0f8b8b3cf9e91393a3c8e6de09ef9e0ef61e592f51f20b2a059"
+    },
+    "process_values_sha256": "f853de60ff72aaab8a43ab386d7a7a37b5fba3d17d41326588ff40c934ba59fc"
+   },
+   "probe_measurement_1230": {
+    "deterministic": {
+     "columns": {
+      "d": "7107898061a70a34f9eb12ac598e9b2f815d0baf06ecf2ac089c9ddb91002018",
+      "f64_n": "7d3a8e2421780251f4f3db4d83d218c2a8f2262ce8f68e5ea6d5654f1636d0d0",
+      "flag_n": "eff21241410411f902396a57c8bd7b82063185ff733ef770507b77f74971b154",
+      "i64": "b06c6ccd68acf857f7aaaba0d8a3be56a82d4d063ff7af9d4c99c3a2486c8ea0",
+      "s_rep": "2fb9e6048bb174f16fb76c2f45fd70008e7622a6c92aed930f5c5bec4f484e62"
+     },
+     "sha256": "c7f3dfe8f187e42fde23694fbe46c4dc7a3ac126a8677c5fdb338b8185f2f1c4"
+    },
+    "process_values_sha256": "03c807ae7c5f79039a6283c94e67f8ff5a19a9eb88d5d722883ecba6c48496ac"
+   },
+   "probe_measurement_200000": {
+    "deterministic": {
+     "columns": {
+      "d": "b67382c92c937e156fb5ce425637d9fc296066480904a6ec81c94af447d4bc5f",
+      "f64_n": "2e8337286a5c3784287cd9a80d89fda386331df972f35f8f4f37d295900534be",
+      "flag_n": "7b37aecb1b215cf1750d692316f68a749d07a00edd42ac51618d717d922a4210",
+      "i64": "390da2cc40680d445e7bccb45acf082a2e795bbb668505a87aa3d34eb6083408",
+      "s_rep": "d4ef5298792b4c0f31caf902a9ba480dd850a7f3112b1dfd0f6c0bad4ccb7fca"
+     },
+     "sha256": "12d2d45d22ff4a2bfee38b556e5762ef0cba5d1c62a1987bde3684822f76019f"
+    },
+    "process_values_sha256": "04f9e07ce60e4be46f5746329e861abf6894d17541981e4192f387002f479d74"
+   }
+  },
+  "seed": 20261224,
+  "sizes": [
+   0,
+   1,
+   1230,
+   200000
+  ],
+  "tables": {
+   "probe_deterministic": {
+    "columns": [
+     [
+      "i64",
+      "int64",
+      false,
+      "deterministic"
+     ],
+     [
+      "i64_n",
+      "int64",
+      true,
+      "deterministic"
+     ],
+     [
+      "f64",
+      "float64",
+      false,
+      "deterministic"
+     ],
+     [
+      "f64_n",
+      "float64",
+      true,
+      "deterministic"
+     ],
+     [
+      "flag",
+      "bool",
+      false,
+      "deterministic"
+     ],
+     [
+      "flag_n",
+      "bool",
+      true,
+      "deterministic"
+     ],
+     [
+      "s_rep",
+      "string",
+      false,
+      "deterministic"
+     ],
+     [
+      "s_hi",
+      "string",
+      false,
+      "deterministic"
+     ],
+     [
+      "s_n",
+      "string",
+      true,
+      "deterministic"
+     ],
+     [
+      "d",
+      "date32",
+      false,
+      "deterministic"
+     ],
+     [
+      "d_n",
+      "date32",
+      true,
+      "deterministic"
+     ]
+    ],
+    "kind": "deterministic",
+    "version": 1
+   },
+   "probe_measurement": {
+    "columns": [
+     [
+      "i64",
+      "int64",
+      false,
+      "deterministic"
+     ],
+     [
+      "f64_n",
+      "float64",
+      true,
+      "deterministic"
+     ],
+     [
+      "s_rep",
+      "string",
+      false,
+      "deterministic"
+     ],
+     [
+      "d",
+      "date32",
+      false,
+      "deterministic"
+     ],
+     [
+      "flag_n",
+      "bool",
+      true,
+      "deterministic"
+     ],
+     [
+      "elapsed_s",
+      "float64",
+      false,
+      "measured"
+     ],
+     [
+      "worker_pid",
+      "int64",
+      false,
+      "provenance"
+     ],
+     [
+      "worker_tag",
+      "string",
+      false,
+      "provenance"
+     ]
+    ],
+    "kind": "measurement",
+    "version": 1
+   }
+  }
+ },
+ "measurements": {
+  "children": [
+   {
+    "bytes_written": 33178674,
+    "child_seconds": 3.9238587629999984,
+    "exit_code": 0,
+    "id": "C01",
+    "peak_rss_bytes": 380456960,
+    "wall_seconds": 4.303945885999951
+   },
+   {
+    "bytes_written": 33178674,
+    "child_seconds": 3.473252703999947,
+    "exit_code": 0,
+    "id": "C02",
+    "peak_rss_bytes": 380440576,
+    "wall_seconds": 3.868467097000007
+   },
+   {
+    "bytes_written": 33178674,
+    "child_seconds": 3.6710492459999386,
+    "exit_code": 0,
+    "id": "C03",
+    "peak_rss_bytes": 380284928,
+    "wall_seconds": 4.070995961999984
+   },
+   {
+    "bytes_written": 33178674,
+    "child_seconds": 4.076400506999903,
+    "exit_code": 0,
+    "id": "C04",
+    "peak_rss_bytes": 380563456,
+    "wall_seconds": 4.596862843999929
+   },
+   {
+    "bytes_written": 33178674,
+    "child_seconds": 4.005452816999991,
+    "exit_code": 0,
+    "id": "C05",
+    "peak_rss_bytes": 380309504,
+    "wall_seconds": 4.493573804999983
+   },
+   {
+    "bytes_written": 33178674,
+    "child_seconds": 3.4582916580000074,
+    "exit_code": 0,
+    "id": "C06",
+    "peak_rss_bytes": 380354560,
+    "wall_seconds": 3.8270688720000408
+   },
+   {
+    "bytes_written": 33178674,
+    "child_seconds": 3.4526871210000536,
+    "exit_code": 0,
+    "id": "C07",
+    "peak_rss_bytes": 378875904,
+    "wall_seconds": 3.8366327070000352
+   },
+   {
+    "bytes_written": 33178674,
+    "child_seconds": 3.44351701700009,
+    "exit_code": 0,
+    "id": "C08",
+    "peak_rss_bytes": 380424192,
+    "wall_seconds": 3.811929603000067
+   },
+   {
+    "bytes_written": 33178674,
+    "child_seconds": 3.7070634759999166,
+    "exit_code": 0,
+    "id": "C09",
+    "peak_rss_bytes": 380522496,
+    "wall_seconds": 4.122404089999918
+   },
+   {
+    "bytes_written": 33178674,
+    "child_seconds": 3.675926802000049,
+    "exit_code": 0,
+    "id": "C10",
+    "peak_rss_bytes": 380280832,
+    "wall_seconds": 4.2037746459999425
+   }
+  ],
+  "parent_peak_rss_bytes": 462946304,
+  "reference_bytes": 33178474,
+  "scratch_bytes_left_before_final_cleanup": 73948,
+  "scratch_folder_max_bytes": 36358436,
+  "timings_s": {
+   "build_inputs_s": 0.42084697500001766,
+   "children_s": 41.29672463600002,
+   "in_process_none_s": 7.69818159099998,
+   "in_process_zstd3_s": 10.21516039800008,
+   "rebuild_inputs_s": 0.9270207360000313,
+   "total_s": 61.054699828000025
+  }
+ },
+ "platform": {
+  "machine": "x86_64",
+  "release": "6.18.44-fc-v5705",
+  "system": "Linux"
+ },
+ "probe_version": 1,
+ "process_context": {
+  "arrow_pools": {
+   "cpu_count": 2,
+   "io_thread_count": 8
+  },
+  "hash": {
+   "PYTHONHASHSEED": null,
+   "hash_of_probe_string": -2636033669631841499,
+   "hash_randomization": 1
+  },
+  "locale": {
+   "LC_ALL": "LC_CTYPE=C.UTF-8;LC_NUMERIC=C;LC_TIME=C;LC_COLLATE=C;LC_MONETARY=C;LC_MESSAGES=C;LC_PAPER=C;LC_NAME=C;LC_ADDRESS=C;LC_TELEPHONE=C;LC_MEASUREMENT=C;LC_IDENTIFICATION=C",
+   "decimal_point": ".",
+   "thousands_sep": ""
+  },
+  "timezone": {
+   "TZ": "Asia/Calcutta",
+   "altzone_s": -19800,
+   "daylight": 0,
+   "timezone_s": -19800,
+   "tzname": [
+    "IST",
+    "IST"
+   ],
+   "utc_offset_at_1700000000": "+0530"
+  }
+ },
+ "pyarrow_build": {
+  "build_type": "release",
+  "codecs_available": {
+   "brotli": true,
+   "gzip": true,
+   "lz4": true,
+   "snappy": true,
+   "zstd": true
+  },
+  "compiler_id": "GNU",
+  "compiler_version": "14.2.1",
+  "cpp_version": "26.0.1",
+  "package_kind": "python-wheel-manylinux228",
+  "so_version": "2600",
+  "version": "26.0.1"
+ },
+ "schema": "bama.m24_determinism_probe/1",
+ "started_utc": "2026-12-23T21:55:47Z",
+ "summary": {
+  "all_required_passed": true,
+  "failed": {
+   "none": [],
+   "zstd3": []
+  },
+  "limitations": [
+   "C06: none of the requested locales ['de-DE', 'de_DE.UTF-8', 'de_DE.utf8', 'German_Germany.1252', 'de_DE'] is installed on this system (Linux); the condition is not exercised here",
+   "C07: none of the requested locales ['tr-TR', 'tr_TR.UTF-8', 'tr_TR.utf8', 'Turkish_Turkey.1254', 'tr_TR'] is installed on this system (Linux); the condition is not exercised here"
+  ],
+  "not_exercised": {
+   "none": [
+    "C06",
+    "C07"
+   ],
+   "zstd3": [
+    "C06",
+    "C07"
+   ]
+  },
+  "require_exercised": [],
+  "required_but_not_exercised": {
+   "none": [],
+   "zstd3": []
+  },
+  "selected_variant": null,
+  "variants": {
+   "none": "pass_with_not_exercised",
+   "zstd3": "pass_with_not_exercised"
+  }
+ },
+ "variants": {
+  "none": {
+   "condition_counts": {
+    "fail": 0,
+    "not_exercised": 2,
+    "pass": 21
+   },
+   "conditions": [
+    {
+     "details": {
+      "mismatched": []
+     },
+     "id": "G01",
+     "name": "inputs_rebuilt_identically",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "mismatched": [],
+      "writes_per_table": 2
+     },
+     "id": "P01",
+     "name": "repeat_same_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "mismatched": [],
+      "orders": [
+       "schema",
+       "reversed",
+       "shuffled"
+      ]
+     },
+     "id": "P02",
+     "name": "column_insertion_order",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "mismatched": [],
+      "reader": "ParquetFile.read(use_threads=False)"
+     },
+     "id": "P03",
+     "name": "round_trip_exact",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "mismatched": []
+     },
+     "id": "P04",
+     "name": "rewrite_from_decoded",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "junk": {
+       "bool": true,
+       "date32": "NaT",
+       "float64": "NaN",
+       "int64": 123456789,
+       "string": "JUNK-UNDER-MASK"
+      },
+      "mismatched": []
+     },
+     "id": "P05",
+     "name": "masked_values_ignored",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "distinct_cpu_counts": 3,
+      "mismatched": [],
+      "pools_after": {
+       "cpu_count": 2,
+       "io_thread_count": 8
+      },
+      "pools_before": {
+       "cpu_count": 2,
+       "io_thread_count": 8
+      },
+      "pools_inside": [
+       {
+        "cpu_count": 1,
+        "io_thread_count": 1
+       },
+       {
+        "cpu_count": 2,
+        "io_thread_count": 8
+       },
+       {
+        "cpu_count": 4,
+        "io_thread_count": 4
+       }
+      ],
+      "restored": true
+     },
+     "id": "P06",
+     "name": "arrow_threads_one_default_four",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "mismatched": [],
+      "paths": [
+       "plain",
+       "space, non-ASCII, sentinel, nested"
+      ]
+     },
+     "id": "P07",
+     "name": "production_write_paths",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "problems": {},
+      "zero_row_representation": {
+       "probe_deterministic_0": {
+        "num_row_groups": 1,
+        "statistics": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ]
+       },
+       "probe_measurement_0": {
+        "num_row_groups": 1,
+        "statistics": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ]
+       }
+      }
+     },
+     "id": "P08",
+     "name": "footer_contract",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "footer_keys": [
+       "bama.schema_name",
+       "bama.schema_version",
+       "bama.table_kind",
+       "bama.column_classes"
+      ],
+      "mismatched": []
+     },
+     "id": "P09",
+     "name": "file_vs_buffer_parquetwriter",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "footer_keys_found": {
+       "probe_deterministic_0": [],
+       "probe_deterministic_1": [],
+       "probe_deterministic_1230": [],
+       "probe_deterministic_200000": [],
+       "probe_measurement_0": [],
+       "probe_measurement_1": [],
+       "probe_measurement_1230": [],
+       "probe_measurement_200000": []
+      },
+      "mismatched": [],
+      "sha256": {
+       "probe_deterministic_0": "85fa5be312f6a38d2d65f66bfba40e09723292cd79313f3389a1eeee4a32ad89",
+       "probe_deterministic_1": "d6c3e1830cc193eda78cd664f6445f5e15dbfb6f14317c85f57ffc71a9ee81a0",
+       "probe_deterministic_1230": "d00bca91a22344892e293beca326abcd7d3cd4bf22cfe3ae457cf8213215e845",
+       "probe_deterministic_200000": "5309d89a8bef2e2fcfa80264569a06acd0a59a6af453e39d1ec6b9d3eb2f5cf9",
+       "probe_measurement_0": "8540f928b3e927c4949bef49090d053bda71898c56c223b1a7d7615eb51684af",
+       "probe_measurement_1": "72885824255de70d9a5badadb60b7c72f0dd9f2478aa0706e29c841c4878dcdb",
+       "probe_measurement_1230": "70ceb4a0212f97136dec110b07d9df3c2097347ff90056b88c1290a69ca343a0",
+       "probe_measurement_200000": "96d7c412406c37b94f2515abab6fcb1212c805283c7241b94c87e287a0c63909"
+      }
+     },
+     "id": "P10",
+     "name": "file_vs_buffer_write_table",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "full_file_differs_when_process_values_differ": {
+       "probe_measurement_0": false,
+       "probe_measurement_1": true,
+       "probe_measurement_1230": true,
+       "probe_measurement_200000": true
+      },
+      "mismatched": []
+     },
+     "id": "P11",
+     "name": "measurement_identity",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "names": {
+       "host": {
+        "length": 2,
+        "searched": false
+       },
+       "user": {
+        "length": 4,
+        "searched": false
+       }
+      },
+      "problems": [],
+      "raw_search_note": "raw-byte search sees column pages only for the uncompressed variant; the footer is never compressed; byte identity under different sentinels is the main proof"
+     },
+     "id": "P12",
+     "name": "no_leaks",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "baseline: PYTHONHASHSEED=0, TZ=UTC0, locale C, plain working directory and output path, default Arrow pools",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "baseline settings in effect",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C01",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "PYTHONHASHSEED=1",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "1",
+        "hash_of_probe_string": -5039366100609058679,
+        "hash_randomization": 1
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "hash of probe string differs from C01: True",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C02",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "PYTHONHASHSEED unset (randomised)",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": null,
+        "hash_of_probe_string": -3086113897554530060,
+        "hash_randomization": 1
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "hash randomisation on, PYTHONHASHSEED unset",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C03",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "time zone IST-5:30 (Asia/Kolkata, UTC+05:30)",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "IST-5:30",
+        "altzone_s": -19800,
+        "daylight": 0,
+        "timezone_s": -19800,
+        "tzname": [
+         "IST",
+         "IST"
+        ],
+        "utc_offset_at_1700000000": "+0530"
+       }
+      },
+      "exercised_note": "effective offset +0530",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C04",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "time zone EST5EDT (America/New_York)",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "EST5EDT",
+        "altzone_s": 14400,
+        "daylight": 1,
+        "timezone_s": 18000,
+        "tzname": [
+         "EST",
+         "EDT"
+        ],
+        "utc_offset_at_1700000000": "-0500"
+       }
+      },
+      "exercised_note": "effective offset -0500",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C05",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "locale de-DE (decimal comma)",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "LC_CTYPE=C.UTF-8;LC_NUMERIC=C;LC_TIME=C;LC_COLLATE=C;LC_MONETARY=C;LC_MESSAGES=C;LC_PAPER=C;LC_NAME=C;LC_ADDRESS=C;LC_TELEPHONE=C;LC_MEASUREMENT=C;LC_IDENTIFICATION=C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": null,
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "none of ['de-DE', 'de_DE.UTF-8', 'de_DE.utf8', 'German_Germany.1252', 'de_DE'] is available",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C06",
+     "name": "separate_process",
+     "outcome": "not_exercised"
+    },
+    {
+     "details": {
+      "description": "locale tr-TR (decimal comma, Turkish casing)",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "LC_CTYPE=C.UTF-8;LC_NUMERIC=C;LC_TIME=C;LC_COLLATE=C;LC_MONETARY=C;LC_MESSAGES=C;LC_PAPER=C;LC_NAME=C;LC_ADDRESS=C;LC_TELEPHONE=C;LC_MEASUREMENT=C;LC_IDENTIFICATION=C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": null,
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "none of ['tr-TR', 'tr_TR.UTF-8', 'tr_TR.utf8', 'Turkish_Turkey.1254', 'tr_TR'] is available",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C07",
+     "name": "separate_process",
+     "outcome": "not_exercised"
+    },
+    {
+     "details": {
+      "description": "working directory with a space and non-ASCII characters",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "working directory with space and non-ASCII characters",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C08",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "deeply nested output path with a space and non-ASCII characters",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "nested output path with space and non-ASCII characters",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C09",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "PyArrow CPU and IO thread pools at 1",
+      "effective": {
+       "arrow_pools_inside": {
+        "cpu_count": 1,
+        "io_thread_count": 1
+       },
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "pools inside {'cpu_count': 1, 'io_thread_count': 1}, after {'cpu_count': 2, 'io_thread_count': 8}",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C10",
+     "name": "separate_process",
+     "outcome": "pass"
+    }
+   ],
+   "files": [
+    {
+     "bytes": 1179,
+     "decoded": {
+      "columns": {
+       "d": "618c0d6e445bf300073e014bf7c626d3e2fe3b111f5243fab944070495c89fcb",
+       "d_n": "a0d5810b1eeea91f5427d7c77fecc5706998e8a5ca008ee459df293a35412055",
+       "f64": "5fb7d4312c98f7dffb3032c9aa9e93efee726f945d607e0949fee61624331ea2",
+       "f64_n": "41db9781d4acb1d24b9f734bc3592d73db33addba4f1ba39549eb66be68bd8db",
+       "flag": "fc22ab5a8fc011c8395ca10361b14a4f35f07b6ef0b4309e02614b69fb998563",
+       "flag_n": "7f698ef8394b9dd0d106a510841ee000e1639172323d565eb07ef9c68e2b1f9b",
+       "i64": "9ac0aaf1fa9d2bd701f8041a64beaec2df4387ce090f881199a5c199cd20dd03",
+       "i64_n": "9360fda06ac4d86027613afe20bc29edb9548548a7c95aec7bddf37b4c21f6c1",
+       "s_hi": "bf6657924f51217700494efe10719efa9f4761668ffd57254d8cf6f2d7299ef3",
+       "s_n": "a70f53393925e291779234fa88bf51c03a7fb799a6a0aa982e406b593e658523",
+       "s_rep": "f3c0cfc2b668ce05a0e1e219221360606428241e804a9a4e96c9faa8838c42cd"
+      },
+      "sha256": "2f3bca0e62c95fc358321e7dc9d22377650588e394f61de76cf9511a7f08f5ee"
+     },
+     "deterministic_identity": "7d17ca9da0d0f18430feef549ad7055e0f827cfe700250625ed3b3fd05af374d",
+     "footer": {
+      "columns": [
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "i64_n",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "f64",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "flag",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "s_hi",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "s_n",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "d_n",
+        "physical_type": "INT32",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"d_n\":\"deterministic\",\"f64\":\"deterministic\",\"f64_n\":\"deterministic\",\"flag\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"i64_n\":\"deterministic\",\"s_hi\":\"deterministic\",\"s_n\":\"deterministic\",\"s_rep\":\"deterministic\"}",
+       "bama.schema_name": "probe_deterministic",
+       "bama.schema_version": "1",
+       "bama.table_kind": "deterministic"
+      },
+      "num_row_groups": 1,
+      "num_rows": 0
+     },
+     "key": "probe_deterministic_0",
+     "path": "reference/none/probe_deterministic_0.parquet",
+     "rows": 0,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "i64_n",
+       "int64",
+       true
+      ],
+      [
+       "f64",
+       "double",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "flag",
+       "bool",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "s_hi",
+       "string",
+       false
+      ],
+      [
+       "s_n",
+       "string",
+       true
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "d_n",
+       "date32[day]",
+       true
+      ]
+     ],
+     "sha256": "7d17ca9da0d0f18430feef549ad7055e0f827cfe700250625ed3b3fd05af374d",
+     "table": "probe_deterministic"
+    },
+    {
+     "bytes": 961,
+     "decoded": {
+      "columns": {
+       "d": "618c0d6e445bf300073e014bf7c626d3e2fe3b111f5243fab944070495c89fcb",
+       "f64_n": "41db9781d4acb1d24b9f734bc3592d73db33addba4f1ba39549eb66be68bd8db",
+       "flag_n": "7f698ef8394b9dd0d106a510841ee000e1639172323d565eb07ef9c68e2b1f9b",
+       "i64": "9ac0aaf1fa9d2bd701f8041a64beaec2df4387ce090f881199a5c199cd20dd03",
+       "s_rep": "f3c0cfc2b668ce05a0e1e219221360606428241e804a9a4e96c9faa8838c42cd"
+      },
+      "sha256": "508aa2ff3876bb76fc7fc50853d4705823405a1d25498ee566fe7a28a0bc7efb"
+     },
+     "deterministic_identity": "65b221dc56aeb1edc1c9c9db35159119048667be90b5a615739004338fbc7e43",
+     "footer": {
+      "columns": [
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "elapsed_s",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "worker_pid",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "worker_tag",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"elapsed_s\":\"measured\",\"f64_n\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"s_rep\":\"deterministic\",\"worker_pid\":\"provenance\",\"worker_tag\":\"provenance\"}",
+       "bama.schema_name": "probe_measurement",
+       "bama.schema_version": "1",
+       "bama.table_kind": "measurement"
+      },
+      "num_row_groups": 1,
+      "num_rows": 0
+     },
+     "key": "probe_measurement_0",
+     "path": "reference/none/probe_measurement_0.parquet",
+     "rows": 0,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "elapsed_s",
+       "double",
+       false
+      ],
+      [
+       "worker_pid",
+       "int64",
+       false
+      ],
+      [
+       "worker_tag",
+       "string",
+       false
+      ]
+     ],
+     "sha256": "2409d36ff82bd7c805922c723e88071747512df8e540d42d03e8dfddde585188",
+     "table": "probe_measurement"
+    },
+    {
+     "bytes": 2017,
+     "decoded": {
+      "columns": {
+       "d": "374ba984f369fc9c1bc7a55c02dfc0f5ac72d5b739c916aa5968a18b228030e4",
+       "d_n": "e328d19752211640ccf0b958ffd88d73cdf815c3912e739a5af61d549033c826",
+       "f64": "5239248d9bce018371c62cab64861ce2d1681144abc9b7a843848403a22663bf",
+       "f64_n": "85ab11d66b628b4d22d0cd33e5faac9b2098bfbc6d462a93adcbc15ae6eecf6c",
+       "flag": "023e1a708d480fbe9dea02250aa019d34db39df8e4f02e87e18b88c3060bb753",
+       "flag_n": "c97ce6ad105472217bb55fd402a55bc119dc054a923f2258cb52ac9647e49d84",
+       "i64": "b731bacef487a156e236804a8ebe9fadd5baaf49476748a2f4a48467a65ddc6b",
+       "i64_n": "ab7a68b6d61d6f5a36507a056c97c19b202caf613ba912b4a82c33786ace6d96",
+       "s_hi": "3cabfa4b1df0885d1cf16fe342961854199c479f26638b1f711048b5f106b0a0",
+       "s_n": "41a773274f56798a5c406d01991f0b3319850661ba9a3b2d87be3f7726785569",
+       "s_rep": "296bf82379a9ece95be5600f30d27fdcf307e59140b903065c7c8f849d1b72a0"
+      },
+      "sha256": "1bb6eea7cbfd52b6d260f68840aa38ab98d919c5098336a6ff7f79ec33a2aa96"
+     },
+     "deterministic_identity": "aed2a0ba979c00d5dd7bb135ec981d83c7bd4a93542aa654e49fdb871e4e482e",
+     "footer": {
+      "columns": [
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "i64_n",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "f64",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "flag",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "s_hi",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "s_n",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "d_n",
+        "physical_type": "INT32",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"d_n\":\"deterministic\",\"f64\":\"deterministic\",\"f64_n\":\"deterministic\",\"flag\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"i64_n\":\"deterministic\",\"s_hi\":\"deterministic\",\"s_n\":\"deterministic\",\"s_rep\":\"deterministic\"}",
+       "bama.schema_name": "probe_deterministic",
+       "bama.schema_version": "1",
+       "bama.table_kind": "deterministic"
+      },
+      "num_row_groups": 1,
+      "num_rows": 1
+     },
+     "key": "probe_deterministic_1",
+     "path": "reference/none/probe_deterministic_1.parquet",
+     "rows": 1,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "i64_n",
+       "int64",
+       true
+      ],
+      [
+       "f64",
+       "double",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "flag",
+       "bool",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "s_hi",
+       "string",
+       false
+      ],
+      [
+       "s_n",
+       "string",
+       true
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "d_n",
+       "date32[day]",
+       true
+      ]
+     ],
+     "sha256": "aed2a0ba979c00d5dd7bb135ec981d83c7bd4a93542aa654e49fdb871e4e482e",
+     "table": "probe_deterministic"
+    },
+    {
+     "bytes": 1755,
+     "decoded": {
+      "columns": {
+       "d": "374ba984f369fc9c1bc7a55c02dfc0f5ac72d5b739c916aa5968a18b228030e4",
+       "f64_n": "85ab11d66b628b4d22d0cd33e5faac9b2098bfbc6d462a93adcbc15ae6eecf6c",
+       "flag_n": "c97ce6ad105472217bb55fd402a55bc119dc054a923f2258cb52ac9647e49d84",
+       "i64": "b731bacef487a156e236804a8ebe9fadd5baaf49476748a2f4a48467a65ddc6b",
+       "s_rep": "17bd0226eea5d7bbe803a37f449f17510f26bcd591205b683fcfc9e4d6dcf30d"
+      },
+      "sha256": "f947786e1f84f0f8b8b3cf9e91393a3c8e6de09ef9e0ef61e592f51f20b2a059"
+     },
+     "deterministic_identity": "1fed4f6b70bd5521e8036ac7b05936e4187a135145369b4ac00284301d1a469b",
+     "footer": {
+      "columns": [
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "elapsed_s",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "worker_pid",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "worker_tag",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"elapsed_s\":\"measured\",\"f64_n\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"s_rep\":\"deterministic\",\"worker_pid\":\"provenance\",\"worker_tag\":\"provenance\"}",
+       "bama.schema_name": "probe_measurement",
+       "bama.schema_version": "1",
+       "bama.table_kind": "measurement"
+      },
+      "num_row_groups": 1,
+      "num_rows": 1
+     },
+     "key": "probe_measurement_1",
+     "path": "reference/none/probe_measurement_1.parquet",
+     "rows": 1,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "elapsed_s",
+       "double",
+       false
+      ],
+      [
+       "worker_pid",
+       "int64",
+       false
+      ],
+      [
+       "worker_tag",
+       "string",
+       false
+      ]
+     ],
+     "sha256": "346faf3f152b3d7f7c0181477ef6deb1041fd338990fbfa525cf11090594ced0",
+     "table": "probe_measurement"
+    },
+    {
+     "bytes": 96816,
+     "decoded": {
+      "columns": {
+       "d": "7aefe10313524437ed0007a2189f240321065543365734914db6051a469d42f0",
+       "d_n": "91510ebf351a037a18206a993c3cadd9542c8a747a6368ae26deb1b4d32d55c8",
+       "f64": "de0c1eb13480f41ea70c1caea8417abb31025387a3b7f94acbf23cf00cc25ad7",
+       "f64_n": "9b9d30d022a6c900d819c65c5f84298ea3ed6b453add633ffda0bf1d38274ec5",
+       "flag": "936382332e2a7c5a50590fddb1f029da65cd73f9e6b8a48fda054f4221bf25f1",
+       "flag_n": "fead53d44bebc0c6dd841ffe03abc6b058026a6837fe5ba7c5c7603f44acf4df",
+       "i64": "6570efe31858a9c327df2a897daa74d39be24699d0d78ed7daf876840ae11928",
+       "i64_n": "f1382bed608e564f050d94c0ef635dbe475e7266fe0ce4e16977bab20653748e",
+       "s_hi": "1e4d7df7af0ef5c99cf5a0385acc4072ac612a71d944caf6dc627d7fe83fc3dc",
+       "s_n": "b7a5bfcd9178c5e0c7e782b645e2b81484980dc45fdf32a341e98c407b17f4c8",
+       "s_rep": "4132e1ed034acfae9cb809209106b800e97056c92568e8af4debc9a16d473119"
+      },
+      "sha256": "0e4a28fdd06749299c9824abede9e51f98284b61379fa4f56fb4bb8f048eb3e3"
+     },
+     "deterministic_identity": "95bb2791bf2fc89c18384fc393c65f2d553036de33484668154a26f758da07ef",
+     "footer": {
+      "columns": [
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "i64_n",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "f64",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "flag",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "s_hi",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "s_n",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "d_n",
+        "physical_type": "INT32",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"d_n\":\"deterministic\",\"f64\":\"deterministic\",\"f64_n\":\"deterministic\",\"flag\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"i64_n\":\"deterministic\",\"s_hi\":\"deterministic\",\"s_n\":\"deterministic\",\"s_rep\":\"deterministic\"}",
+       "bama.schema_name": "probe_deterministic",
+       "bama.schema_version": "1",
+       "bama.table_kind": "deterministic"
+      },
+      "num_row_groups": 1,
+      "num_rows": 1230
+     },
+     "key": "probe_deterministic_1230",
+     "path": "reference/none/probe_deterministic_1230.parquet",
+     "rows": 1230,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "i64_n",
+       "int64",
+       true
+      ],
+      [
+       "f64",
+       "double",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "flag",
+       "bool",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "s_hi",
+       "string",
+       false
+      ],
+      [
+       "s_n",
+       "string",
+       true
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "d_n",
+       "date32[day]",
+       true
+      ]
+     ],
+     "sha256": "95bb2791bf2fc89c18384fc393c65f2d553036de33484668154a26f758da07ef",
+     "table": "probe_deterministic"
+    },
+    {
+     "bytes": 31571,
+     "decoded": {
+      "columns": {
+       "d": "7107898061a70a34f9eb12ac598e9b2f815d0baf06ecf2ac089c9ddb91002018",
+       "f64_n": "7d3a8e2421780251f4f3db4d83d218c2a8f2262ce8f68e5ea6d5654f1636d0d0",
+       "flag_n": "eff21241410411f902396a57c8bd7b82063185ff733ef770507b77f74971b154",
+       "i64": "b06c6ccd68acf857f7aaaba0d8a3be56a82d4d063ff7af9d4c99c3a2486c8ea0",
+       "s_rep": "2fb9e6048bb174f16fb76c2f45fd70008e7622a6c92aed930f5c5bec4f484e62"
+      },
+      "sha256": "c7f3dfe8f187e42fde23694fbe46c4dc7a3ac126a8677c5fdb338b8185f2f1c4"
+     },
+     "deterministic_identity": "4cc71d72f52696d03dd6321056cc0cdfaaf5bd553888a952b509a1da02d8a7e6",
+     "footer": {
+      "columns": [
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "elapsed_s",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "worker_pid",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "worker_tag",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"elapsed_s\":\"measured\",\"f64_n\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"s_rep\":\"deterministic\",\"worker_pid\":\"provenance\",\"worker_tag\":\"provenance\"}",
+       "bama.schema_name": "probe_measurement",
+       "bama.schema_version": "1",
+       "bama.table_kind": "measurement"
+      },
+      "num_row_groups": 1,
+      "num_rows": 1230
+     },
+     "key": "probe_measurement_1230",
+     "path": "reference/none/probe_measurement_1230.parquet",
+     "rows": 1230,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "elapsed_s",
+       "double",
+       false
+      ],
+      [
+       "worker_pid",
+       "int64",
+       false
+      ],
+      [
+       "worker_tag",
+       "string",
+       false
+      ]
+     ],
+     "sha256": "cad1d2229d154e8e07cc1973076ca6e4f4816166e3e7de68f21a01814f3e8700",
+     "table": "probe_measurement"
+    },
+    {
+     "bytes": 13623153,
+     "decoded": {
+      "columns": {
+       "d": "3d494086dfeaa34fbadd82b5ffeeab094ea72d28d1acb86d657c7c5bd1842645",
+       "d_n": "eec5d9bab316280d1b49b738974860ce5219f68efaaea2ba54e3a4a9ab2558c5",
+       "f64": "50c455e455b65f57652a60f4c73abb933938a51772bde2d1bf0ce3873a79b3e3",
+       "f64_n": "ac1eaf6615f928d3f81b7455f776d0635b290dd6eae0f4e7f6c2c8aeb3541f2e",
+       "flag": "ccf0dddf03dd4a682c8f92a71fa52cec326f473a05711c5b8a116782ff561ff7",
+       "flag_n": "644cb8a543c20b68fa6dfb326915ba74da5c6820659027a020611c79e0cad7ab",
+       "i64": "83fb6b1bd07df202c27306fc85969044ae631661c45c45860d24917c63e55e3b",
+       "i64_n": "63b26b60e3c0dec10b1b70241fa062d9def5a3591d0f9e78ede5b632bb063e30",
+       "s_hi": "e3731c39e55e287ce03566ceef90faa807968033538482a6cf947b7aa1d44fe4",
+       "s_n": "609302b72956aa660fa11c1bf9077d9c1b23f82e230ebaa16314c94fcb7efd3d",
+       "s_rep": "f42b05ce13331e08f79429fcb82cc7433665d4dce627cf89f0a5f51cbd0522f8"
+      },
+      "sha256": "b19b2e5f17937730cfbfb636f3cd4030005f656d5d62bfade2f1575e3773ef8d"
+     },
+     "deterministic_identity": "64c7ee14efd93f360a5035a79a3bf5a8a9fa8755438e72170f6a339a893029b0",
+     "footer": {
+      "columns": [
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "i64_n",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "f64",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "flag",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "s_hi",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "s_n",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "d_n",
+        "physical_type": "INT32",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"d_n\":\"deterministic\",\"f64\":\"deterministic\",\"f64_n\":\"deterministic\",\"flag\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"i64_n\":\"deterministic\",\"s_hi\":\"deterministic\",\"s_n\":\"deterministic\",\"s_rep\":\"deterministic\"}",
+       "bama.schema_name": "probe_deterministic",
+       "bama.schema_version": "1",
+       "bama.table_kind": "deterministic"
+      },
+      "num_row_groups": 1,
+      "num_rows": 200000
+     },
+     "key": "probe_deterministic_200000",
+     "path": "reference/none/probe_deterministic_200000.parquet",
+     "rows": 200000,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "i64_n",
+       "int64",
+       true
+      ],
+      [
+       "f64",
+       "double",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "flag",
+       "bool",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "s_hi",
+       "string",
+       false
+      ],
+      [
+       "s_n",
+       "string",
+       true
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "d_n",
+       "date32[day]",
+       true
+      ]
+     ],
+     "sha256": "64c7ee14efd93f360a5035a79a3bf5a8a9fa8755438e72170f6a339a893029b0",
+     "table": "probe_deterministic"
+    },
+    {
+     "bytes": 4421766,
+     "decoded": {
+      "columns": {
+       "d": "b67382c92c937e156fb5ce425637d9fc296066480904a6ec81c94af447d4bc5f",
+       "f64_n": "2e8337286a5c3784287cd9a80d89fda386331df972f35f8f4f37d295900534be",
+       "flag_n": "7b37aecb1b215cf1750d692316f68a749d07a00edd42ac51618d717d922a4210",
+       "i64": "390da2cc40680d445e7bccb45acf082a2e795bbb668505a87aa3d34eb6083408",
+       "s_rep": "d4ef5298792b4c0f31caf902a9ba480dd850a7f3112b1dfd0f6c0bad4ccb7fca"
+      },
+      "sha256": "12d2d45d22ff4a2bfee38b556e5762ef0cba5d1c62a1987bde3684822f76019f"
+     },
+     "deterministic_identity": "bb63bf94b143f436839d36f29156ecf016de08e1a32c105f1da419050b8e3204",
+     "footer": {
+      "columns": [
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "elapsed_s",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "worker_pid",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "UNCOMPRESSED",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "worker_tag",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"elapsed_s\":\"measured\",\"f64_n\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"s_rep\":\"deterministic\",\"worker_pid\":\"provenance\",\"worker_tag\":\"provenance\"}",
+       "bama.schema_name": "probe_measurement",
+       "bama.schema_version": "1",
+       "bama.table_kind": "measurement"
+      },
+      "num_row_groups": 1,
+      "num_rows": 200000
+     },
+     "key": "probe_measurement_200000",
+     "path": "reference/none/probe_measurement_200000.parquet",
+     "rows": 200000,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "elapsed_s",
+       "double",
+       false
+      ],
+      [
+       "worker_pid",
+       "int64",
+       false
+      ],
+      [
+       "worker_tag",
+       "string",
+       false
+      ]
+     ],
+     "sha256": "e1e9b1c469cca96ca79148d185477c223634b317c3e48f625140f0ee2fb520d4",
+     "table": "probe_measurement"
+    }
+   ],
+   "outcome": "pass_with_not_exercised"
+  },
+  "zstd3": {
+   "condition_counts": {
+    "fail": 0,
+    "not_exercised": 2,
+    "pass": 21
+   },
+   "conditions": [
+    {
+     "details": {
+      "mismatched": []
+     },
+     "id": "G01",
+     "name": "inputs_rebuilt_identically",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "mismatched": [],
+      "writes_per_table": 2
+     },
+     "id": "P01",
+     "name": "repeat_same_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "mismatched": [],
+      "orders": [
+       "schema",
+       "reversed",
+       "shuffled"
+      ]
+     },
+     "id": "P02",
+     "name": "column_insertion_order",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "mismatched": [],
+      "reader": "ParquetFile.read(use_threads=False)"
+     },
+     "id": "P03",
+     "name": "round_trip_exact",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "mismatched": []
+     },
+     "id": "P04",
+     "name": "rewrite_from_decoded",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "junk": {
+       "bool": true,
+       "date32": "NaT",
+       "float64": "NaN",
+       "int64": 123456789,
+       "string": "JUNK-UNDER-MASK"
+      },
+      "mismatched": []
+     },
+     "id": "P05",
+     "name": "masked_values_ignored",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "distinct_cpu_counts": 3,
+      "mismatched": [],
+      "pools_after": {
+       "cpu_count": 2,
+       "io_thread_count": 8
+      },
+      "pools_before": {
+       "cpu_count": 2,
+       "io_thread_count": 8
+      },
+      "pools_inside": [
+       {
+        "cpu_count": 1,
+        "io_thread_count": 1
+       },
+       {
+        "cpu_count": 2,
+        "io_thread_count": 8
+       },
+       {
+        "cpu_count": 4,
+        "io_thread_count": 4
+       }
+      ],
+      "restored": true
+     },
+     "id": "P06",
+     "name": "arrow_threads_one_default_four",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "mismatched": [],
+      "paths": [
+       "plain",
+       "space, non-ASCII, sentinel, nested"
+      ]
+     },
+     "id": "P07",
+     "name": "production_write_paths",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "problems": {},
+      "zero_row_representation": {
+       "probe_deterministic_0": {
+        "num_row_groups": 1,
+        "statistics": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ]
+       },
+       "probe_measurement_0": {
+        "num_row_groups": 1,
+        "statistics": [
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false,
+         false
+        ]
+       }
+      }
+     },
+     "id": "P08",
+     "name": "footer_contract",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "footer_keys": [
+       "bama.schema_name",
+       "bama.schema_version",
+       "bama.table_kind",
+       "bama.column_classes"
+      ],
+      "mismatched": []
+     },
+     "id": "P09",
+     "name": "file_vs_buffer_parquetwriter",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "footer_keys_found": {
+       "probe_deterministic_0": [],
+       "probe_deterministic_1": [],
+       "probe_deterministic_1230": [],
+       "probe_deterministic_200000": [],
+       "probe_measurement_0": [],
+       "probe_measurement_1": [],
+       "probe_measurement_1230": [],
+       "probe_measurement_200000": []
+      },
+      "mismatched": [],
+      "sha256": {
+       "probe_deterministic_0": "658f0ae861812f5caa665cbf9869856074e0e93f12a81c29350bff073dc6f3f7",
+       "probe_deterministic_1": "028938b3e447a5a7aa8b9bbd82ee432bca2fe7a136ea038b982023c4f9d0e392",
+       "probe_deterministic_1230": "5028482029b005d265c8c8bfc9bb0ba4989136b8c8bc0b01de3ad0bca1957717",
+       "probe_deterministic_200000": "e71ea9e08ef3860d6d0611991e100fbd6aeaf15d7a6f6285686258610958bc6a",
+       "probe_measurement_0": "5f11f8f7572086a35f7b3f920d428076c4ec2266f1f3c60914b7c8e69ce08958",
+       "probe_measurement_1": "4713a620bf271111b075b34a1b3fe7497b9f63fcc6ab8a61f40f153818fc5b82",
+       "probe_measurement_1230": "fea8187159c701e6e5c406dcb98f80a1c9f55e76220247895e21451644480071",
+       "probe_measurement_200000": "4169c332c4ea648e08187fd2f1334b7a6a49601ce77dbc2b71ebf5f6f0a9bada"
+      }
+     },
+     "id": "P10",
+     "name": "file_vs_buffer_write_table",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "full_file_differs_when_process_values_differ": {
+       "probe_measurement_0": false,
+       "probe_measurement_1": true,
+       "probe_measurement_1230": true,
+       "probe_measurement_200000": true
+      },
+      "mismatched": []
+     },
+     "id": "P11",
+     "name": "measurement_identity",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "names": {
+       "host": {
+        "length": 2,
+        "searched": false
+       },
+       "user": {
+        "length": 4,
+        "searched": false
+       }
+      },
+      "problems": [],
+      "raw_search_note": "raw-byte search sees column pages only for the uncompressed variant; the footer is never compressed; byte identity under different sentinels is the main proof"
+     },
+     "id": "P12",
+     "name": "no_leaks",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "baseline: PYTHONHASHSEED=0, TZ=UTC0, locale C, plain working directory and output path, default Arrow pools",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "baseline settings in effect",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C01",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "PYTHONHASHSEED=1",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "1",
+        "hash_of_probe_string": -5039366100609058679,
+        "hash_randomization": 1
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "hash of probe string differs from C01: True",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C02",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "PYTHONHASHSEED unset (randomised)",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": null,
+        "hash_of_probe_string": -3086113897554530060,
+        "hash_randomization": 1
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "hash randomisation on, PYTHONHASHSEED unset",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C03",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "time zone IST-5:30 (Asia/Kolkata, UTC+05:30)",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "IST-5:30",
+        "altzone_s": -19800,
+        "daylight": 0,
+        "timezone_s": -19800,
+        "tzname": [
+         "IST",
+         "IST"
+        ],
+        "utc_offset_at_1700000000": "+0530"
+       }
+      },
+      "exercised_note": "effective offset +0530",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C04",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "time zone EST5EDT (America/New_York)",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "EST5EDT",
+        "altzone_s": 14400,
+        "daylight": 1,
+        "timezone_s": 18000,
+        "tzname": [
+         "EST",
+         "EDT"
+        ],
+        "utc_offset_at_1700000000": "-0500"
+       }
+      },
+      "exercised_note": "effective offset -0500",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C05",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "locale de-DE (decimal comma)",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "LC_CTYPE=C.UTF-8;LC_NUMERIC=C;LC_TIME=C;LC_COLLATE=C;LC_MONETARY=C;LC_MESSAGES=C;LC_PAPER=C;LC_NAME=C;LC_ADDRESS=C;LC_TELEPHONE=C;LC_MEASUREMENT=C;LC_IDENTIFICATION=C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": null,
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "none of ['de-DE', 'de_DE.UTF-8', 'de_DE.utf8', 'German_Germany.1252', 'de_DE'] is available",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C06",
+     "name": "separate_process",
+     "outcome": "not_exercised"
+    },
+    {
+     "details": {
+      "description": "locale tr-TR (decimal comma, Turkish casing)",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "LC_CTYPE=C.UTF-8;LC_NUMERIC=C;LC_TIME=C;LC_COLLATE=C;LC_MONETARY=C;LC_MESSAGES=C;LC_PAPER=C;LC_NAME=C;LC_ADDRESS=C;LC_TELEPHONE=C;LC_MEASUREMENT=C;LC_IDENTIFICATION=C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": null,
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "none of ['tr-TR', 'tr_TR.UTF-8', 'tr_TR.utf8', 'Turkish_Turkey.1254', 'tr_TR'] is available",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C07",
+     "name": "separate_process",
+     "outcome": "not_exercised"
+    },
+    {
+     "details": {
+      "description": "working directory with a space and non-ASCII characters",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "working directory with space and non-ASCII characters",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C08",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "deeply nested output path with a space and non-ASCII characters",
+      "effective": {
+       "arrow_pools_inside": null,
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "nested output path with space and non-ASCII characters",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C09",
+     "name": "separate_process",
+     "outcome": "pass"
+    },
+    {
+     "details": {
+      "description": "PyArrow CPU and IO thread pools at 1",
+      "effective": {
+       "arrow_pools_inside": {
+        "cpu_count": 1,
+        "io_thread_count": 1
+       },
+       "hash": {
+        "PYTHONHASHSEED": "0",
+        "hash_of_probe_string": 365262389527236992,
+        "hash_randomization": 0
+       },
+       "locale": {
+        "LC_ALL": "C",
+        "decimal_point": ".",
+        "thousands_sep": ""
+       },
+       "locale_applied": "C",
+       "timezone": {
+        "TZ": "UTC0",
+        "altzone_s": 0,
+        "daylight": 0,
+        "timezone_s": 0,
+        "tzname": [
+         "UTC",
+         "UTC"
+        ],
+        "utc_offset_at_1700000000": "+0000"
+       }
+      },
+      "exercised_note": "pools inside {'cpu_count': 1, 'io_thread_count': 1}, after {'cpu_count': 2, 'io_thread_count': 8}",
+      "exit_code": 0,
+      "problems": []
+     },
+     "id": "C10",
+     "name": "separate_process",
+     "outcome": "pass"
+    }
+   ],
+   "files": [
+    {
+     "bytes": 1262,
+     "decoded": {
+      "columns": {
+       "d": "618c0d6e445bf300073e014bf7c626d3e2fe3b111f5243fab944070495c89fcb",
+       "d_n": "a0d5810b1eeea91f5427d7c77fecc5706998e8a5ca008ee459df293a35412055",
+       "f64": "5fb7d4312c98f7dffb3032c9aa9e93efee726f945d607e0949fee61624331ea2",
+       "f64_n": "41db9781d4acb1d24b9f734bc3592d73db33addba4f1ba39549eb66be68bd8db",
+       "flag": "fc22ab5a8fc011c8395ca10361b14a4f35f07b6ef0b4309e02614b69fb998563",
+       "flag_n": "7f698ef8394b9dd0d106a510841ee000e1639172323d565eb07ef9c68e2b1f9b",
+       "i64": "9ac0aaf1fa9d2bd701f8041a64beaec2df4387ce090f881199a5c199cd20dd03",
+       "i64_n": "9360fda06ac4d86027613afe20bc29edb9548548a7c95aec7bddf37b4c21f6c1",
+       "s_hi": "bf6657924f51217700494efe10719efa9f4761668ffd57254d8cf6f2d7299ef3",
+       "s_n": "a70f53393925e291779234fa88bf51c03a7fb799a6a0aa982e406b593e658523",
+       "s_rep": "f3c0cfc2b668ce05a0e1e219221360606428241e804a9a4e96c9faa8838c42cd"
+      },
+      "sha256": "2f3bca0e62c95fc358321e7dc9d22377650588e394f61de76cf9511a7f08f5ee"
+     },
+     "deterministic_identity": "1d84d2caf514b61487da4e05e0345efe1e585196afa4239351e8079a5b2483f2",
+     "footer": {
+      "columns": [
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "i64_n",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "f64",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "flag",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "s_hi",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "s_n",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "d_n",
+        "physical_type": "INT32",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"d_n\":\"deterministic\",\"f64\":\"deterministic\",\"f64_n\":\"deterministic\",\"flag\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"i64_n\":\"deterministic\",\"s_hi\":\"deterministic\",\"s_n\":\"deterministic\",\"s_rep\":\"deterministic\"}",
+       "bama.schema_name": "probe_deterministic",
+       "bama.schema_version": "1",
+       "bama.table_kind": "deterministic"
+      },
+      "num_row_groups": 1,
+      "num_rows": 0
+     },
+     "key": "probe_deterministic_0",
+     "path": "reference/zstd3/probe_deterministic_0.parquet",
+     "rows": 0,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "i64_n",
+       "int64",
+       true
+      ],
+      [
+       "f64",
+       "double",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "flag",
+       "bool",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "s_hi",
+       "string",
+       false
+      ],
+      [
+       "s_n",
+       "string",
+       true
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "d_n",
+       "date32[day]",
+       true
+      ]
+     ],
+     "sha256": "1d84d2caf514b61487da4e05e0345efe1e585196afa4239351e8079a5b2483f2",
+     "table": "probe_deterministic"
+    },
+    {
+     "bytes": 1026,
+     "decoded": {
+      "columns": {
+       "d": "618c0d6e445bf300073e014bf7c626d3e2fe3b111f5243fab944070495c89fcb",
+       "f64_n": "41db9781d4acb1d24b9f734bc3592d73db33addba4f1ba39549eb66be68bd8db",
+       "flag_n": "7f698ef8394b9dd0d106a510841ee000e1639172323d565eb07ef9c68e2b1f9b",
+       "i64": "9ac0aaf1fa9d2bd701f8041a64beaec2df4387ce090f881199a5c199cd20dd03",
+       "s_rep": "f3c0cfc2b668ce05a0e1e219221360606428241e804a9a4e96c9faa8838c42cd"
+      },
+      "sha256": "508aa2ff3876bb76fc7fc50853d4705823405a1d25498ee566fe7a28a0bc7efb"
+     },
+     "deterministic_identity": "9f607b3622dc3b49e464f74194fddb2377e01d760bb815a1162b224d38ee65c8",
+     "footer": {
+      "columns": [
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "elapsed_s",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "worker_pid",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE"
+        ],
+        "has_statistics": false,
+        "num_values": 0,
+        "path": "worker_tag",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"elapsed_s\":\"measured\",\"f64_n\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"s_rep\":\"deterministic\",\"worker_pid\":\"provenance\",\"worker_tag\":\"provenance\"}",
+       "bama.schema_name": "probe_measurement",
+       "bama.schema_version": "1",
+       "bama.table_kind": "measurement"
+      },
+      "num_row_groups": 1,
+      "num_rows": 0
+     },
+     "key": "probe_measurement_0",
+     "path": "reference/zstd3/probe_measurement_0.parquet",
+     "rows": 0,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "elapsed_s",
+       "double",
+       false
+      ],
+      [
+       "worker_pid",
+       "int64",
+       false
+      ],
+      [
+       "worker_tag",
+       "string",
+       false
+      ]
+     ],
+     "sha256": "479583494ffcba2ada3698a069e5f01600ba2425968e3cebe8652f1705e750ac",
+     "table": "probe_measurement"
+    },
+    {
+     "bytes": 2198,
+     "decoded": {
+      "columns": {
+       "d": "374ba984f369fc9c1bc7a55c02dfc0f5ac72d5b739c916aa5968a18b228030e4",
+       "d_n": "e328d19752211640ccf0b958ffd88d73cdf815c3912e739a5af61d549033c826",
+       "f64": "5239248d9bce018371c62cab64861ce2d1681144abc9b7a843848403a22663bf",
+       "f64_n": "85ab11d66b628b4d22d0cd33e5faac9b2098bfbc6d462a93adcbc15ae6eecf6c",
+       "flag": "023e1a708d480fbe9dea02250aa019d34db39df8e4f02e87e18b88c3060bb753",
+       "flag_n": "c97ce6ad105472217bb55fd402a55bc119dc054a923f2258cb52ac9647e49d84",
+       "i64": "b731bacef487a156e236804a8ebe9fadd5baaf49476748a2f4a48467a65ddc6b",
+       "i64_n": "ab7a68b6d61d6f5a36507a056c97c19b202caf613ba912b4a82c33786ace6d96",
+       "s_hi": "3cabfa4b1df0885d1cf16fe342961854199c479f26638b1f711048b5f106b0a0",
+       "s_n": "41a773274f56798a5c406d01991f0b3319850661ba9a3b2d87be3f7726785569",
+       "s_rep": "296bf82379a9ece95be5600f30d27fdcf307e59140b903065c7c8f849d1b72a0"
+      },
+      "sha256": "1bb6eea7cbfd52b6d260f68840aa38ab98d919c5098336a6ff7f79ec33a2aa96"
+     },
+     "deterministic_identity": "e9bf871caf2b66e09f5fc66ce236246b75bf9c4b375531d253341c5774063165",
+     "footer": {
+      "columns": [
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "i64_n",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "f64",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "flag",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "s_hi",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "s_n",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "d_n",
+        "physical_type": "INT32",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"d_n\":\"deterministic\",\"f64\":\"deterministic\",\"f64_n\":\"deterministic\",\"flag\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"i64_n\":\"deterministic\",\"s_hi\":\"deterministic\",\"s_n\":\"deterministic\",\"s_rep\":\"deterministic\"}",
+       "bama.schema_name": "probe_deterministic",
+       "bama.schema_version": "1",
+       "bama.table_kind": "deterministic"
+      },
+      "num_row_groups": 1,
+      "num_rows": 1
+     },
+     "key": "probe_deterministic_1",
+     "path": "reference/zstd3/probe_deterministic_1.parquet",
+     "rows": 1,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "i64_n",
+       "int64",
+       true
+      ],
+      [
+       "f64",
+       "double",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "flag",
+       "bool",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "s_hi",
+       "string",
+       false
+      ],
+      [
+       "s_n",
+       "string",
+       true
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "d_n",
+       "date32[day]",
+       true
+      ]
+     ],
+     "sha256": "e9bf871caf2b66e09f5fc66ce236246b75bf9c4b375531d253341c5774063165",
+     "table": "probe_deterministic"
+    },
+    {
+     "bytes": 1890,
+     "decoded": {
+      "columns": {
+       "d": "374ba984f369fc9c1bc7a55c02dfc0f5ac72d5b739c916aa5968a18b228030e4",
+       "f64_n": "85ab11d66b628b4d22d0cd33e5faac9b2098bfbc6d462a93adcbc15ae6eecf6c",
+       "flag_n": "c97ce6ad105472217bb55fd402a55bc119dc054a923f2258cb52ac9647e49d84",
+       "i64": "b731bacef487a156e236804a8ebe9fadd5baaf49476748a2f4a48467a65ddc6b",
+       "s_rep": "17bd0226eea5d7bbe803a37f449f17510f26bcd591205b683fcfc9e4d6dcf30d"
+      },
+      "sha256": "f947786e1f84f0f8b8b3cf9e91393a3c8e6de09ef9e0ef61e592f51f20b2a059"
+     },
+     "deterministic_identity": "1c273702f1e473f22028f2ab9410eef863b413fb67e767aee14887d2ad5bdb6b",
+     "footer": {
+      "columns": [
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "elapsed_s",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "worker_pid",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1,
+        "path": "worker_tag",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"elapsed_s\":\"measured\",\"f64_n\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"s_rep\":\"deterministic\",\"worker_pid\":\"provenance\",\"worker_tag\":\"provenance\"}",
+       "bama.schema_name": "probe_measurement",
+       "bama.schema_version": "1",
+       "bama.table_kind": "measurement"
+      },
+      "num_row_groups": 1,
+      "num_rows": 1
+     },
+     "key": "probe_measurement_1",
+     "path": "reference/zstd3/probe_measurement_1.parquet",
+     "rows": 1,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "elapsed_s",
+       "double",
+       false
+      ],
+      [
+       "worker_pid",
+       "int64",
+       false
+      ],
+      [
+       "worker_tag",
+       "string",
+       false
+      ]
+     ],
+     "sha256": "3e2a3aa7420ede9361472ac585d87506113cad6c0424e747efddb40ef9311800",
+     "table": "probe_measurement"
+    },
+    {
+     "bytes": 74156,
+     "decoded": {
+      "columns": {
+       "d": "7aefe10313524437ed0007a2189f240321065543365734914db6051a469d42f0",
+       "d_n": "91510ebf351a037a18206a993c3cadd9542c8a747a6368ae26deb1b4d32d55c8",
+       "f64": "de0c1eb13480f41ea70c1caea8417abb31025387a3b7f94acbf23cf00cc25ad7",
+       "f64_n": "9b9d30d022a6c900d819c65c5f84298ea3ed6b453add633ffda0bf1d38274ec5",
+       "flag": "936382332e2a7c5a50590fddb1f029da65cd73f9e6b8a48fda054f4221bf25f1",
+       "flag_n": "fead53d44bebc0c6dd841ffe03abc6b058026a6837fe5ba7c5c7603f44acf4df",
+       "i64": "6570efe31858a9c327df2a897daa74d39be24699d0d78ed7daf876840ae11928",
+       "i64_n": "f1382bed608e564f050d94c0ef635dbe475e7266fe0ce4e16977bab20653748e",
+       "s_hi": "1e4d7df7af0ef5c99cf5a0385acc4072ac612a71d944caf6dc627d7fe83fc3dc",
+       "s_n": "b7a5bfcd9178c5e0c7e782b645e2b81484980dc45fdf32a341e98c407b17f4c8",
+       "s_rep": "4132e1ed034acfae9cb809209106b800e97056c92568e8af4debc9a16d473119"
+      },
+      "sha256": "0e4a28fdd06749299c9824abede9e51f98284b61379fa4f56fb4bb8f048eb3e3"
+     },
+     "deterministic_identity": "6823a4cdc1c61656252a75012c8fc35b959790c59a33648365dfaf8283c01c67",
+     "footer": {
+      "columns": [
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "i64_n",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "f64",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "flag",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "s_hi",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "s_n",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "d_n",
+        "physical_type": "INT32",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"d_n\":\"deterministic\",\"f64\":\"deterministic\",\"f64_n\":\"deterministic\",\"flag\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"i64_n\":\"deterministic\",\"s_hi\":\"deterministic\",\"s_n\":\"deterministic\",\"s_rep\":\"deterministic\"}",
+       "bama.schema_name": "probe_deterministic",
+       "bama.schema_version": "1",
+       "bama.table_kind": "deterministic"
+      },
+      "num_row_groups": 1,
+      "num_rows": 1230
+     },
+     "key": "probe_deterministic_1230",
+     "path": "reference/zstd3/probe_deterministic_1230.parquet",
+     "rows": 1230,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "i64_n",
+       "int64",
+       true
+      ],
+      [
+       "f64",
+       "double",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "flag",
+       "bool",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "s_hi",
+       "string",
+       false
+      ],
+      [
+       "s_n",
+       "string",
+       true
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "d_n",
+       "date32[day]",
+       true
+      ]
+     ],
+     "sha256": "6823a4cdc1c61656252a75012c8fc35b959790c59a33648365dfaf8283c01c67",
+     "table": "probe_deterministic"
+    },
+    {
+     "bytes": 29769,
+     "decoded": {
+      "columns": {
+       "d": "7107898061a70a34f9eb12ac598e9b2f815d0baf06ecf2ac089c9ddb91002018",
+       "f64_n": "7d3a8e2421780251f4f3db4d83d218c2a8f2262ce8f68e5ea6d5654f1636d0d0",
+       "flag_n": "eff21241410411f902396a57c8bd7b82063185ff733ef770507b77f74971b154",
+       "i64": "b06c6ccd68acf857f7aaaba0d8a3be56a82d4d063ff7af9d4c99c3a2486c8ea0",
+       "s_rep": "2fb9e6048bb174f16fb76c2f45fd70008e7622a6c92aed930f5c5bec4f484e62"
+      },
+      "sha256": "c7f3dfe8f187e42fde23694fbe46c4dc7a3ac126a8677c5fdb338b8185f2f1c4"
+     },
+     "deterministic_identity": "bb946c5fb679cedc0649238df64622e1aacb30f90165e6ccc7a99b26f7c5cb8e",
+     "footer": {
+      "columns": [
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "elapsed_s",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "worker_pid",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 1230,
+        "path": "worker_tag",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"elapsed_s\":\"measured\",\"f64_n\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"s_rep\":\"deterministic\",\"worker_pid\":\"provenance\",\"worker_tag\":\"provenance\"}",
+       "bama.schema_name": "probe_measurement",
+       "bama.schema_version": "1",
+       "bama.table_kind": "measurement"
+      },
+      "num_row_groups": 1,
+      "num_rows": 1230
+     },
+     "key": "probe_measurement_1230",
+     "path": "reference/zstd3/probe_measurement_1230.parquet",
+     "rows": 1230,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "elapsed_s",
+       "double",
+       false
+      ],
+      [
+       "worker_pid",
+       "int64",
+       false
+      ],
+      [
+       "worker_tag",
+       "string",
+       false
+      ]
+     ],
+     "sha256": "6693c879e59f2a0435722b1be2858be00cf3e42a5f2836858b5cae330149f50d",
+     "table": "probe_measurement"
+    },
+    {
+     "bytes": 10666343,
+     "decoded": {
+      "columns": {
+       "d": "3d494086dfeaa34fbadd82b5ffeeab094ea72d28d1acb86d657c7c5bd1842645",
+       "d_n": "eec5d9bab316280d1b49b738974860ce5219f68efaaea2ba54e3a4a9ab2558c5",
+       "f64": "50c455e455b65f57652a60f4c73abb933938a51772bde2d1bf0ce3873a79b3e3",
+       "f64_n": "ac1eaf6615f928d3f81b7455f776d0635b290dd6eae0f4e7f6c2c8aeb3541f2e",
+       "flag": "ccf0dddf03dd4a682c8f92a71fa52cec326f473a05711c5b8a116782ff561ff7",
+       "flag_n": "644cb8a543c20b68fa6dfb326915ba74da5c6820659027a020611c79e0cad7ab",
+       "i64": "83fb6b1bd07df202c27306fc85969044ae631661c45c45860d24917c63e55e3b",
+       "i64_n": "63b26b60e3c0dec10b1b70241fa062d9def5a3591d0f9e78ede5b632bb063e30",
+       "s_hi": "e3731c39e55e287ce03566ceef90faa807968033538482a6cf947b7aa1d44fe4",
+       "s_n": "609302b72956aa660fa11c1bf9077d9c1b23f82e230ebaa16314c94fcb7efd3d",
+       "s_rep": "f42b05ce13331e08f79429fcb82cc7433665d4dce627cf89f0a5f51cbd0522f8"
+      },
+      "sha256": "b19b2e5f17937730cfbfb636f3cd4030005f656d5d62bfade2f1575e3773ef8d"
+     },
+     "deterministic_identity": "8f4595001841aaf04609b9d0c85ae1996a3634421bb83068e02ee650a9a4bcbc",
+     "footer": {
+      "columns": [
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "i64_n",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "f64",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "flag",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "s_hi",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "s_n",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "d_n",
+        "physical_type": "INT32",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"d_n\":\"deterministic\",\"f64\":\"deterministic\",\"f64_n\":\"deterministic\",\"flag\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"i64_n\":\"deterministic\",\"s_hi\":\"deterministic\",\"s_n\":\"deterministic\",\"s_rep\":\"deterministic\"}",
+       "bama.schema_name": "probe_deterministic",
+       "bama.schema_version": "1",
+       "bama.table_kind": "deterministic"
+      },
+      "num_row_groups": 1,
+      "num_rows": 200000
+     },
+     "key": "probe_deterministic_200000",
+     "path": "reference/zstd3/probe_deterministic_200000.parquet",
+     "rows": 200000,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "i64_n",
+       "int64",
+       true
+      ],
+      [
+       "f64",
+       "double",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "flag",
+       "bool",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "s_hi",
+       "string",
+       false
+      ],
+      [
+       "s_n",
+       "string",
+       true
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "d_n",
+       "date32[day]",
+       true
+      ]
+     ],
+     "sha256": "8f4595001841aaf04609b9d0c85ae1996a3634421bb83068e02ee650a9a4bcbc",
+     "table": "probe_deterministic"
+    },
+    {
+     "bytes": 4222612,
+     "decoded": {
+      "columns": {
+       "d": "b67382c92c937e156fb5ce425637d9fc296066480904a6ec81c94af447d4bc5f",
+       "f64_n": "2e8337286a5c3784287cd9a80d89fda386331df972f35f8f4f37d295900534be",
+       "flag_n": "7b37aecb1b215cf1750d692316f68a749d07a00edd42ac51618d717d922a4210",
+       "i64": "390da2cc40680d445e7bccb45acf082a2e795bbb668505a87aa3d34eb6083408",
+       "s_rep": "d4ef5298792b4c0f31caf902a9ba480dd850a7f3112b1dfd0f6c0bad4ccb7fca"
+      },
+      "sha256": "12d2d45d22ff4a2bfee38b556e5762ef0cba5d1c62a1987bde3684822f76019f"
+     },
+     "deterministic_identity": "19527f8b4363eed9917f856f1f011009ac5f8114db5512ddf89d93fb81c90213",
+     "footer": {
+      "columns": [
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "i64",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "f64_n",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "s_rep",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "d",
+        "physical_type": "INT32",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "RLE",
+         "PLAIN"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "flag_n",
+        "physical_type": "BOOLEAN",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "elapsed_s",
+        "physical_type": "DOUBLE",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "worker_pid",
+        "physical_type": "INT64",
+        "row_group": 0
+       },
+       {
+        "compression": "ZSTD",
+        "encodings": [
+         "PLAIN",
+         "RLE",
+         "RLE_DICTIONARY"
+        ],
+        "has_statistics": true,
+        "num_values": 200000,
+        "path": "worker_tag",
+        "physical_type": "BYTE_ARRAY",
+        "row_group": 0
+       }
+      ],
+      "created_by": "parquet-cpp-arrow version 26.0.1",
+      "metadata": {
+       "bama.column_classes": "{\"d\":\"deterministic\",\"elapsed_s\":\"measured\",\"f64_n\":\"deterministic\",\"flag_n\":\"deterministic\",\"i64\":\"deterministic\",\"s_rep\":\"deterministic\",\"worker_pid\":\"provenance\",\"worker_tag\":\"provenance\"}",
+       "bama.schema_name": "probe_measurement",
+       "bama.schema_version": "1",
+       "bama.table_kind": "measurement"
+      },
+      "num_row_groups": 1,
+      "num_rows": 200000
+     },
+     "key": "probe_measurement_200000",
+     "path": "reference/zstd3/probe_measurement_200000.parquet",
+     "rows": 200000,
+     "schema_fields": [
+      [
+       "i64",
+       "int64",
+       false
+      ],
+      [
+       "f64_n",
+       "double",
+       true
+      ],
+      [
+       "s_rep",
+       "string",
+       false
+      ],
+      [
+       "d",
+       "date32[day]",
+       false
+      ],
+      [
+       "flag_n",
+       "bool",
+       true
+      ],
+      [
+       "elapsed_s",
+       "double",
+       false
+      ],
+      [
+       "worker_pid",
+       "int64",
+       false
+      ],
+      [
+       "worker_tag",
+       "string",
+       false
+      ]
+     ],
+     "sha256": "4f23771fab0da5fe90362ebf42cedad656d43b559f58e1c09ea3e01e1393c77a",
+     "table": "probe_measurement"
+    }
+   ],
+   "outcome": "pass_with_not_exercised"
+  }
+ },
+ "writer": {
+  "footer_keys": [
+   "bama.schema_name",
+   "bama.schema_version",
+   "bama.table_kind",
+   "bama.column_classes"
+  ],
+  "options": {
+   "allow_truncated_timestamps": false,
+   "bloom_filter_options": null,
+   "coerce_timestamps": null,
+   "column_encoding": null,
+   "data_page_size": 1048576,
+   "data_page_version": "1.0",
+   "dictionary_pagesize_limit": 1048576,
+   "encryption_properties": null,
+   "filesystem": null,
+   "flavor": null,
+   "max_rows_per_page": 20000,
+   "sorting_columns": null,
+   "store_decimal_as_integer": false,
+   "store_schema": false,
+   "use_byte_stream_split": false,
+   "use_compliant_nested_type": true,
+   "use_content_defined_chunking": false,
+   "use_deprecated_int96_timestamps": null,
+   "use_dictionary": true,
+   "version": "2.6",
+   "write_batch_size": 1024,
+   "write_page_checksum": false,
+   "write_page_index": false,
+   "write_statistics": true,
+   "write_time_adjusted_to_utc": false,
+   "writer_engine_version": null
+  },
+  "row_group_size": 1048576,
+  "selected_variant": null,
+  "variants": {
+   "none": {
+    "compression": "none",
+    "compression_level": null
+   },
+   "zstd3": {
+    "compression": "zstd",
+    "compression_level": 3
+   }
+  }
+ }
+}

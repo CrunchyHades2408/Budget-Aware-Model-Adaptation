@@ -2,6 +2,33 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M2.4: Parquet determinism probe] — 2026-12-24
+### Code
+- M2.4a `4a70e89`: `src/budget_adaptation/persistence/determinism.py` (probe: fixed synthetic inputs at 0, 1, 1,230
+  and 200,000 rows, seed 20261224; logical input digests; 23 conditions per variant: G01, P01–P12, C01–C10;
+  `run` and probe-specific `compare`) and `scripts/phase3_determinism_probe.py` (wrapper; the only new file under
+  `scripts/`). `tables.py`, `jsonio.py` unchanged; no variant selected.
+- M2.4b fix `1e0ab80` (approved 04:38 IST): `compare` verifies every reference file against its report before any
+  equivalence check when `--files-a`/`--files-b` are given (path, size, SHA-256, recorded decoded digests, footer,
+  schema); invalid evidence is exit 2 with each file named. Corrected two source comments: the float constants are
+  1.2290795231290237e-300 and 9.974612446844242e+299 (previously labelled 1e-300, 1e300); constants, inputs and
+  digests unchanged.
+### Tests
+- M2.4b `8909b2e`: `tests/integration/test_parquet_determinism.py` (98 tests incl. one strict xfail for the `compare`
+  finding); at `1e0ab80` 105 tests, xfail removed. Full suite 584: Windows 581 passed / 3 skipped, Linux 582 / 2;
+  0 expected failures, 0 failed.
+### Results
+- Windows: both variants 23/23 conditions passed (incl. `de-DE` and `tr-TR`). Linux: 21/21 exercisable conditions
+  passed (C06/C07 not exercised: locales not installed). Cross-platform: the eight deterministic files byte-identical;
+  both variants logically equivalent under A-58 with the A-40 tolerance. Report:
+  `docs/PHASE_3_M24_DETERMINISM_REPORT.md`.
+### Decisions and evidence (M2.4c)
+- A-65–A-72; spec v1.19. Compact evidence (three JSON files, byte-exact, with `SHA256SUMS.txt`):
+  `docs/evidence/phase3_m24/`. The 32 reference Parquet files stay outside Git and OneDrive in `C:\bama-m24-evidence\`.
+### Docs
+- DATA_SCHEMA §9 introduction and §9.8 (new); TESTING (status, §7); SOFTWARE_ARCHITECTURE (persistence row, scripts);
+  PHASE_STATUS; DECISION_LOG; PROJECT_SPECIFICATION change history; README roadmap.
+
 ## [Phase 3 M2.3: canonical JSON and typed Parquet tables] — 2026-12-24
 ### Code (new modules only)
 - M2.3a `src/budget_adaptation/persistence/jsonio.py`: `canonical_json_bytes`, `write_json_once`, `read_json`,

@@ -243,7 +243,9 @@ A-39 (one drift episode per stream, in its evaluation segment), A-40 (cross-plat
 sign-off). Phase 3 entry decisions: A-43 (per-stream budgets), A-44 (W = 750 and model configurations), A-45
 (reference forecasts), A-46 (no NIFTY target in Phase 3), A-47 (Parquet/JSON/CSV), A-48 (`core18_v1` frozen), A-49
 (experiment reproducibility), A-50 (validation-only pilot), A-51 (forecast eligibility), A-52 (baseline reason
-codes).
+codes). Phase 3 M2 decisions: A-53 (model seeds), A-54–A-58 (environment and table persistence plan), A-59–A-64
+(canonical JSON and typed Parquet tables; Windows-first workflow), A-65–A-72 (Parquet determinism probe; report
+`docs/PHASE_3_M24_DETERMINISM_REPORT.md`; no Parquet variant selected yet).
 
 ## 13. Known data limitations and reproducibility notes
 

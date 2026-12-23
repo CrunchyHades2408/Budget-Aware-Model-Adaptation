@@ -136,10 +136,11 @@ rows in their future release order.
 | `y_true`, `error` | actual and y_true − y_hat; empty unless revealed |
 | `revealed_at_idx`, `release_seq` | session of release (= reveal_idx) and global release order; empty while pending |
 
-## 9. Phase 3 table format and canonical JSON (M2.3; A-47, A-57, A-58, A-59–A-63)
+## 9. Phase 3 table format and canonical JSON (M2.3–M2.4; A-47, A-57, A-58, A-59–A-63, A-65–A-72)
 
 Code: `src/budget_adaptation/persistence/tables.py` (typed Parquet tables) and `persistence/jsonio.py` (canonical
-JSON). Run directories, run schemas, the comparator and the determinism probe come later (M2.4–M2.5, M6).
+JSON); the M2.4 determinism probe is `persistence/determinism.py` (§9.8). Run directories, run schemas and the general
+table comparator come later (M2.5, M6). No Parquet variant is selected yet (§9.5, A-72).
 
 ### 9.1 Canonical JSON (`jsonio`)
 
@@ -231,3 +232,39 @@ unthreaded `read_table` did not abort in 20 runs each. The module therefore neve
 An I/O error during the write itself could leave a partial file; atomic temporary-file-plus-rename belongs to the
 run directories (M6).
 
+### 9.8 Parquet determinism probe (M2.4; A-65–A-72)
+
+Code: `persistence/determinism.py` with the wrapper `scripts/phase3_determinism_probe.py`; a validation tool, not part
+of the production write path (not exported, never imported by production code, never changes `tables.py`/`jsonio.py`,
+never sets `SELECTED_PARQUET_VARIANT`). Full results: `docs/PHASE_3_M24_DETERMINISM_REPORT.md`; compact evidence:
+`docs/evidence/phase3_m24/`.
+
+* **Inputs (A-66).** `probe_deterministic` (11 deterministic columns: int64, float64, bool, repeated and
+  high-cardinality UTF-8 strings, date32; nullable and non-nullable) and `probe_measurement` (5 deterministic,
+  1 measured, 2 provenance columns), each at 0, 1, 1,230 and 200,000 rows; software-test seed 20261224. Built from
+  NumPy integer draws and exact operations only, so Windows and Linux build identical inputs.
+* **Identity (A-68).** Logical digests (SHA-256 per column of the mask bytes and the values, with masked positions
+  replaced by the §9.3 placeholders; strings length-prefixed UTF-8; dates as days since 1970-01-01) define input and
+  decoded identity. Measurement tables: deterministic columns only; measured and provenance values are hashed
+  separately and never enter identity.
+* **Conditions (A-67).** Per variant: G01, P01–P12 (in-process; P09 production `ParquetWriter` file vs buffer, P10
+  `pq.write_table` file vs buffer) and C01–C10 (separate processes, one change each from the C01 baseline: hash seed,
+  time zone, locale, working directory, output path, Arrow pools). Outcomes `pass`, `fail` or `not_exercised` (a
+  requested change that did not take effect, never `pass`).
+* **`run`** `--out DIR [--variant zstd3|none|both] [--require-exercised IDS]`: writes `DIR/report.json` (canonical
+  JSON, `bama.m24_determinism_probe/1`) and `DIR/reference/<variant>/<table>_<rows>.parquet`. Exit 0: no failed
+  condition and every required condition exercised; 1: a failed or required-but-not-exercised condition (report still
+  written); 2: usage or environment error (wrong pyarrow version; output folder that exists, has no parent, or lies
+  inside a Git worktree or OneDrive; unknown condition id).
+* **`compare`** `REPORT_A REPORT_B [--files-a DIR] [--files-b DIR] [--out FILE]` (A-70, A-71): reports must share probe
+  version, writer settings, pyarrow version, input definitions and input digests; with `--files-*`, every referenced
+  file is verified against its report (path `reference/<variant>/<key>.parquet`, existence, size, SHA-256, recorded
+  decoded digests, footer summary and schema). Criteria: A-58 (byte identity reported, not required; schemas, footer
+  metadata, row and row-group counts identical; discrete columns and null masks equal) with the A-40 `floats_agree`
+  tolerance; measured and provenance columns excluded. Exit 0: equivalent; 1: not equivalent or undetermined (float
+  digests differ and no files given); 2: not comparable or invalid evidence (each affected file named). Limited to the
+  probe's own tables; not the M2.5 comparator. `--out` is write-once canonical JSON
+  (`bama.m24_determinism_comparison/1`).
+* **Result (2026-12-24).** Both variants passed every condition on Windows (23/23) and every exercisable condition on
+  Linux (21/21; C06/C07 not exercised there). Across platforms the eight deterministic files were byte-identical and
+  both variants were logically equivalent; whole measurement files differ only in their process values, as designed.

@@ -1,0 +1,405 @@
+{
+ "a": {
+  "git": {
+   "changed_entries": 0,
+   "commit": "4a70e89e49d0110284fdcdc03662f48ac6bd5c0c",
+   "dirty": false
+  },
+  "platform": {
+   "machine": "AMD64",
+   "release": "11",
+   "system": "Windows"
+  },
+  "started_utc": "2026-12-23T22:25:30Z"
+ },
+ "b": {
+  "git": {
+   "changed_entries": 0,
+   "commit": "4a70e89e49d0110284fdcdc03662f48ac6bd5c0c",
+   "dirty": false
+  },
+  "platform": {
+   "machine": "x86_64",
+   "release": "6.18.44-fc-v5705",
+   "system": "Linux"
+  },
+  "started_utc": "2026-12-23T21:55:47Z"
+ },
+ "common_variants": [
+  "zstd3",
+  "none"
+ ],
+ "outcome": "equivalent",
+ "probe_version": 1,
+ "problems": [],
+ "schema": "bama.m24_determinism_comparison/1",
+ "valid": true,
+ "variants": {
+  "none": {
+   "deterministic_tables_byte_identical": [
+    4,
+    4
+   ],
+   "files": [
+    {
+     "byte_identical": true,
+     "columns": {
+      "d": "identical",
+      "d_n": "identical",
+      "f64": "identical",
+      "f64_n": "identical",
+      "flag": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "i64_n": "identical",
+      "s_hi": "identical",
+      "s_n": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "key": "probe_deterministic_0",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": true,
+     "columns": {
+      "d": "identical",
+      "d_n": "identical",
+      "f64": "identical",
+      "f64_n": "identical",
+      "flag": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "i64_n": "identical",
+      "s_hi": "identical",
+      "s_n": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "key": "probe_deterministic_1",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": true,
+     "columns": {
+      "d": "identical",
+      "d_n": "identical",
+      "f64": "identical",
+      "f64_n": "identical",
+      "flag": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "i64_n": "identical",
+      "s_hi": "identical",
+      "s_n": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "key": "probe_deterministic_1230",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": true,
+     "columns": {
+      "d": "identical",
+      "d_n": "identical",
+      "f64": "identical",
+      "f64_n": "identical",
+      "flag": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "i64_n": "identical",
+      "s_hi": "identical",
+      "s_n": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "key": "probe_deterministic_200000",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": true,
+     "columns": {
+      "d": "identical",
+      "f64_n": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "key": "probe_measurement_0",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": false,
+     "columns": {
+      "d": "identical",
+      "f64_n": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "first_difference": {
+      "offset": 323,
+      "region": "column data",
+      "sizes": [
+       1755,
+       1755
+      ]
+     },
+     "key": "probe_measurement_1",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": false,
+     "columns": {
+      "d": "identical",
+      "f64_n": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "first_difference": {
+      "offset": 30025,
+      "region": "column data",
+      "sizes": [
+       31571,
+       31571
+      ]
+     },
+     "key": "probe_measurement_1230",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": false,
+     "columns": {
+      "d": "identical",
+      "f64_n": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "first_difference": {
+      "offset": 4418480,
+      "region": "column data",
+      "sizes": [
+       4421766,
+       4421766
+      ]
+     },
+     "key": "probe_measurement_200000",
+     "outcome": "equivalent",
+     "problems": []
+    }
+   ],
+   "files_compared": 8,
+   "measurement_deterministic_identity_equal": [
+    4,
+    4
+   ],
+   "measurement_full_files_byte_identical": [
+    1,
+    4
+   ],
+   "note": "byte identity is reported, not required (A-58); full measurement files differ by design when their measured or provenance values differ",
+   "outcome": "equivalent",
+   "same_platform_outcomes": {
+    "a": "pass",
+    "b": "pass_with_not_exercised"
+   }
+  },
+  "zstd3": {
+   "deterministic_tables_byte_identical": [
+    4,
+    4
+   ],
+   "files": [
+    {
+     "byte_identical": true,
+     "columns": {
+      "d": "identical",
+      "d_n": "identical",
+      "f64": "identical",
+      "f64_n": "identical",
+      "flag": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "i64_n": "identical",
+      "s_hi": "identical",
+      "s_n": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "key": "probe_deterministic_0",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": true,
+     "columns": {
+      "d": "identical",
+      "d_n": "identical",
+      "f64": "identical",
+      "f64_n": "identical",
+      "flag": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "i64_n": "identical",
+      "s_hi": "identical",
+      "s_n": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "key": "probe_deterministic_1",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": true,
+     "columns": {
+      "d": "identical",
+      "d_n": "identical",
+      "f64": "identical",
+      "f64_n": "identical",
+      "flag": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "i64_n": "identical",
+      "s_hi": "identical",
+      "s_n": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "key": "probe_deterministic_1230",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": true,
+     "columns": {
+      "d": "identical",
+      "d_n": "identical",
+      "f64": "identical",
+      "f64_n": "identical",
+      "flag": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "i64_n": "identical",
+      "s_hi": "identical",
+      "s_n": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "key": "probe_deterministic_200000",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": true,
+     "columns": {
+      "d": "identical",
+      "f64_n": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "key": "probe_measurement_0",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": false,
+     "columns": {
+      "d": "identical",
+      "f64_n": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "first_difference": {
+      "offset": 413,
+      "region": "column data",
+      "sizes": [
+       1890,
+       1890
+      ]
+     },
+     "key": "probe_measurement_1",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": false,
+     "columns": {
+      "d": "identical",
+      "f64_n": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "first_difference": {
+      "offset": 28178,
+      "region": "column data",
+      "sizes": [
+       29769,
+       29769
+      ]
+     },
+     "key": "probe_measurement_1230",
+     "outcome": "equivalent",
+     "problems": []
+    },
+    {
+     "byte_identical": false,
+     "columns": {
+      "d": "identical",
+      "f64_n": "identical",
+      "flag_n": "identical",
+      "i64": "identical",
+      "s_rep": "identical"
+     },
+     "deterministic_identity_equal": true,
+     "first_difference": {
+      "offset": 4219038,
+      "region": "column data",
+      "sizes": [
+       4222612,
+       4222612
+      ]
+     },
+     "key": "probe_measurement_200000",
+     "outcome": "equivalent",
+     "problems": []
+    }
+   ],
+   "files_compared": 8,
+   "measurement_deterministic_identity_equal": [
+    4,
+    4
+   ],
+   "measurement_full_files_byte_identical": [
+    1,
+    4
+   ],
+   "note": "byte identity is reported, not required (A-58); full measurement files differ by design when their measured or provenance values differ",
+   "outcome": "equivalent",
+   "same_platform_outcomes": {
+    "a": "pass",
+    "b": "pass_with_not_exercised"
+   }
+  }
+ }
+}
