@@ -135,3 +135,99 @@ rows in their future release order.
 | `label_status` | pending / revealed / unavailable |
 | `y_true`, `error` | actual and y_true − y_hat; empty unless revealed |
 | `revealed_at_idx`, `release_seq` | session of release (= reveal_idx) and global release order; empty while pending |
+
+## 9. Phase 3 table format and canonical JSON (M2.3; A-47, A-57, A-58, A-59–A-63)
+
+Code: `src/budget_adaptation/persistence/tables.py` (typed Parquet tables) and `persistence/jsonio.py` (canonical
+JSON). Run directories, run schemas, the comparator and the determinism probe come later (M2.4–M2.5, M6).
+
+### 9.1 Canonical JSON (`jsonio`)
+
+`canonical_json_bytes(obj)`: keys sorted at every level, indentation of one space, ASCII escaping, UTF-8, LF line
+endings, exactly one trailing newline. Accepted values are exactly `dict` (with `str` keys), `list`, `str`, `int`,
+finite `float`, `bool` and `None`; anything else (tuples, sets, bytes, dates, NumPy scalars or arrays, NaN, ±∞,
+subclasses) raises `JsonValueError` naming the path (for example `$.metrics.mae`). Unlimited budget values are
+written as `null` plus a flag. `write_json_once(path, obj)` writes through `utils.io.write_once_bytes`;
+`read_json(path)` rejects duplicate keys and the tokens `NaN`, `Infinity`, `-Infinity`. The Phase 1 writer
+`utils.io.write_once_json` is unchanged and not canonical.
+
+### 9.2 Types and input (A-61)
+
+| `ColumnType` | Parquet / Arrow | Input array (non-nullable: plain `ndarray`; nullable: `numpy.ma.MaskedArray`) |
+|---|---|---|
+| `int64` | INT64 / int64 | dtype `int64` exactly |
+| `float64` | DOUBLE / float64 | dtype `float64`; unmasked NaN and ±∞ rejected |
+| `bool` | BOOLEAN / bool | dtype `bool` |
+| `string` | BYTE_ARRAY UTF-8 / string | dtype `object` holding `str`; invalid UTF-8 (lone surrogates) rejected |
+| `date32` | INT32 DATE / date32 | dtype `datetime64[D]`; unmasked NaT rejected |
+
+No implicit casting (int32, float32, `<U` strings, `datetime64[ns]` and the like are rejected). Timestamps, decimals
+and nested types cannot be expressed. Columns must match the schema's names exactly, be one-dimensional and have
+equal lengths; zero-row tables are allowed.
+
+### 9.3 Nullable columns (A-57, A-63)
+
+* A nullable column is written and read as `numpy.ma.MaskedArray`; a non-nullable column as a plain `ndarray`.
+* On write, values at masked positions are ignored and stored as Parquet nulls (a masked NaN or NaT is fine).
+* On read, the mask is always a full boolean array (never `nomask`), and masked positions of the underlying buffer
+  hold fixed placeholders: `0`, `0.0`, `False`, `""`, `1970-01-01`. **The mask is authoritative. The placeholders
+  remain reachable through `.data`; consumers must never interpret masked underlying values as observations.**
+* Nulls are never turned into 0 or NaN in an unmasked position, integer columns stay `int64`, and floats are
+  bit-exact (including −0.0, subnormals and extremes). Arrow's own `to_numpy()` would turn a nullable int64 column
+  into float64 with NaN; the reader therefore fills nulls with the placeholder and reads the mask separately.
+
+### 9.4 Table kinds and column classes (A-57)
+
+| Kind | Columns | Byte identity |
+|---|---|---|
+| `deterministic` | deterministic only | the whole file |
+| `measurement` | at least one deterministic and at least one measured or provenance column | only the deterministic columns, through `deterministic_digest` (SHA-256 of the deterministic projection) |
+
+Measured columns hold elapsed times and overheads; provenance columns hold host, process or path facts. Neither
+takes part in identity or equivalence, but their names, types and nullability are part of the schema. Timestamps,
+run IDs and environment values never go into deterministic columns. The digest depends on the compression variant.
+
+### 9.5 Writer, footer and variants (A-59, A-62)
+
+* Written with `pyarrow.parquet.ParquetWriter` (pandas is not used), `store_schema=False`, and exactly four footer
+  key-value entries added with `add_key_value_metadata`: `bama.schema_name`, `bama.schema_version` (decimal string),
+  `bama.table_kind`, `bama.column_classes` (compact sorted JSON `{column: class}`). Column order, types and
+  nullability are checked from the Parquet schema itself (REQUIRED for non-nullable, OPTIONAL for nullable).
+* Every pyarrow 26.0.1 writer option is set explicitly (`PARQUET_WRITER_OPTIONS`): `version "2.6"`,
+  `data_page_version "1.0"`, `data_page_size 1_048_576`, `max_rows_per_page 20_000`, `write_batch_size 1_024`,
+  `use_dictionary True`, `dictionary_pagesize_limit 1_048_576`, `write_statistics True`, `use_byte_stream_split
+  False`, `column_encoding None`, `store_schema False`, `write_page_index False`, `write_page_checksum False`,
+  `bloom_filter_options None`, `sorting_columns None`, `use_content_defined_chunking False`,
+  `use_compliant_nested_type True`, `store_decimal_as_integer False`, `write_time_adjusted_to_utc False`,
+  `coerce_timestamps None`, `use_deprecated_int96_timestamps None`, `allow_truncated_timestamps False`, `flavor None`,
+  `filesystem None`, `encryption_properties None`, `writer_engine_version None`; `row_group_size 1_048_576`. A test
+  requires these to cover every parameter of both `pq.write_table` and `pq.ParquetWriter`.
+* Row groups: one for a non-empty table; a zero-row table is written by pyarrow 26.0.1 as one row group with zero
+  rows, and the reader accepts zero or one row group when there are no rows.
+* Variants: `zstd3` (`compression "zstd"`, level 3) and `none` (uncompressed), both fully supported and tested.
+  **No variant is selected** (`SELECTED_PARQUET_VARIANT = None`): a call without an explicit `variant` raises
+  `VariantSelectionPending` until the M2.4 Linux and Windows determinism evidence has been reviewed (A-57 selection
+  rule: zstd3 if it passes on both platforms, else uncompressed, CSV only if neither passes).
+* Footer facts for audits: `footer_summary()` (`created_by`, key-value metadata, rows, row groups, per-column
+  compression, encodings, statistics).
+
+### 9.6 Reading (A-60)
+
+`read_table` / `read_table_bytes` read the whole file into memory and use only
+`ParquetFile.read(use_threads=False)`. They reject: footer keys other than the four, any footer value differing from
+the expected schema (name, version, kind, column classes), column name/order/type/nullability differences, nulls in a
+non-nullable column, unexpected row-group counts and files that are not readable Parquet.
+
+**Observed behaviour (Linux, pyarrow 26.0.1, this environment; not a confirmed general defect):**
+`pq.read_table(..., use_threads=True)` (the dataset reader) intermittently aborted the Python interpreter at exit
+(about 15–30 % of short runs, exit code 134, after the work had finished); `ParquetFile.read` (threaded or not) and
+unthreaded `read_table` did not abort in 20 runs each. The module therefore never uses `pq.read_table`, and a
+20-process write-read-exit test (both variants) plus a syntax-tree guard keep it that way.
+
+### 9.7 Writing once
+
+`write_table(path, …)` and `write_json_once(path, …)` build the bytes fully in memory and then call
+`utils.io.write_once_bytes` (exclusive create, fsync, parent folders created; `WriteOnceError` if the file exists).
+An I/O error during the write itself could leave a partial file; atomic temporary-file-plus-rename belongs to the
+run directories (M6).
+

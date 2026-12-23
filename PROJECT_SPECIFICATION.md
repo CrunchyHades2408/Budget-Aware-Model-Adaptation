@@ -1,11 +1,11 @@
 # Budget-Aware Model Adaptation for Financial Time-Series Forecasting
 
 **Single Source of Truth (SSOT) — Project Specification**  
-**Version:** 1.17  
+**Version:** 1.18  
 **Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). **Phase 2 COMPLETED** (signed off by the user 20 Dec 2026, A-41; merged into `main` by PR #1, merge `b59dedd`). **Phase 3 IN PROGRESS** (authorized 20 Dec 2026, A-42; entry decisions A-43–A-53; branch `phase-3-forecasting-baselines`). Phase 4+ decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
 **Primary market:** India — National Stock Exchange (NSE)  
 **Forecast target:** Next-trading-day stock returns  
-**Last updated:** 21 December 2026 (v1.17)
+**Last updated:** 24 December 2026 (v1.18)
 
 ### Change history
 
@@ -29,6 +29,7 @@
 | 1.15 | 20 Dec 2026 | **A-41:** Phase 2 COMPLETED (merge `b59dedd`, tests Windows and Linux 236 passed / 2 skipped). **A-42:** Phase 3 authorized. **Phase 3 entry decisions A-43–A-52:** per-stream budgets (D-05); W = 750 and the documented model configurations, one seed per run, fixed hyperparameters, tuning grids implemented in Phase 3 and frozen selection in Phase 5 (D-11); zero and training-mean reference forecasts (P-14); NIFTY not a target in Phase 3 (P-16); Parquet/JSON/CSV with a determinism test and CSV fallback (P-20); `core18_v1` frozen (P-32); experiment reproducibility (P-42); validation-only pilot (P-43); forecast eligibility (P-44); baseline reason codes (B-12). Correction: the GitHub repository is private (A-35 correction). Editorial: EXPERIMENTAL_PROTOCOL §4 lists five core policies. No change to the research question, target, market, models, baselines, budgets, phase order or acceptance gates | User (20:16, 20:50 IST) |
 | 1.16 | 20 Dec 2026 | **A-53:** Phase 3 pilot model estimator seeds = 42 (real and synthetic), independent of the synthetic data-generation seeds; P1 63-session period and written-out River 0.27.0 detector parameters marked as provisional pilot settings. No methodology change | User (21:05 IST) |
 | 1.17 | 21 Dec 2026 | Phase 3 M2 decisions **A-54** (`threadpoolctl` direct dependency, D-1), **A-55** (clean Windows `.venv-p3`, D-2), **A-56** (Linux verification environment from the exact lock versions, D-3), **A-57** (table persistence contract, B-13), **A-58** (cross-platform Parquet byte identity recorded, not required, B-14). No methodology change | User (2026-12-21 19:45/19:49 IST) |
+| 1.18 | 24 Dec 2026 | Phase 3 M2.3 persistence decisions **A-59** (ParquetWriter write path with four `bama.*` footer keys), **A-60** (single-threaded reads; observed Linux read-exit behaviour), **A-61** (strict input types; measurement-table rule), **A-62** (footer values), **A-63** (mask placeholders); **A-64** Windows 11 as the primary development and official acceptance-testing environment. No methodology change | User (2026-12-24 02:08 IST) |
 
 Previous versions are archived unchanged: `docs/archive/PROJECT_SPECIFICATION_v1.0.md` … `_v1.10.md` (local research record; not in the GitHub repository, A-35). From v1.11 on, earlier versions are kept in the GitHub repository's Git history (v1.11 = commit `5db419d`). The GitHub repository is private (A-35 correction, 2026-12-20).
 

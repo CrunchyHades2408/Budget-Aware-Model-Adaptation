@@ -2,6 +2,25 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M2.3: canonical JSON and typed Parquet tables] — 2026-12-24
+### Code (new modules only)
+- M2.3a `src/budget_adaptation/persistence/jsonio.py`: `canonical_json_bytes`, `write_json_once`, `read_json`,
+  `JsonValueError` (sorted keys, indent 1, ASCII, UTF-8, LF, one trailing newline; exact JSON types; strict reader).
+- M2.3b `src/budget_adaptation/persistence/tables.py`: `ColumnType`, `ColumnClass`, `TableKind`, `ParquetVariant`,
+  `ColumnSpec`, `TableSchema`, `TableError`, `SchemaMismatchError`, `VariantSelectionPending`; `validate_columns`,
+  `table_bytes`, `write_table`, `read_table`, `read_table_bytes`, `footer_summary`, `deterministic_projection_bytes`,
+  `deterministic_digest`. ParquetWriter with all options explicit, `store_schema=False`, four `bama.*` footer keys;
+  zstd3 and uncompressed variants, none selected; single-threaded `ParquetFile.read`; masked-array nullable contract.
+- Note: `18be555` was committed with one failing test (the read-path guard matched the docstring text); fixed in the
+  follow-up commit by checking the syntax tree. No code change.
+### Decisions
+- A-59–A-63 (M2 D-4 to D-8), A-64 (Windows-first workflow); spec v1.18.
+### Tests
+- `tests/unit/test_persistence_json.py` (23), `tests/unit/test_persistence_tables.py` (55, incl. the 20-process
+  read-exit regression check).
+### Docs
+- DATA_SCHEMA §9 (new); SOFTWARE_ARCHITECTURE §3 persistence row; TESTING (platform policy, §7); PHASE_STATUS.
+
 ## [Phase 3 M2.2: environment API] — 2026-12-21
 ### Code (new module only)
 - `src/budget_adaptation/utils/environment.py`: `experiment_environment()` (schema `bama.experiment_environment/1`):
