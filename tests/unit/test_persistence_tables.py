@@ -273,10 +273,21 @@ def test_reads_are_single_threaded(monkeypatch):
 
 def test_read_path_avoids_the_dataset_reader():
     """The intermittent exit aborts were observed with pq.read_table(use_threads=True) (dataset reader) on Linux;
-    the module reads only through ParquetFile.read(use_threads=False)."""
-    source = inspect.getsource(T)
-    assert "pq.read_table(" not in source and "pq.ParquetDataset" not in source and "pyarrow.dataset" not in source
-    assert source.count(".read(use_threads=False)") == 1
+    the module reads only through ParquetFile.read(use_threads=False). Checked on the syntax tree, so docstrings and
+    comments that mention the finding do not count."""
+    import ast
+    tree = ast.parse(inspect.getsource(T))
+    attrs = {(n.value.id, n.attr) for n in ast.walk(tree)
+             if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)}
+    assert ("pq", "read_table") not in attrs and ("pq", "ParquetDataset") not in attrs
+    imports = {a.name for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
+    modules = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+    assert "pyarrow.dataset" not in imports | modules
+    reads = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+             and n.func.attr == "read"]
+    assert len(reads) == 1
+    kw = {k.arg: k.value for k in reads[0].keywords}
+    assert isinstance(kw.get("use_threads"), ast.Constant) and kw["use_threads"].value is False
 
 
 # ----------------------------------------------------------------------------------------- read validation
