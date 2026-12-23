@@ -4,7 +4,8 @@ The probe itself is not changed by these tests and no Parquet variant is selecte
 the small sizes 0, 1 and 1,230 rows (``PROBE_SIZES`` patched for the test only); the approved sizes, including
 200,000 rows, are covered by the pinned logical input digests, the generator checks and the dictionary-fallback
 check. Child-process conditions run for real once (module fixture); failure handling is tested with controlled,
-synthetic child results. Comparison tests use the A-58 criteria with the approved A-40 ``floats_agree`` tolerance.
+synthetic child results. Comparison tests use the A-58 criteria with the approved A-40 ``floats_agree`` tolerance;
+when reference folders are given, ``compare`` first verifies every referenced file against its report.
 
 Pytest's temporary folders can lie inside a Git working tree that belongs to the machine, not to the test (on the
 Windows acceptance laptop, %TEMP% is inside the working tree of the home-folder repository C:\\Users\\ASUS\\.git).
@@ -32,6 +33,7 @@ from budget_adaptation.persistence import tables as T
 from budget_adaptation.persistence.jsonio import read_json
 
 REPO = Path(__file__).resolve().parents[2]
+REAL_GUARD = D._inside_git_worktree                      # the production guard, before any test patches it
 SCRIPT = REPO / "scripts" / "phase3_determinism_probe.py"
 SMALL = (0, 1, 1230)
 VARIANTS = [T.ParquetVariant.ZSTD3, T.ParquetVariant.NONE]
@@ -659,8 +661,9 @@ def _float_case(probe_run, tmp_path, edit):
     path.unlink()
     T.write_table(path, s, cols, variant=v)
     data = path.read_bytes()
-    b = _tamper(a, "zstd3", key, lambda e: e.update(sha256=D.sha256(data), deterministic_identity=D.sha256(data),
-                                                     decoded=D.table_digest(s, cols, deterministic_only=True)))
+    record = {"sha256": D.sha256(data), "bytes": len(data), "deterministic_identity": D.sha256(data),
+              "footer": T.footer_summary(data), "decoded": D.table_digest(s, cols, deterministic_only=True)}
+    b = _tamper(a, "zstd3", key, lambda e: e.update(record))
     c = D.compare_reports(a, b, src, dst)
     return next(f for f in c["variants"]["zstd3"]["files"] if f["key"] == key), c
 
@@ -685,7 +688,7 @@ def _edit_float(col, index, fn):
     ("relative 1e-9", _edit_float("f64", _normal_index, lambda x: x * (1 + 1e-9)), False),
     ("absolute 5e-16 at zero", _edit_float("f64", lambda v: 1, lambda x: 5e-16), True),
     ("absolute 2e-15 at zero", _edit_float("f64", lambda v: 1, lambda x: 2e-15), False),
-    ("nullable float 1 ULP", _edit_float("f64_n", lambda v: _normal_index(v), lambda x: np.nextafter(x, -np.inf)), True),
+    ("nullable float 1 ULP", _edit_float("f64_n", _normal_index, lambda x: np.nextafter(x, -np.inf)), True),
 ])
 def test_float_columns_use_the_a40_tolerance(probe_run, tmp_path, label, edit, agree):
     entry, c = _float_case(probe_run, tmp_path, edit)
@@ -716,26 +719,73 @@ def test_a40_tolerance_is_the_approved_function():
     assert R.floats_agree(0.0, 5e-16) and not R.floats_agree(0.0, 2e-15)
 
 
-def test_missing_reference_file_cannot_be_compared(probe_run, tmp_path):
-    a = probe_run["report"]
+def _flip_byte(path: Path) -> None:
+    data = bytearray(path.read_bytes())
+    data[len(data) // 2] ^= 0xFF                                           # same size, different content
+    path.unlink()
+    path.write_bytes(bytes(data))
+
+
+def _truncate(path: Path) -> None:
+    data = path.read_bytes()[:-1]
+    path.unlink()
+    path.write_bytes(data)
+
+
+EVIDENCE_CASES = [
+    # (case, change to B's folder, change to report B, expected words in the problem)
+    ("missing file", lambda d: (d / "reference/zstd3/probe_deterministic_1230.parquet").unlink(), None, "file missing"),
+    ("altered bytes, same size", lambda d: _flip_byte(d / "reference/none/probe_deterministic_1230.parquet"), None,
+     "SHA-256"),
+    ("wrong size", lambda d: _truncate(d / "reference/zstd3/probe_measurement_1230.parquet"), None, "size"),
+    ("report refers to another file", None,
+     lambda b: file_entry(b, "zstd3", "probe_deterministic_1230").update(
+         path="reference/zstd3/probe_deterministic_1.parquet"),
+     "report refers to"),
+    ("report path outside its folder", None,
+     lambda b: file_entry(b, "none", "probe_deterministic_1").update(path="../report.json"), "report refers to"),
+    ("recorded footer does not match the file", None,
+     lambda b: file_entry(b, "none", "probe_deterministic_1230")["footer"].update(num_rows=7), "footer"),
+]
+
+
+@pytest.mark.parametrize("label,folder_change,report_change,words", EVIDENCE_CASES, ids=[c[0] for c in EVIDENCE_CASES])
+def test_reference_evidence_is_verified_before_comparison(probe_run, tmp_path, label, folder_change, report_change,
+                                                          words):
+    a, src = probe_run["report"], probe_run["out"]
     dst = tmp_path / "b"
-    shutil.copytree(probe_run["out"] / "reference", dst / "reference")
-    (dst / "reference" / "zstd3" / "probe_deterministic_1230.parquet").unlink()
-    b = _tamper(a, "zstd3", "probe_deterministic_1230", lambda e: e["decoded"]["columns"].update(f64="9" * 64))
+    shutil.copytree(src / "reference", dst / "reference")
+    b = copy.deepcopy(a)
+    if folder_change:
+        folder_change(dst)
+    if report_change:
+        report_change(b)
+    c = D.compare_reports(a, b, src, dst)
+    assert c["valid"] is False and c["outcome"] == "invalid" and c["variants"] == {}, label
+    assert len(c["problems"]) == 1 and c["problems"][0].startswith("report B, ") and words in c["problems"][0]
+    assert c["files_verified"]["a"] == 2 * len(D.PROBE_TABLES) * len(SMALL)        # every file of A verified
     rb = tmp_path / "b.json"
     rb.write_bytes(json.dumps(b).encode("utf-8"))
-    rep = str(probe_run["out"] / "report.json")
-    assert D.main(["compare", rep, str(rb), "--files-a", str(probe_run["out"]), "--files-b", str(dst)]) == 2
+    assert D.main(["compare", str(src / "report.json"), str(rb), "--files-a", str(src), "--files-b", str(dst)]) == 2
 
 
-@pytest.mark.xfail(strict=True, reason="M2.4b finding, awaiting approval: compare does not verify --files-a/--files-b "
-                                       "against the reports' SHA-256 hashes, so a wrong or altered reference folder "
-                                       "can yield a false 'equivalent'")
+def test_one_sided_and_empty_reference_folders_are_verified(probe_run, tmp_path):
+    a, src = probe_run["report"], probe_run["out"]
+    c = D.compare_reports(a, a, None, src)
+    assert c["outcome"] == "equivalent" and c["files_verified"] == {"b": 2 * len(D.PROBE_TABLES) * len(SMALL)}
+    c = D.compare_reports(a, a, tmp_path / "empty", None)
+    assert c["outcome"] == "invalid" and len(c["problems"]) == 2 * len(D.PROBE_TABLES) * len(SMALL)
+    assert all(p.startswith("report A, ") and "file missing" in p for p in c["problems"])
+
+
 def test_reference_files_must_match_their_report(probe_run, tmp_path):
+    """M2.4b finding (fixed): a reference folder whose files do not match the report can never give 'equivalent'."""
     a = probe_run["report"]
     b = _tamper(a, "zstd3", "probe_deterministic_1230", lambda e: e["decoded"]["columns"].update(f64="9" * 64))
     c = D.compare_reports(a, b, probe_run["out"], probe_run["out"])      # B's folder is really A's run folder
-    assert c["outcome"] != "equivalent"
+    assert c["outcome"] == "invalid" and c["outcome"] != "equivalent"
+    assert c["problems"] == [p for p in c["problems"] if p.startswith("report B, zstd3/probe_deterministic_1230: ")]
+    assert "decoded content differs" in c["problems"][0]
 
 
 def test_cli_compare_exit_codes_and_write_once(probe_run, tmp_path):
@@ -756,9 +806,22 @@ def test_cli_compare_exit_codes_and_write_once(probe_run, tmp_path):
     assert D.main(["compare", rep, rep, "--out", str(target)]) == 2       # write-once: never overwritten
     assert D.main(["compare", rep, str(paths["discrete"])]) == 1
     assert D.main(["compare", rep, str(paths["float"])]) == 1             # undetermined without files
-    assert D.main(["compare", rep, str(paths["float"]), "--files-a", str(out), "--files-b", str(out)]) == 0
+    # B's report records an f64 digest that its files do not have: invalid evidence, never "equivalent"
+    assert D.main(["compare", rep, str(paths["float"]), "--files-a", str(out), "--files-b", str(out)]) == 2
+    assert D.main(["compare", rep, rep, "--files-a", str(out), "--files-b", str(out)]) == 0
     assert D.main(["compare", rep, str(paths["invalid"])]) == 2
     assert D.main(["compare", rep, str(tmp_path / "missing.json")]) == 2
+
+
+def test_production_guard_is_never_left_patched(tmp_path):
+    """The pytest-only guard scoping is applied through monkeypatch and undone; the probe's own guard is unchanged."""
+    assert D._inside_git_worktree is REAL_GUARD and REAL_GUARD.__module__ == D.__name__
+    deep = tmp_path / "r" / "a" / "b" / "c"
+    deep.mkdir(parents=True)
+    (tmp_path / "r" / ".git").mkdir()
+    assert REAL_GUARD(deep) is True                                         # any .git ancestor, at any depth
+    with pytest.raises(D.ProbeUsageError, match="Git worktree"):
+        D._check_out_dir(deep / "out")
 
 
 def test_probe_leaves_selection_and_locale_untouched(probe_run):

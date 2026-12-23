@@ -57,7 +57,9 @@ Command line (``scripts/phase3_determinism_probe.py`` or ``python -m budget_adap
 ``run`` exit codes: 0 no failed condition (and every ``--require-exercised`` condition exercised); 1 a failed or a
 required-but-not-exercised condition (the report is still written); 2 usage or environment error.
 ``compare`` exit codes: 0 equivalent under A-58 for every common variant; 1 not equivalent or undetermined; 2 the
-reports cannot be compared (different probe version, writer options, PyArrow version or input digests).
+reports cannot be compared (different probe version, writer options, PyArrow version or input digests) or, when
+``--files-a``/``--files-b`` are given, a file a report refers to is missing or does not match that report (path,
+size, SHA-256, decoded digests, footer or schema); each affected file is named.
 ``compare`` is limited to the probe's own two tables and reuses the A-40 ``floats_agree``; it is not the general
 table comparator of M2.5.
 """
@@ -139,7 +141,7 @@ FLOAT_SPECIALS_HEX = (
     "0x0.fffffffffffffp-1022",                                 # largest subnormal
     "0x1.0000000000000p-1022",                                 # smallest normal
     "0x1.fffffffffffffp+1023", "-0x1.fffffffffffffp+1023",     # largest finite
-    "0x1.a56e1fc2f8f36p-997", "0x1.7d4b57562e710p+996",        # 1e-300, 1e300
+    "0x1.a56e1fc2f8f36p-997", "0x1.7d4b57562e710p+996",        # 1.2290795231290237e-300, 9.974612446844242e+299
     "0x1.999999999999ap-4", "0x1.5555555555555p-2",            # 0.1, 1/3
     "-0x1.8000000000000p+0", "0x1.0000000000000p+53",          # -1.5, 2**53
 )
@@ -1114,7 +1116,59 @@ def _first_difference(a: bytes, b: bytes) -> dict:
     return {"offset": idx, "sizes": [len(a), len(b)], "region": "footer" if idx >= footer_start else "column data"}
 
 
+def verify_reference_files(report: dict, files_dir: Path, label: str) -> tuple[list[str], int]:
+    """Check every Parquet file a report refers to against that report (used by ``compare`` with ``--files-*``).
+
+    For each file entry: the recorded path must be ``reference/<variant>/<key>.parquet``; the file must exist; its
+    size and SHA-256 must equal the report's; and the facts the report records about those bytes (decoded column
+    digests, footer summary, schema fields) must match what the file actually contains. Returns the problems (one per
+    affected file and check, naming the file) and the number of files that passed every check.
+    """
+    problems, verified = [], 0
+    for variant, res in sorted(report.get("variants", {}).items()):
+        for e in res.get("files", []):
+            key = e.get("key")
+            where = f"report {label}, {variant}/{key}"
+            try:
+                schema = _SCHEMAS[e["table"]]
+                expected = f"reference/{variant}/{_file_key(schema, e['rows'])}.parquet"
+                if key != _file_key(schema, e["rows"]) or e["path"] != expected:
+                    problems.append(f"{where}: report refers to {e['path']!r}, expected {expected!r}")
+                    continue
+                path = Path(files_dir) / expected
+                if not path.is_file():
+                    problems.append(f"{where}: file missing: {path}")
+                    continue
+                data = path.read_bytes()
+                bad = []
+                if len(data) != e["bytes"]:
+                    bad.append(f"size {len(data)} bytes, report records {e['bytes']}")
+                if sha256(data) != e["sha256"]:
+                    bad.append(f"SHA-256 {sha256(data)} differs from the recorded {e['sha256']}")
+                if not bad:
+                    if table_digest(schema, T.read_table_bytes(data, schema), deterministic_only=True) != e["decoded"]:
+                        bad.append("decoded content differs from the report's recorded column digests")
+                    if T.footer_summary(data) != e["footer"]:
+                        bad.append("footer differs from the report's recorded footer summary")
+                    if _schema_fields(data) != e["schema_fields"]:
+                        bad.append("schema differs from the report's recorded schema fields")
+                if bad:
+                    problems.append(f"{where}: {path}: " + "; ".join(bad))
+                else:
+                    verified += 1
+            except (KeyError, TypeError) as ex:
+                problems.append(f"{where}: report entry incomplete ({ex!r})")
+            except T.TableError as ex:
+                problems.append(f"{where}: file is not readable as the recorded table ({ex})")
+    return problems, verified
+
+
 def compare_reports(a: dict, b: dict, files_a: Path | None = None, files_b: Path | None = None) -> dict:
+    """Compare two probe reports under A-58 (floats with the A-40 ``floats_agree``).
+
+    If reference folders are given, every file the corresponding report refers to is first verified against that
+    report (``verify_reference_files``); any missing or mismatched file makes the comparison invalid.
+    """
     problems = []
     for label, r in (("A", a), ("B", b)):
         if r.get("schema") != REPORT_SCHEMA:
@@ -1133,10 +1187,16 @@ def compare_reports(a: dict, b: dict, files_a: Path | None = None, files_b: Path
         db = {k: v["deterministic"] for k, v in b["inputs"]["digests"].items()}
         if da != db:
             problems.append("deterministic input digests differ: the inputs are not the same on both platforms")
+    files_verified = {}
+    if not problems:
+        for label, report, folder in (("A", a, files_a), ("B", b, files_b)):
+            if folder is not None:
+                found, files_verified[label.lower()] = verify_reference_files(report, Path(folder), label)
+                problems += found
     result = {"schema": COMPARISON_SCHEMA, "probe_version": PROBE_VERSION,
               "a": {"platform": a.get("platform"), "git": a.get("git"), "started_utc": a.get("started_utc")},
               "b": {"platform": b.get("platform"), "git": b.get("git"), "started_utc": b.get("started_utc")},
-              "valid": not problems, "problems": problems, "variants": {}}
+              "valid": not problems, "problems": problems, "files_verified": files_verified, "variants": {}}
     if problems:
         result["outcome"] = "invalid"
         return result
@@ -1226,8 +1286,10 @@ def _parser() -> argparse.ArgumentParser:
     c = sub.add_parser("compare", help="compare two probe reports (probe tables only; A-58 criteria)")
     c.add_argument("report_a")
     c.add_argument("report_b")
-    c.add_argument("--files-a", help="the run folder of report A (for byte offsets and the A-40 float check)")
-    c.add_argument("--files-b", help="the run folder of report B")
+    c.add_argument("--files-a", help="the run folder of report A: every file it refers to is verified against report A "
+                                     "(path, size, SHA-256, decoded digests, footer, schema), then used for byte "
+                                     "offsets and the A-40 float check")
+    c.add_argument("--files-b", help="the run folder of report B (verified the same way against report B)")
     c.add_argument("--out", help="write the comparison as canonical JSON to this new file")
     ch = sub.add_parser("child", help=argparse.SUPPRESS)
     ch.add_argument("spec")
@@ -1267,7 +1329,12 @@ def main(argv: list[str] | None = None) -> int:
                                   Path(args.files_b) if args.files_b else None)
             if args.out:
                 write_json_once(Path(args.out), res)
-            print(f"valid: {res['valid']} {res['problems'] if res['problems'] else ''}".rstrip())
+            print(f"valid: {res['valid']}")
+            for problem in res["problems"]:
+                print(f"  invalid: {problem}")
+            if res["files_verified"]:
+                print("reference files verified against their reports: " +
+                      ", ".join(f"{k.upper()} {n}" for k, n in sorted(res["files_verified"].items())))
             for v, r in res["variants"].items():
                 d, m, f = (r["deterministic_tables_byte_identical"], r["measurement_deterministic_identity_equal"],
                            r["measurement_full_files_byte_identical"])
