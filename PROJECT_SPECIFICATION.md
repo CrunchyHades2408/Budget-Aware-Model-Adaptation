@@ -1,11 +1,11 @@
 # Budget-Aware Model Adaptation for Financial Time-Series Forecasting
 
 **Single Source of Truth (SSOT) — Project Specification**  
-**Version:** 1.19  
-**Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). **Phase 2 COMPLETED** (signed off by the user 20 Dec 2026, A-41; merged into `main` by PR #1, merge `b59dedd`). **Phase 3 IN PROGRESS** (authorized 20 Dec 2026, A-42; entry decisions A-43–A-53; branch `phase-3-forecasting-baselines`; M2.4 Parquet determinism probe complete, A-65–A-72, no Parquet variant selected). Phase 4+ decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
+**Version:** 1.20  
+**Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). **Phase 2 COMPLETED** (signed off by the user 20 Dec 2026, A-41; merged into `main` by PR #1, merge `b59dedd`). **Phase 3 IN PROGRESS** (authorized 20 Dec 2026, A-42; entry decisions A-43–A-53; branch `phase-3-forecasting-baselines`; M2.4 Parquet determinism probe complete, A-65–A-72; M2.5 general table comparator complete, A-73–A-78; no Parquet variant selected). Phase 4+ decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
 **Primary market:** India — National Stock Exchange (NSE)  
 **Forecast target:** Next-trading-day stock returns  
-**Last updated:** 24 December 2026 (v1.19)
+**Last updated:** 24 December 2026 (v1.20)
 
 ### Change history
 
@@ -31,6 +31,7 @@
 | 1.17 | 21 Dec 2026 | Phase 3 M2 decisions **A-54** (`threadpoolctl` direct dependency, D-1), **A-55** (clean Windows `.venv-p3`, D-2), **A-56** (Linux verification environment from the exact lock versions, D-3), **A-57** (table persistence contract, B-13), **A-58** (cross-platform Parquet byte identity recorded, not required, B-14). No methodology change | User (2026-12-21 19:45/19:49 IST) |
 | 1.18 | 24 Dec 2026 | Phase 3 M2.3 persistence decisions **A-59** (ParquetWriter write path with four `bama.*` footer keys), **A-60** (single-threaded reads; observed Linux read-exit behaviour), **A-61** (strict input types; measurement-table rule), **A-62** (footer values), **A-63** (mask placeholders); **A-64** Windows 11 as the primary development and official acceptance-testing environment. No methodology change | User (2026-12-24 02:08 IST) |
 | 1.19 | 24 Dec 2026 | Phase 3 M2.4 Parquet determinism probe decisions **A-65** (probe module and CLI), **A-66** (probe inputs: two tables at 0/1/1,230/200,000 rows, software-test seed 20261224), **A-67** (23 conditions per variant, one change per child process, `not_exercised` never `pass`; Linux locale limitation), **A-68** (masked-value and measurement identity rules), **A-69** (Windows reference, targeted Linux verification), **A-70** (A-58 criteria with the A-40 tolerance), **A-71** (`compare` verifies reference files against their reports), **A-72** (evidence preservation; variant selection remains a separate decision). M2.4a/M2.4b accepted on Windows and Linux; report `docs/PHASE_3_M24_DETERMINISM_REPORT.md`. No methodology change; no Parquet variant selected | User (2026-12-24 03:10, 04:38, 05:10 IST) |
+| 1.20 | 24 Dec 2026 | Phase 3 M2.5 general table comparator decisions **A-73** (module and scope), **A-74** (outcomes; schema mismatch and damaged files `invalid`; self-comparison `equivalent`), **A-75** (A-58 criteria with the unchanged A-40 tolerance and A-57 masks), **A-76** (byte and content identity reported separately, no variant needed), **A-77** (measured and provenance differences as diagnostics), **A-78** (deferred use of the Phase 2 `floats_agree`; probe comparator separate). M2.5a accepted on Windows and Linux. No methodology change; no Parquet variant selected | User (2026-12-24 05:34, 06:05 IST) |
 
 Previous versions are archived unchanged: `docs/archive/PROJECT_SPECIFICATION_v1.0.md` … `_v1.10.md` (local research record; not in the GitHub repository, A-35). From v1.11 on, earlier versions are kept in the GitHub repository's Git history (v1.11 = commit `5db419d`). The GitHub repository is private (A-35 correction, 2026-12-20).
 

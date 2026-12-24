@@ -2,6 +2,22 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M2.5: general table comparator] — 2026-12-24
+### Code
+- M2.5a `b02dee8`: `src/budget_adaptation/persistence/compare.py`: `compare_tables`, `compare_table_files`,
+  `TableComparison`, `ColumnComparison`, `Outcome`, `ColumnStatus`. Outcomes `equivalent`, `not_equivalent`, `invalid`
+  from the deterministic columns (A-58, A-57 masks, A-40 `floats_agree`); byte and content identity reported
+  separately; measured and provenance differences reported as diagnostics. No existing file changed.
+### Tests
+- `tests/unit/test_persistence_compare.py` (57) and `tests/integration/test_table_comparison.py` (26), 83 in total.
+  Correction: the commit message of `b02dee8` gives the split as 52 and 31; the total there is right. Full suite 667:
+  Windows 664 passed / 3 skipped, Linux 665 / 2, 0 failed.
+### Decisions
+- A-73–A-78; spec v1.20. No Parquet variant selected; M2.4 probe, results and evidence unchanged.
+### Docs (M2.5b)
+- DATA_SCHEMA §9 introduction and §9.9 (new); SOFTWARE_ARCHITECTURE §3 (persistence row, recorded exception); TESTING
+  (status, §7); PHASE_STATUS; DECISION_LOG; PROJECT_SPECIFICATION change history; README decision list.
+
 ## [Phase 3 M2.4: Parquet determinism probe] — 2026-12-24
 ### Code
 - M2.4a `4a70e89`: `src/budget_adaptation/persistence/determinism.py` (probe: fixed synthetic inputs at 0, 1, 1,230

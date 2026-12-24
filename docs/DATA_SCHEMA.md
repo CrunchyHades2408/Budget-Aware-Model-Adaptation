@@ -136,11 +136,12 @@ rows in their future release order.
 | `y_true`, `error` | actual and y_true − y_hat; empty unless revealed |
 | `revealed_at_idx`, `release_seq` | session of release (= reveal_idx) and global release order; empty while pending |
 
-## 9. Phase 3 table format and canonical JSON (M2.3–M2.4; A-47, A-57, A-58, A-59–A-63, A-65–A-72)
+## 9. Phase 3 table format and canonical JSON (M2.3–M2.5; A-47, A-57, A-58, A-59–A-63, A-65–A-78)
 
 Code: `src/budget_adaptation/persistence/tables.py` (typed Parquet tables) and `persistence/jsonio.py` (canonical
-JSON); the M2.4 determinism probe is `persistence/determinism.py` (§9.8). Run directories, run schemas and the general
-table comparator come later (M2.5, M6). No Parquet variant is selected yet (§9.5, A-72).
+JSON); the M2.4 determinism probe is `persistence/determinism.py` (§9.8) and the general table comparator is
+`persistence/compare.py` (§9.9). Run directories and run schemas come later (M6). No Parquet variant is selected yet
+(§9.5, A-72).
 
 ### 9.1 Canonical JSON (`jsonio`)
 
@@ -263,8 +264,98 @@ never sets `SELECTED_PARQUET_VARIANT`). Full results: `docs/PHASE_3_M24_DETERMIN
   metadata, row and row-group counts identical; discrete columns and null masks equal) with the A-40 `floats_agree`
   tolerance; measured and provenance columns excluded. Exit 0: equivalent; 1: not equivalent or undetermined (float
   digests differ and no files given); 2: not comparable or invalid evidence (each affected file named). Limited to the
-  probe's own tables; not the M2.5 comparator. `--out` is write-once canonical JSON
+  probe's own tables; not the M2.5 comparator (§9.9). `--out` is write-once canonical JSON
   (`bama.m24_determinism_comparison/1`).
 * **Result (2026-12-24).** Both variants passed every condition on Windows (23/23) and every exercisable condition on
   Linux (21/21; C06/C07 not exercised there). Across platforms the eight deterministic files were byte-identical and
   both variants were logically equivalent; whole measurement files differ only in their process values, as designed.
+
+### 9.9 General table comparator (M2.5; A-73–A-78)
+
+Code: `persistence/compare.py`. It compares two tables of any `TableSchema`; the caller always supplies the schema both
+sides must have.
+
+* `compare_tables(schema, a, b)`: two mappings of in-memory columns (§9.2, §9.3).
+* `compare_table_files(schema, path_a, path_b)`: two Parquet files. Both are always read with the production reader
+  (§9.6) and validated, also when their bytes are identical; files are only read.
+
+Neither function takes a tolerance or a compression variant. A `schema` argument that is not a `TableSchema` raises
+`TableError`; every problem with the data itself is returned in the result.
+
+**Outcomes (A-74).** `outcome` is decided by the deterministic columns only:
+
+| Outcome | Meaning |
+|---|---|
+| `equivalent` | both sides are valid and meet every A-58 criterion |
+| `not_equivalent` | both sides are valid, but row counts, null masks, discrete values or floats differ |
+| `invalid` | at least one side cannot be compared; `problems` names side A or B and the reason |
+
+**Validation.** `invalid` covers a missing or unreadable file; a file that is not Parquet or is truncated; a footer
+(name, version, kind, column classes, extra or missing keys), column set, order, type or nullability that differs from
+the expected schema; missing or extra in-memory columns, a wrong dtype, unequal column lengths, or an unmasked NaN, ±∞
+or NaT. Damage inside the column data makes PyArrow raise its own errors rather than `TableError`; `compare_table_files`
+catches these too and returns `invalid`. Page checksums are not written (§9.5), so damage that still decodes to valid
+values cannot be recognised as damage: it is compared by content, and `byte_identical` and the SHA-256 values show that
+the files differ. Two files with the same damage are `invalid`, never `equivalent`.
+
+**Comparison rules (A-75).** Rows are compared by position; there is no key matching or sorting. Different row counts
+are `not_equivalent` and no column is compared.
+
+* *Null masks:* must be equal. The mask is authoritative (A-57): values under masks are never compared.
+* *int64, bool, string, date32:* must be equal; strings by code point, without Unicode normalisation.
+* *float64:* bit-identical values pass; all others must satisfy the existing A-40 `floats_agree`
+  (`|x − y| ≤ max(1e-15, 1e-12·max(|x|, |y|))`). −0.0 and +0.0 differ in bits but agree.
+
+**Self-comparison (A-74).** A valid table compared with itself, including the same path twice, is `equivalent`. There is
+no path check; validity comes from the content.
+
+**Identity versus equivalence (A-76).** Two facts are reported beside the outcome and never decide it:
+
+* `deterministic_content_identical`: every deterministic column has equal masks and bit-identical values. It needs no
+  compression variant and is stricter than `equivalent`, which also accepts float differences within A-40.
+* `byte_identical` (with `sha256_a`, `sha256_b`): the whole files are identical. Files of the same content written with
+  different variants are equivalent but not byte-identical. `None` for in-memory tables.
+
+`deterministic_digest` (§9.4) stays the approved stored identity. The stricter same-platform rule of A-49 is applied by
+the caller, because the comparator does not know where a file came from.
+
+**Measurement tables (A-77).** Measured and provenance columns are validated against the schema and compared, but only as
+diagnostics: their differences appear in `diagnostics` and `measurement_values_differ`, have no tolerance, and never
+affect `outcome`, `problems` or `deterministic_content_identical`. Two runs with equal predictions and different timings
+are therefore `equivalent` with `measurement_values_differ = True`.
+
+**Result structure.** `TableComparison` (frozen dataclass; `to_dict()` is accepted by `canonical_json_bytes`):
+
+| Field | Content |
+|---|---|
+| `table`, `version`, `kind` | from the expected schema |
+| `outcome`, `problems` | outcome and the reasons for a negative one |
+| `rows_a`, `rows_b` | row counts; `None` for a side that is not valid, and for both if either file is invalid |
+| `deterministic_content_identical` | see above; `None` if invalid |
+| `measurement_values_differ` | `None` if invalid, if row counts differ, or if the table has no such columns |
+| `columns`, `diagnostics` | one `ColumnComparison` per deterministic column, and per measured or provenance column |
+| `byte_identical`, `sha256_a`, `sha256_b` | whole files; a hash is `None` if that file could not be read |
+
+| `ColumnComparison` field | Content |
+|---|---|
+| `name`, `type`, `column_class` | from the schema |
+| `status` | `identical`; `within_tolerance` (deterministic floats only: bits differ, all accepted by A-40); `different` |
+| `n_mask_differences` | rows that are null on one side only |
+| `n_values_differing` | rows non-null on both sides whose values are not (bit-)identical |
+| `n_outside_tolerance` | deterministic float columns only, else `None` |
+| `max_abs_diff`, `max_rel_diff` | float columns only, else `None`; a difference too large for a float64 is infinite, and null in `to_dict()` |
+| `first_row` | first row that breaks a rule; if none does, the first that differs; else `None` |
+
+**Not the M2.4 probe comparator (A-78).**
+
+| | `determinism.compare_reports` (§9.8) | `compare` (§9.9) |
+|---|---|---|
+| Compares | two probe reports, for the probe's two fixed tables | any two typed tables |
+| Input | report JSON, optionally with reference folders | columns in memory, or two files and a schema |
+| Schema difference | `not_equivalent` | `invalid`: the file is not the table the caller asked for |
+| Undetermined outcome | yes, without the files | no: the content is always available |
+| Process values | excluded | reported as diagnostics |
+| Intended use | validation command line only | run outputs of the research engine (no caller yet) |
+
+Both apply A-58 with the same `floats_agree`. The probe and its accepted results are unchanged, production code does not
+import it (A-65), and a parity test keeps the shared behaviour equal.

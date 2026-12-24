@@ -245,7 +245,7 @@ sign-off). Phase 3 entry decisions: A-43 (per-stream budgets), A-44 (W = 750 and
 (experiment reproducibility), A-50 (validation-only pilot), A-51 (forecast eligibility), A-52 (baseline reason
 codes). Phase 3 M2 decisions: A-53 (model seeds), A-54–A-58 (environment and table persistence plan), A-59–A-64
 (canonical JSON and typed Parquet tables; Windows-first workflow), A-65–A-72 (Parquet determinism probe; report
-`docs/PHASE_3_M24_DETERMINISM_REPORT.md`; no Parquet variant selected yet).
+`docs/PHASE_3_M24_DETERMINISM_REPORT.md`; no Parquet variant selected yet), A-73–A-78 (general table comparator).
 
 ## 13. Known data limitations and reproducibility notes
 

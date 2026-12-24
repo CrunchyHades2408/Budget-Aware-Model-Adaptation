@@ -9,13 +9,16 @@ implementation and occasional cross-platform verification; Linux-specific checks
 important (notably the PyArrow read-exit regression check, DATA_SCHEMA §9.6). Differences between platforms are
 reported, not hidden.
 
-**Phase 3 status (2026-12-24, M2.4 accepted):** 584 tests. At `1e0ab80` (M2.4b fix): Windows (acceptance, `.venv-p3`)
-581 passed, 3 skipped, 0 expected failures, 0 failed; Linux 582 passed, 2 skipped, 0 expected failures, 0 failed.
-Skips: the 2 live-network tests (both platforms) and, on Windows, the GNU OpenMP check (Windows wheels use vcomp; the
-OpenMP limit is covered by `test_any_openmp_pool_limited`). M2.4 platform procedure (A-69): Windows is the reference
-and acceptance platform; Linux gives targeted cross-platform verification (one probe run plus the comparison). The
-probe's results are in `docs/PHASE_3_M24_DETERMINISM_REPORT.md`. Earlier: M2.3 at `faf8d61`, Windows 476 passed /
-3 skipped (accepted); M2.2 at `1b2d2b4`, Windows 398 / 3, Linux 399 / 2.
+**Phase 3 status (2026-12-24, M2.5a accepted):** 667 tests. At `b02dee8` (M2.5a): Windows (acceptance, `.venv-p3`) 664
+passed, 3 skipped, 0 failed; Linux 665 passed, 2 skipped, 0 failed. Both platforms: all 266 focused persistence tests
+passed, including the 83 comparator tests. The comparator also found all 16 preserved Windows/Linux evidence file pairs
+of M2.4 equivalent and the 8 deterministic pairs byte-identical (read-only). M2.5b changes documentation only, so the
+suite was not repeated. Skips: the 2 live-network tests (both platforms) and, on Windows, the GNU OpenMP check (Windows
+wheels use vcomp; the OpenMP limit is covered by `test_any_openmp_pool_limited`). M2.4 platform procedure (A-69):
+Windows is the reference and acceptance platform; Linux gives targeted cross-platform verification (one probe run plus
+the comparison). The probe's results are in `docs/PHASE_3_M24_DETERMINISM_REPORT.md`. Earlier: M2.4 at `1e0ab80`, 584
+tests, Windows 581 / 3, Linux 582 / 2; M2.3 at `faf8d61`, Windows 476 passed / 3 skipped (accepted); M2.2 at `1b2d2b4`,
+Windows 398 / 3, Linux 399 / 2.
 
 **Status (2026-12-20 20:50 IST, Phase 2 complete, A-41):** 238 tests; final Phase 2 results: Windows (user, merged code,
 clean working tree) 236 passed, 2 skipped, 0 failed; Linux (`40751c9`) 236 passed, 2 skipped, 0 failed; the skipped tests
@@ -119,10 +122,12 @@ Mechanics tests use a 100,000-step calibration sample for speed; the R² accurac
 (500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
 | `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |
 
-## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4)
+## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5)
 
 | File | Tests | Covers |
 |---|---|---|
+| `tests/unit/test_persistence_compare.py` | 57 | M2.5a comparator on in-memory columns: equal, zero-row, all-null and self-compared tables; one changed value in each of the five types, nullable and not, with the right column and row; code-point strings; integers beyond 2⁵³; mask differences in both directions; values under masks ignored; A-40 boundaries, signed zero and overflow; only `floats_agree` decides, with its default tolerances; row counts and row order; measured and provenance differences reported but never decisive, without tolerance; missing, extra, wrongly typed, unequal-length and NaN columns `invalid` on either side; bad schema argument raises; canonical-JSON results; importing loads neither the probe nor Phase 2 |
+| `tests/integration/test_table_comparison.py` | 26 | M2.5a comparator on files (at most 1,230 rows): both variants and one against the other; a file with a copy and with itself; process values as diagnostics; empty, non-Parquet, truncated and page-damaged files `invalid`, also when compared with themselves; missing file, directory, wrong version, column set and table; inputs only read; the same verdict as the M2.4 probe's `compare` in 12 cases (the probe is a test oracle only) |
 | `tests/integration/test_parquet_determinism.py` | 105 | M2.4b determinism probe (`persistence/determinism.py`), both variants: pinned logical input digests at the approved sizes 0/1/1,230/200,000 (identical on Windows and Linux), exact types, special values, nulls, cardinality and the dictionary fallback at 200,000 rows; digests and writer ignore values under masks, detect mask and unmasked changes; measurement identity excludes measured and provenance columns; P01–P12 pass and catch a nondeterministic and an environment-dependent writer; footer violations; Arrow pool restore after errors and nesting; one real 10-child run (hash seed, time zone, Arrow pools, one change each; C06/C07 exercised exactly when the locale exists, else `not_exercised`); 24 controlled child results (fail / not exercised / pass rules); output-folder guard; exit codes 0/1/2 of `run`, `compare` and the child command incl. `--require-exercised` and write-once output; `compare` validity, A-58 criteria, A-40 boundaries (1 ULP, 5e-13 and 2e-12 relative, 5e-16 and 2e-15 absolute at zero), null masks, missing entries and variants, and verification of reference files against their reports (A-71: missing file, altered bytes, wrong size, wrong or outside path, recorded footer mismatch) |
 | `tests/unit/test_persistence_json.py` | 23 | M2.3a canonical JSON: exact bytes for a fixed object; sorted keys at every level, indent 1, ASCII, LF, exactly one trailing newline; order-independent stable bytes; exact round trip (−0.0, large ints, subnormal, max double, bool vs int); rejection of NaN, ±∞, non-str keys, tuples, sets, bytes, NumPy scalars/arrays, dates and subclasses with the offending path in the message; write-once (and nothing written for an invalid value); strict reader rejects NaN/Infinity tokens and duplicate keys |
 | `tests/unit/test_persistence_tables.py` | 55 | M2.3b typed Parquet tables, both variants (zstd3, none) where relevant: schema and table-kind rules; strict input (dtypes, 1-D, column set, lengths, unmasked NaN/±∞/NaT, non-str and non-UTF-8 strings, plain vs masked arrays); round trips of all five types with nulls (masks exact, int stays int64, bit-exact floats incl. −0.0/subnormals/extremes, Unicode, dates incl. 1969-12-31); placeholders under masks and full mask arrays; all-null and no-null nullable columns; zero-row tables (pyarrow 26.0.1: one row group); footer (exactly four `bama.*` keys, no `ARROW:schema`, created_by, one row group, compression per variant, statistics); writer options cover every parameter of `pq.write_table` and `pq.ParquetWriter`; no variant selected (`VariantSelectionPending`); single-threaded `ParquetFile.read` (spy) and a syntax-tree guard against `pq.read_table`/datasets; read validation (name, version, kind, column classes, types, nullability, order, foreign or extra footer keys, row groups, non-Parquet bytes); write-once; deterministic digest (file hash for deterministic tables, ignores measured/provenance, detects deterministic changes); in-process repeat smoke; 20-process write-read-exit regression (10 per variant, every exit code 0) |
