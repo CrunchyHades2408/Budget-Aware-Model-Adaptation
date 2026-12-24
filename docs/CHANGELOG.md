@@ -2,6 +2,28 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3a, M3b: streams, label gate and prediction table; M3c-0 documentation] — 2026-12-24
+### Code
+- M3a `7798bb1`: `src/budget_adaptation/streams/` with `StreamData`, `load_real_streams`, `synthetic_stream` and
+  `LabelGate` (one clock, owned `FeedbackTracker`, delay rule, release ledger, stage-boundary guard, `finish()`).
+- M3b `5d5db0b`: `src/budget_adaptation/persistence/schemas.py` (`PREDICTIONS`, version 1) and
+  `src/budget_adaptation/streams/predictions.py` (`prediction_table_columns`). No existing file changed in either commit.
+### Tests
+- M3a: 160 tests (42 + 63 + 55) and `tests/fixtures/streams.py`; full suite 827: Windows 824 passed / 3 skipped, Linux
+  825 / 2. M3b: 99 tests (47 + 52); full suite 926: Windows 923 / 3, Linux 924 / 2. 0 failed throughout.
+### Decisions
+- A-79–A-86; spec v1.21. A-01–A-78 unchanged. A-86 is approved but not implemented. No Parquet variant selected.
+### Docs (M3c-0)
+- **Correction:** EXPERIMENTAL_PROTOCOL §2 described `features_ref` as "hash of the feature row". It is the logical
+  reference `core18_v1@<origin_idx>`; the hash is the separate provenance column `features_sha256` (A-83).
+- DATA_SCHEMA §7, §9 introduction, §9.4 and §9.10 (new); EXPERIMENTAL_PROTOCOL §2, §3, §8; FORECASTING_MODEL_DESIGN §5, §8;
+  SOFTWARE_ARCHITECTURE §3; TESTING (status, §7); PHASE_STATUS (roadmap, approved but unassigned Phase 3 deliverables, two
+  open questions); DECISION_LOG; PROJECT_SPECIFICATION status and change history; README decision list.
+### Audit record
+- During M3 planning on 2026-12-24, a read-only audit of the build of record checked whether the label of the 2021-12-31
+  origin (its target is the first final-test session) exists for each of the 10 stocks. No label value was read or
+  printed. The accepted loader does not make this check, and no further test-period inspection is permitted.
+
 ## [Phase 3 M2.5: general table comparator] — 2026-12-24
 ### Code
 - M2.5a `b02dee8`: `src/budget_adaptation/persistence/compare.py`: `compare_tables`, `compare_table_files`,

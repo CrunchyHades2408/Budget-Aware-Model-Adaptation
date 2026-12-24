@@ -45,9 +45,18 @@ Notes:
 ## 2. Delayed-feedback mechanics (Workstream I) [D-08 APPROVED A-37; implemented in Phase 2: `feedback/tracker.py`]
 
 **Prediction store** (one row per stream × origin; append-only):
-`stream_id, origin_idx, origin_date, target_date, model_version, features_ref (hash of the feature row),
+`stream_id, origin_idx, origin_date, target_date, model_version, features_ref (logical reference to the feature row),
 y_hat, reveal_idx = origin_idx + 1 + D, y_true (NULL until revealed), revealed_at_idx, error (NULL until revealed),
 label_status ∈ {pending, revealed, unavailable}`.
+
+*Feature reference and feature hash (corrected 2026-12-24, A-83):* `features_ref` is the logical reference
+`core18_v1@<origin_idx>`; together with `stream_id` it identifies the feature row. The separate column
+`features_sha256` is the SHA-256 of that row's 18 exact float64 values in `FEATURES` order. It is provenance only: a
+difference is reported and never decides whether two tables are equivalent.
+
+*Persisted table (2026-12-24, A-84):* the store of a finished run is the `predictions` table, schema version 1
+(DATA_SCHEMA §9.10). Besides the fields above it holds `prediction_id`, `target_idx`, `partition`, `delay`,
+`config_ref`, `unavailable_reason` and `features_sha256`. It is written after `finish()`, so no row is `pending`.
 
 **Pending-feedback queue:** a FIFO ordered by `reveal_idx`. At each origin s, `release(s)` pops every entry with
 `reveal_idx ≤ s` and attaches `y_true` from the label source. Only released entries are visible to policies, drift
@@ -74,6 +83,10 @@ features are available, without regard to whether its target will exist (A-51); 
 
 **Evaluation set** for a stream: test origins whose features are all defined and whose target is defined. It is
 identical across policies, families, D and profiles for that stream.
+
+*Validation stage (2026-12-24, A-80):* the last validation origin is forecast, but its target belongs to the final-test
+period. Its label is withheld (`unavailable`, reason `WITHHELD_FINAL_TEST`), so the origin is not in the validation
+evaluation set. This holds for every policy, family, D and profile.
 
 **Primary metrics** (spec §9.1–9.2, and Phase 0 instruction):
 
@@ -195,6 +208,9 @@ A-40 tolerances, not by bytes.
 | `metrics.json` | primary and secondary metrics, compliance block |
 | `ground_truth_ref.json` | synthetic only: generator config hash and change points |
 | `events.parquet` | derived by the engine from decisions and budget events: drift alarms (`kind = detected`), triggers, fit attempts, deployments, rejections, blocks. One row per event, for timelines |
+
+*Reference forecasts (2026-12-24, A-85):* `predictions` schema version 1 does not contain them. They stay required
+(A-45) and are added with schema version 2 in M4.
 
 Experiment-level outputs, all written by the engine (`reporting` module; spec §10.4):
 

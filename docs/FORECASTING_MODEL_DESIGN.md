@@ -291,6 +291,14 @@ origin (e.g. a rights ex-date) is excluded for that stock only, identically for 
 training set. For D = 20 the initial window therefore ends 21 sessions before the stage start. This is the same for
 every policy.
 
+**Validation-stage clarifications (2026-12-24).**
+* *Initial fit (A-79):* s is the first session of the stage (real 984 = 2019-01-01; synthetic 990), also when the first
+  forecast comes later (real: session 1005 = 2019-01-30, because of a missing NIFTY session). Only `initial_pool`
+  origins enter. The last initial-pool origin is included for D = 0 only.
+* *Withheld label (A-80):* the last validation origin (real: 2021-12-31) is forecast, but its target lies in the
+  final-test period. Its label is never loaded, trained on or scored in the validation stage, so the validation
+  evaluation set has one origin fewer per stream than the set of origins with a defined target.
+
 **Why these boundaries (trade-offs):**
 * The test stream needs enough length for budgets to bind and for 2–5 regime episodes. About 5 years (≈ 1,230
   origins) gives K ≈ 10 / 20 / 59 under the budget-anchoring rule (BUDGET_MANAGER_DESIGN §4.1).
@@ -330,6 +338,9 @@ model set:
 
 Reason: with weak daily return predictability, readers need to see whether any model beats a zero forecast.
 Without that reference, the RMSE values cannot be interpreted.
+
+*Timing (2026-12-24, A-85):* both stay required and unchanged. They are added in M4 with prediction schema version 2;
+version 1 (DATA_SCHEMA §9.10) does not contain them.
 
 ## 9. Model-selection safeguards
 

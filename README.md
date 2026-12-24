@@ -246,6 +246,8 @@ sign-off). Phase 3 entry decisions: A-43 (per-stream budgets), A-44 (W = 750 and
 codes). Phase 3 M2 decisions: A-53 (model seeds), A-54–A-58 (environment and table persistence plan), A-59–A-64
 (canonical JSON and typed Parquet tables; Windows-first workflow), A-65–A-72 (Parquet determinism probe; report
 `docs/PHASE_3_M24_DETERMINISM_REPORT.md`; no Parquet variant selected yet), A-73–A-78 (general table comparator).
+Phase 3 M3 decisions: A-79–A-82 (streams, bounded loading and label gate), A-83–A-84 (feature reference, prediction
+table), A-85 (timing of the reference forecasts), A-86 (model version and training fingerprint; not implemented yet).
 
 ## 13. Known data limitations and reproducibility notes
 

@@ -130,18 +130,18 @@ rows in their future release order.
 | `origin_idx`, `target_idx` | trading-session indices (target = origin + 1 by default) |
 | `delay`, `reveal_idx` | D; reveal_idx = target_idx + D (A-37) |
 | `origin_label`, `target_label` | optional labels (e.g. dates for real data; empty for synthetic) |
-| `model_version`, `features_ref`, `config_ref` | references supplied at record time |
+| `model_version`, `features_ref`, `config_ref` | references supplied at record time; the Phase 3 `LabelGate` writes the logical `features_ref` `core18_v1@<origin_idx>` (A-83) |
 | `y_hat` | forecast |
 | `label_status` | pending / revealed / unavailable |
 | `y_true`, `error` | actual and y_true − y_hat; empty unless revealed |
 | `revealed_at_idx`, `release_seq` | session of release (= reveal_idx) and global release order; empty while pending |
 
-## 9. Phase 3 table format and canonical JSON (M2.3–M2.5; A-47, A-57, A-58, A-59–A-63, A-65–A-78)
+## 9. Phase 3 table format, canonical JSON and run tables (M2.3–M3b; A-47, A-57, A-58, A-59–A-63, A-65–A-84)
 
 Code: `src/budget_adaptation/persistence/tables.py` (typed Parquet tables) and `persistence/jsonio.py` (canonical
 JSON); the M2.4 determinism probe is `persistence/determinism.py` (§9.8) and the general table comparator is
-`persistence/compare.py` (§9.9). Run directories and run schemas come later (M6). No Parquet variant is selected yet
-(§9.5, A-72).
+`persistence/compare.py` (§9.9). The first run-table schema, `predictions`, is in `persistence/schemas.py` (§9.10);
+run directories and the other run schemas come later. No Parquet variant is selected yet (§9.5, A-72).
 
 ### 9.1 Canonical JSON (`jsonio`)
 
@@ -185,9 +185,10 @@ equal lengths; zero-row tables are allowed.
 | `deterministic` | deterministic only | the whole file |
 | `measurement` | at least one deterministic and at least one measured or provenance column | only the deterministic columns, through `deterministic_digest` (SHA-256 of the deterministic projection) |
 
-Measured columns hold elapsed times and overheads; provenance columns hold host, process or path facts. Neither
-takes part in identity or equivalence, but their names, types and nullability are part of the schema. Timestamps,
-run IDs and environment values never go into deterministic columns. The digest depends on the compression variant.
+Measured columns hold elapsed times and overheads; provenance columns hold host, process or path facts, and content
+hashes such as `features_sha256` (A-83). Neither takes part in identity or equivalence, but their names, types and
+nullability are part of the schema. Timestamps, run IDs and environment values never go into deterministic columns. The
+digest depends on the compression variant.
 
 ### 9.5 Writer, footer and variants (A-59, A-62)
 
@@ -359,3 +360,56 @@ are therefore `equivalent` with `measurement_values_differ = True`.
 
 Both apply A-58 with the same `floats_agree`. The probe and its accepted results are unchanged, production code does not
 import it (A-65), and a parity test keeps the shared behaviour equal.
+
+### 9.10 Prediction table `predictions` (M3b; A-80, A-81, A-83, A-84)
+
+Code: the schema is `persistence/schemas.py` (`PREDICTIONS`, version 1, kind `measurement`); the columns are built by
+`streams/predictions.py` (`prediction_table_columns(gate)`). One table covers one finished `LabelGate`, that is one
+stream and one delay, with one row per forecast in origin order. A stream without any forecastable origin gives a valid
+table with zero rows.
+
+| Column | Type | Nullable | Class | Content |
+|---|---|---|---|---|
+| `prediction_id` | string | no | deterministic | `<stream_id>:<origin_idx>`; unique within a run |
+| `stream_id` | string | no | deterministic | `real_<SYMBOL>` or the synthetic stream id |
+| `origin_idx` | int64 | no | deterministic | session index of the forecast origin t |
+| `origin_date` | date32 | yes | deterministic | its date; null for synthetic streams |
+| `target_idx` | int64 | no | deterministic | `origin_idx` + 1 |
+| `target_date` | date32 | yes | deterministic | its date; null for synthetic streams and for the withheld target |
+| `partition` | string | no | deterministic | partition of the origin (`validation` in Phase 3) |
+| `delay` | int64 | no | deterministic | D (A-37) |
+| `reveal_idx` | int64 | no | deterministic | `target_idx` + D |
+| `model_version` | string | no | deterministic | version of the model that made the forecast (format: A-86) |
+| `features_ref` | string | no | deterministic | logical reference `core18_v1@<origin_idx>` (A-83) |
+| `config_ref` | string | yes | deterministic | configuration reference; null if none was given |
+| `y_hat` | float64 | no | deterministic | forecast |
+| `label_status` | string | no | deterministic | `revealed` or `unavailable` |
+| `unavailable_reason` | string | yes | deterministic | `MISSING_LABEL` or `WITHHELD_FINAL_TEST`; null if revealed |
+| `y_true` | float64 | yes | deterministic | actual return; null if unavailable |
+| `error` | float64 | yes | deterministic | `y_true` − `y_hat`; null if unavailable |
+| `revealed_at_idx` | int64 | no | deterministic | session of release (= `reveal_idx`) |
+| `features_sha256` | string | no | provenance | SHA-256 of the row's 18 exact float64 values (little-endian, `FEATURES` order) |
+
+**Label outcomes**
+
+| `label_status` | `unavailable_reason` | `y_true`, `error` | `target_date` (real streams) |
+|---|---|---|---|
+| `revealed` | null | present | present |
+| `unavailable` | `MISSING_LABEL` (the validation return is undefined) | null | present |
+| `unavailable` | `WITHHELD_FINAL_TEST` (the target session belongs to the final test) | null | null |
+
+The reason is decided by position (`target_idx` ≥ `stage_end`), never by looking at the withheld label.
+
+* **Source.** Rows come from the tracker's complete release history, unavailable forecasts included, never from the
+  return value of `finish()`. Every forecast and its release are checked against the stream and the timing rule, and
+  the set of origins against the forecastable origins. Private labels are not reread and the tracker is not changed.
+* **Rules between columns** are checked when the table is built. A reader checks types and nulls only (§9.6).
+* **Writing** uses `tables.write_table` with an explicit variant; no variant is selected.
+* **Not in version 1:** the reference forecasts of A-45 (version 2, M4; A-85) and model-training metadata (A-86).
+
+**Input to these tables (M3a, A-81).** `streams.load_real_streams(build_dir, symbols)` hashes `features.csv` and
+`partitions.json` against the build manifest and then requests exactly sessions × stocks data lines; `symbols` must be
+the full stock universe of the build. It parses date, symbol, partition, the 18 features, `target` and `origin_ok`; in
+the last validation session only the first 21 fields. `target_date`, `target_status` and `exclusion_reason` are never
+parsed. On the build of record all four delays give 7,120 forecasts: 7,107 revealed, 3 `MISSING_LABEL` (RELIANCE
+2020-05-12; BHARTIARTL 2019-04-22 and 2021-09-24) and 10 `WITHHELD_FINAL_TEST` (origin 2021-12-31).

@@ -64,7 +64,7 @@ abstraction is left to Phase 2/3, where the feedback tracker consumes `features.
 | `data` | Source adapters (Yahoo, NSE validation), raw immutable store, manifest, cleaning rules R1–R7, session calendar | `fetch_raw(...)`, `build_calendar(...)`, `clean(raw) -> CleanPanel`, `DataManifest` (P1) | compute features or touch labels' timing |
 | `features` | Leakage-safe feature computation; exclusion mask | `compute_features(panel) -> FeatureFrame` (P1) | read beyond origin t |
 | `synthetic` | Seeded generator, ground truth | `generate(config, seed) -> Stream, GroundTruth` (P2). **Implemented:** `synthetic.generate(cfg)` (seed inside the validated config) → `SyntheticStream(stream, ground_truth, meta)`; `synthetic.features.core18_frame` adapter | depend on real data |
-| `streams` | Uniform stream abstraction for real and synthetic data | `Stream.origins`, `Stream.features(t)`, `Stream.label_source` (P1/P2) | expose labels to callers |
+| `streams` | Uniform stream abstraction for real and synthetic data | `Stream.origins`, `Stream.features(t)`, `Stream.label_source` (P1/P2). **Implemented (M3a, M3b; A-79–A-84):** `streams/data.py` `StreamData`, `load_real_streams`, `synthetic_stream`; `streams/gate.py` `LabelGate` (owns the only clock through one `FeedbackTracker`: `initial_training_rows`, `features`, `record`, `take_feedback`, `training_rows`, `advance`, `finish`); `streams/predictions.py` `prediction_table_columns` | expose labels to callers |
 | `feedback` | Prediction store, pending-label queue, reveal logic | `FeedbackTracker.record(...)`, `.release(s)`, `.revealed(model_version)` (P2). **Implemented:** `record`, `advance_to(s)`, `release()`, `take_new()`, `pending()`, `revealed(...)`, `status`, `write_csv` | return unreleased labels |
 | `models` | Model factory and registry (4 families + references), pipeline specs | `make_pipeline(family, params, seed)`, `ModelRegistry` (P3) | make adaptation decisions |
 | `drift` | Wrappers over River detectors fed revealed residuals | `ResidualMonitor.update(e, sigma)`, `.alarm` (P3) | see unrevealed residuals |
@@ -73,7 +73,7 @@ abstraction is left to Phase 2/3, where the feedback tracker consumes `features.
 | `evaluation` | Metrics, compliance, delays, statistics | `compute_metrics(run_dir)`, `paired_tests(...)` (P3/P5) | recompute predictions |
 | `reporting` | Engine-side aggregate tables (model/policy comparisons, synthetic vs real, test results), `events.parquet` derivation, **static figures** (Matplotlib) for every dashboard view and the report | `build_aggregates(experiment_id)`, `make_figures(experiment_id)` (P3 basic, P5 full) | depend on Streamlit |
 | `experiments` | Runner (prequential loop), config loading/validation, run IDs, registry | `run(config) -> run_dir` (P3) | contain algorithm logic of other modules |
-| `persistence` | Write-once run directories, schemas, versioning, file-based run index (`results/index.csv`), **read-only results reader** used by reporting and the dashboard | `RunWriter`, `RunReader`, `RunIndex`, `SCHEMA_VERSION` (P3); implemented so far: canonical JSON `persistence/jsonio.py` and typed Parquet tables `persistence/tables.py` (M2.3, DATA_SCHEMA §9); Parquet determinism probe `persistence/determinism.py` (M2.4, DATA_SCHEMA §9.8; validation tool, not exported, never imported by production code); general table comparator `persistence/compare.py` with `compare_tables`, `compare_table_files` (M2.5, DATA_SCHEMA §9.9) | overwrite existing runs; contain research logic |
+| `persistence` | Write-once run directories, schemas, versioning, file-based run index (`results/index.csv`), **read-only results reader** used by reporting and the dashboard | `RunWriter`, `RunReader`, `RunIndex`, `SCHEMA_VERSION` (P3); implemented so far: canonical JSON `persistence/jsonio.py` and typed Parquet tables `persistence/tables.py` (M2.3, DATA_SCHEMA §9); Parquet determinism probe `persistence/determinism.py` (M2.4, DATA_SCHEMA §9.8; validation tool, not exported, never imported by production code); general table comparator `persistence/compare.py` with `compare_tables`, `compare_table_files` (M2.5, DATA_SCHEMA §9.9); run-table schemas `persistence/schemas.py` with `PREDICTIONS` (M3b, DATA_SCHEMA §9.10) | overwrite existing runs; contain research logic |
 | `utils` | Logging, timing, environment capture, hashing, seeding | `capture_environment()`, `stable_hash()` (P1); `experiment_environment()`, `single_thread()` (P3 M2.2, `utils/environment.py`) | — |
 | `dashboard/` (outside the package; Phase 7 only) | Local read-only Streamlit viewer: run selection, filtering, sorting and comparison of persisted runs, plots of engine outputs, export of displayed tables | imports only `persistence.RunReader`/`RunIndex` and reads `results/aggregates` (P7) | compute metrics, fit or predict, run policies, launch experiments, retrain models or execute configurations (A-15); write to `results/`; be imported by the engine |
 
@@ -92,6 +92,11 @@ arises (tested). This is the only upward dependency of `utils`.
 same frozen Phase 2 module, so that there is only one tolerance rule. It imports it inside the comparison function;
 importing `persistence.compare` loads neither the synthetic package nor the determinism probe (tested). The probe
 (`persistence/determinism.py`, M2.4) imports `floats_agree()` in the same way.
+
+**Recorded dependency (Phase 3 M3a):** `streams` imports `feedback` (the gate owns a `FeedbackTracker`), `features`
+(the feature list) and `synthetic` (the `core18_v1` adapter). This differs from the direction drawn above, where
+`features` and `feedback` come after `streams`; there is no cycle, because none of them imports `streams`.
+`streams/predictions.py` does not import `persistence` (tested).
 
 ## 4. Architecture diagram
 
