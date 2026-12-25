@@ -9,7 +9,43 @@ implementation and occasional cross-platform verification; Linux-specific checks
 important (notably the PyArrow read-exit regression check, DATA_SCHEMA §9.6). Differences between platforms are
 reported, not hidden.
 
-**Phase 3 status (2026-12-25, M3c accepted):** 1,131 tests. At `77135a4` (M3c), Windows (acceptance, `.venv-p3`; log
+**Phase 3 status (2026-12-25, M3d accepted):** 1,356 tests. Official acceptance run on Windows (`.venv-p3`),
+2026-12-25 18:26–19:19 IST, result `ALL CHECKS PASSED`, script exit code 0:
+
+| | |
+|---|---|
+| Log | `windows_validation_m3d_012c0fc_20261225T182635.log`, SHA-256 `1b17501051730193a894ca2a70a16bd718ae56259eeda47cf7c979eccdff9419` |
+| Script | `phase3_m3d_windows_validate.ps1`, SHA-256 `a94c40d292b33316590e786767fd965089c02911ad12dfd1ee16ea120f98462b` |
+| INFY check | `phase3_m3d_infy_check.py`, SHA-256 `5a7ac7b92f6d7b9ac1b8dc68cfe775e81d3b4f4457082c5164da5d22e1c7d6b5` |
+| Deliberate breaks | `phase3_m3d_deliberate_breaks.py`, SHA-256 `f9b647c94d37527fa2cdd961ed40467d0726061e615c90ab3db53ae4c17f82b3` |
+| Location | `C:\Users\ASUS\OneDrive\Desktop\Major\phase3_validation\` (outside the repository) |
+| Platform | Windows 11 (10.0.26300), Python 3.12.10, AMD Ryzen 5 4600H, 12 logical cores; every lock pin installed at its exact version |
+
+| Stage | Commit | Results |
+|---|---|---|
+| 1: fit timer | `d33c82aae29db8adf0918b09a0cfe1264f5ad9fc` | 205 M3c tests and 14 timer tests passed; the M3c real-build check gave the same training fingerprints, forecast and table digests and sampled forecasts as the accepted M3c log (13 lines); full suite 1,142 passed, 3 skipped, 0 failed |
+| 2: M3d | `012c0fc7b43e878fad3154e6bab084fb07032be6` | 225 focused tests passed (14 timer, 211 M3d); INFY 16 of 16 runs, identical in a second process; full suite 1,353 passed, 3 skipped, 0 failed; 46 of 46 deliberate breaks caught, applied one at a time to a scratch copy, with the 225 tests passing on the unmodified copy before and after |
+
+Same 3 skips as below. The build of record, the preserved evidence, the lock file and every other branch, tag and remote
+reference were unchanged.
+
+**M3d check on the build of record (INFY, P0, validation stage).** Four families and four delays (0, 1, 5, 20), 16 runs.
+Every run has 739 decisions, 718 forecasts and 21 sessions without a forecast, one model version, no candidate activity
+and 0 charged seconds. Training fingerprints and forecasts are bit-identical to those of the M3c test driver. Each run was
+repeated within the process and in a second process with identical training fingerprints, forecasts and deterministic
+table content, and both Parquet variants were passed explicitly. The measured times (`policy_us`, fit times) differ between runs, as A-49
+allows. This is a software and reproducibility check: no accuracy was calculated, the M3d check ran no other stock, and it
+says nothing about predictive performance.
+
+*Supplementary Linux runs* (cloud container, not acceptance evidence; logs in the same folder): full suite 1,143 passed, 2
+skipped at `d33c82a` (`linux_full_suite_timer_d33c82a.log`) and 1,354 passed, 2 skipped at `012c0fc`
+(`linux_full_suite_m3d_012c0fc.log`); 46 of 46 deliberate breaks caught (`linux_deliberate_breaks_m3d_012c0fc.log`). The
+INFY results have not been compared between Windows and Linux.
+
+*Order of the timer gate.* The full Windows suite for the timer commit was run together with the M3d acceptance, not
+before M3d was written. The script tests the timer commit first and applies M3d only if that stage passes.
+
+**Earlier Phase 3 status (2026-12-25, M3c accepted):** 1,131 tests. At `77135a4` (M3c), Windows (acceptance, `.venv-p3`; log
 `windows_validation_m3c_77135a4.log`): 1,128 passed, 3 skipped, 0 failed; all 205 new tests passed; all 30 deliberate
 breaks, applied one at a time to a scratch copy, were caught. Linux (supplementary; run on the working files before the
 commit, reported result, no log file kept): 1,129 passed, 2 skipped, 0 failed. Same skips as below. The read-only check
@@ -165,10 +201,16 @@ Mechanics tests use a 100,000-step calibration sample for speed; the R² accurac
 (500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
 | `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |
 
-## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c)
+## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d)
 
 | File | Tests | Covers |
 |---|---|---|
+| `tests/unit/test_fit_timer.py` | 14 | M3d fit timer: encloses exactly `Pipeline.fit`, inside the thread limit; changes no model, fingerprint or forecast; a failed fit is timed and reported as before; not started for refused input; optional and keyword-only |
+| `tests/unit/test_policies.py` | 25 | M3d policies: exactly the approved codes, each with its own decision; P0 always waits; the context is immutable and holds three fields; importing `policies` loads no model, budget, stream or experiment code |
+| `tests/unit/test_budget_manager.py` | 30 | M3d budget manager: the interface is §10 with the approved additions and agrees with `configs/budgets.yaml`; the initial fit is recorded and not charged, attempted or deployed; a second one is refused; a candidate is charged for `Pipeline.fit` only, also if it fails; refused input is not an attempt; a failed candidate cannot be deployed; never blocks, deadline recorded only; calls out of order, for another stream or an earlier session refused |
+| `tests/unit/test_decision_log.py` | 28 | M3d `DECISIONS` schema and builder: exact columns, types and classes; no outcomes; `PREDICTIONS` unchanged; one row per session with or without a forecast; inconsistent rows and unexplained version changes refused |
+| `tests/integration/test_run_loop.py` | 88 | M3d runner: P0 for four families, four delays, real-like and synthetic streams, equal to the M3c test driver; order of calls; one initial fit and no candidate call; missing labels do not stop a run; a failure at any step stops it without a result; repeats, round trips in both variants and separate processes identical apart from measured times; nothing is written |
+| `tests/leakage/test_run_loop_no_future.py` | 40 | M3d isolation: validation labels cannot change P0; later data cannot change earlier rows; a policy sees a label only from its release on and never those of `finish()`; nothing it holds leads to the gate or to labels; final-test content has no influence |
 | `tests/unit/test_models.py` | 103 | M3c models: the approved pipelines and parameters, every other library setting pinned; seed handling; identical refits; Linear and Ridge against independent solutions; scaler fitted on exactly the given rows; a failed fit raises and returns no model; refused input; every fingerprint component and the documented byte layout |
 | `tests/integration/test_model_prequential.py` | 65 | M3c models through `LabelGate` to a stored table: four families, four delays, real-like and synthetic streams; a refit is first used at the next eligible origin; a failed refit leaves the caller's model unchanged; both Parquet variants, each passed explicitly; separate processes; last-bit input differences within A-40 |
 | `tests/leakage/test_model_no_future.py` | 37 | M3c isolation: later data, unreleased labels and final-test content cannot change earlier models or forecasts; scaling uses the training window only; a fitted model holds no route to labels |

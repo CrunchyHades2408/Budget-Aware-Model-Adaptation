@@ -220,6 +220,14 @@ A-40 tolerances, not by bytes.
 *Reference forecasts (2026-12-24, A-85):* `predictions` schema version 1 does not contain them. They stay required
 (A-45) and are added with schema version 2 in M4.
 
+*Decision log (2026-12-25, A-88):* `decisions` schema version 1 (DATA_SCHEMA §9.11) has one row per session of the stage,
+also for sessions without a forecast. It holds the decision, the reason code, the model version before and after, the
+number of labels released at that session and the measured policy time. It does not hold supporting values yet; P0 has
+none.
+
+*Implementation status (2026-12-25, after M3d):* the runner returns both tables, the budget state and the budget events
+in memory. No run ID, run directory or file of the table above is produced yet.
+
 Experiment-level outputs, all written by the engine (`reporting` module; spec §10.4):
 
 | Path | Content |

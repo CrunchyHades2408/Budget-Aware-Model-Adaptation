@@ -2,7 +2,8 @@
 
 **Status:** Phase 0 design. Both constraints and the strict/moderate/relaxed profiles are **[CONFIRMED]**
 requirements (spec §8). Definitions, numbers and mechanisms are **[PROPOSED]**. The interface is introduced in
-Phase 3 and enforcement in Phase 4 (**[CONFIRMED]** sequencing, ADR-004).
+Phase 3 and enforcement in Phase 4 (**[CONFIRMED]** sequencing, ADR-004). **Update 2026-12-25:** the interface of §10 is
+amended and implemented with the permissive manager (M3d, A-87); enforcement and the open parts of D-06 and D-07 are not.
 **Evidence:** `phase0_feasibility/d06_fit_time/` and `phase0_feasibility/runtime_enforcement/`.
 
 ---
@@ -189,7 +190,92 @@ counts; blocked requests by constraint; cumulative charged seconds; remaining-bu
 constraint was respected (`N ≤ K`, `C ≤ B + ε_kill`); every overshoot with its cause; end-to-end and monitoring
 overhead.
 
-## 10. Interface introduced in Phase 3 (ADR-004)
+## 10. Interface introduced in Phase 3 (ADR-004; amended 2026-12-25, A-87)
+
+**Status:** implemented in M3d (`012c0fc`) and accepted on Windows 2026-12-25. Code: `budget/protocol.py` (protocol and
+records), `budget/permissive.py` (`PermissiveBudgetManager`).
+
+```python
+class BudgetManager(Protocol):
+    def run_initial_fit(self, stream_id: str, origin_idx: int, job: FitJob) -> FitResult: ...   # recorded, not charged
+    def admit(self, stream_id: str, origin_idx: int, est_cost_s: float) -> Admission: ...       # granted | blocked(reason)
+    def run_fit(self, stream_id: str, origin_idx: int, job: FitJob, deadline_s: float) -> FitResult: ...  # charges time
+    def register_deployment(self, stream_id: str, origin_idx: int, new_version: int) -> None: ...  # raises if refused
+    def state(self, stream_id: str) -> BudgetState: ...
+    def events(self, stream_id: str) -> Sequence[BudgetEvent]: ...
+```
+
+### 10.1 What the amendment changes
+
+| Change to the Phase 0 interface | Reason |
+|---|---|
+| `run_initial_fit` added | the initial fit must be recorded by the budget manager (§2) without looking like an adaptation |
+| `origin_idx` on every call that writes an event | the audit log (§8) needs the session |
+| `fit_kind` (`initial` or `candidate`) on the `FIT_*` events | keeps the two kinds of fit apart in one log |
+| `BudgetState.initial_fit`, separate from all counters | the counters describe candidates only |
+
+There is no `estimate_cost` operation. The Phase 3 entry package proposed one, but cost estimation belongs to D-07 (§5),
+which is still open. `admit` takes the estimate as an argument.
+
+### 10.2 Contract of `run_initial_fit`
+
+* It runs once per stream and run, before any candidate. A second call is refused, also after a failed first one.
+* The model has version 1 (A-86).
+* It returns a `FitResult`. A failed fit has `status = "failed"`, `model = None` and the `ModelError`; the runner then
+  stops the run.
+* It writes `FIT_STARTED` and then `FIT_COMPLETED` or `FIT_FAILED`, with `fit_kind = "initial"` and `charged_s = 0`.
+* `BudgetState.initial_fit` holds its status, session, model version, `pipeline_fit_s` and `wall_s`.
+* It needs no admission, is not an attempt and is not a deployment. No candidate counter changes.
+
+### 10.3 Accounting
+
+Two times are measured for every fit, with `time.perf_counter()`:
+
+| Time | Interval | Use |
+|---|---|---|
+| `pipeline_fit_s` | `Pipeline.fit` only (scaler and estimator) | the charged interval of a candidate (`configs/budgets.yaml`) |
+| `wall_s` | the whole `fit_model` call: input checks, training fingerprint, thread limits and the fit | recorded, never charged |
+
+The budget manager measures `wall_s` around the call. It gets `pipeline_fit_s` through the optional `fit_timer` argument
+of `fit_model` (`d33c82a`): a context manager entered immediately around `Pipeline.fit`, inside `single_thread()`. It is
+left when the fit ends, also when the fit fails. It is never entered if the input is refused. Without a timer nothing
+changes; with one, models, training fingerprints and forecasts stay the same.
+
+| | Initial fit | Candidate, fit completed | Candidate, fit failed | Input refused before the fit |
+|---|---|---|---|---|
+| Operation | `run_initial_fit` | `run_fit` | `run_fit` | either |
+| `fit_kind` | `initial` | `candidate` | `candidate` | no event |
+| Both times recorded | yes, also if it fails | yes | yes | no |
+| `charged_s` | 0 | `pipeline_fit_s` | `pipeline_fit_s` until the failure | 0 |
+| Counts as an attempt | no | yes (`n_attempts`, `n_completed`) | yes (`n_attempts`, `n_failed`) | no; an error is raised |
+| Counts as a deployment | never | only through `register_deployment` | never; deployment is refused | no |
+
+A completed candidate is not a deployment. `n_deployed` increases only when `register_deployment` is called for it, and
+a candidate that is fitted but not deployed stays charged.
+
+This is the Phase 3 definition. No candidate evaluation exists yet; whether its time is charged, as §2 proposes, stays a
+Phase 4 question.
+
+### 10.4 `PermissiveBudgetManager`
+
+* K = ∞ and B = ∞, written as `None`. It admits every request; `est_cost_s` and `deadline_s` are recorded, not enforced.
+  Fits run **in-process**, with one thread.
+* One manager holds the budget of one stream in one run (A-43). Calls for another stream are refused.
+* It checks the order of calls: a completed initial fit, then per candidate `admit`, `run_fit` and
+  `register_deployment`. A candidate needs an admission at its own session and has the deployed version + 1. Only a
+  completed candidate that is still waiting can be deployed. Sessions never go backwards.
+* Events carry `at_s`, a `perf_counter` reading, for the start and end times that spec §8.2 asks for. Only differences
+  between readings have a meaning.
+* Events stay in memory. The remaining columns of §8 and a persisted event table are not implemented.
+
+### 10.5 Who calls the manager
+
+The runner owns every budget-manager call. A policy returns a decision and never fits a model or calls the manager
+(A-88). Phase 0 texts and diagrams that show a policy calling the manager are read this way. The M3d runner calls
+`run_initial_fit`, `state` and `events` only: P0 never adapts, so `admit`, `run_fit` and `register_deployment` are
+implemented and tested but not yet used by a run.
+
+### 10.6 Phase 0 version of the interface (kept for the record)
 
 ```python
 class BudgetManager(Protocol):

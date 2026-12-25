@@ -2,6 +2,25 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3d: run loop, permissive budget manager, decision log, P0; documentation close-out] — 2026-12-25
+### Code
+- Fit timer `d33c82a`: optional `fit_timer` argument of `fit_model`, around `Pipeline.fit` only. Models, training
+  fingerprints and forecasts unchanged.
+- M3d `012c0fc`: `src/budget_adaptation/policies/` (vocabulary, interface, P0), `budget/` (protocol,
+  `PermissiveBudgetManager`), `experiments/runner.py` (`run_stream`) and `experiments/decision_log.py`; `DECISIONS`
+  schema version 1 added to `persistence/schemas.py`. `PREDICTIONS` version 1 unchanged.
+### Tests
+- 225 tests (14 timer, 211 M3d); full suite 1,356. Windows acceptance: 1,142 passed / 3 skipped at `d33c82a`, 1,353 / 3 at
+  `012c0fc`, 0 failed; INFY 16 of 16 runs, identical in a second process; 46 of 46 deliberate breaks caught. Log and script
+  hashes: TESTING.
+### Decisions
+- A-87 (budget interface and accounting) and A-88 (run loop, P0, decision log). A-01–A-86 unchanged. D-06 and D-07 stay
+  pending. No Parquet variant selected.
+### Docs
+- BUDGET_MANAGER_DESIGN §10 (formal amendment; the Phase 0 interface is kept in §10.6) and status; ADR-004 (dated note);
+  SOFTWARE_ARCHITECTURE §3, §4, §5, §11; DATA_SCHEMA §9 introduction and §9.11 (new); EXPERIMENTAL_PROTOCOL §8; TESTING
+  (status, §7); PHASE_STATUS (M3d complete; M3e, M3f, M4 and the pilot not started); DECISION_LOG; README decision list.
+
 ## [Phase 3 M3c: four forecasting models; follow-up documentation] — 2026-12-25
 ### Code
 - M3c `77135a4`: `src/budget_adaptation/models/` (`ModelSpec`, `make_pipeline`, `fit_model`, `FittedModel`,

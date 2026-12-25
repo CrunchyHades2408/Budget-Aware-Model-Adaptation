@@ -136,12 +136,12 @@ rows in their future release order.
 | `y_true`, `error` | actual and y_true − y_hat; empty unless revealed |
 | `revealed_at_idx`, `release_seq` | session of release (= reveal_idx) and global release order; empty while pending |
 
-## 9. Phase 3 table format, canonical JSON and run tables (M2.3–M3b; A-47, A-57, A-58, A-59–A-63, A-65–A-84)
+## 9. Phase 3 table format, canonical JSON and run tables (M2.3–M3b, M3d; A-47, A-57, A-58, A-59–A-63, A-65–A-84, A-88)
 
 Code: `src/budget_adaptation/persistence/tables.py` (typed Parquet tables) and `persistence/jsonio.py` (canonical
 JSON); the M2.4 determinism probe is `persistence/determinism.py` (§9.8) and the general table comparator is
-`persistence/compare.py` (§9.9). The first run-table schema, `predictions`, is in `persistence/schemas.py` (§9.10);
-run directories and the other run schemas come later. No Parquet variant is selected yet (§9.5, A-72).
+`persistence/compare.py` (§9.9). Two run-table schemas are in `persistence/schemas.py`: `predictions` (§9.10) and
+`decisions` (§9.11); run directories and the other run schemas come later. No Parquet variant is selected yet (§9.5, A-72).
 
 ### 9.1 Canonical JSON (`jsonio`)
 
@@ -413,3 +413,40 @@ the full stock universe of the build. It parses date, symbol, partition, the 18 
 the last validation session only the first 21 fields. `target_date`, `target_status` and `exclusion_reason` are never
 parsed. On the build of record all four delays give 7,120 forecasts: 7,107 revealed, 3 `MISSING_LABEL` (RELIANCE
 2020-05-12; BHARTIARTL 2019-04-22 and 2021-09-24) and 10 `WITHHELD_FINAL_TEST` (origin 2021-12-31).
+
+### 9.11 Decision table `decisions` (M3d; A-52, A-88)
+
+Code: the schema is `persistence/schemas.py` (`DECISIONS`, version 1, kind `measurement`); the columns are built by
+`experiments/decision_log.py` (`decision_table_columns`). One table covers one finished run, with one row per session of
+the stage in session order, also for sessions without a forecast. `PREDICTIONS` version 1 is unchanged.
+
+| Column | Type | Nullable | Class | Content |
+|---|---|---|---|---|
+| `stream_id` | string | no | deterministic | as in `predictions` |
+| `origin_idx` | int64 | no | deterministic | the session |
+| `origin_date` | date32 | yes | deterministic | its date; null for synthetic streams |
+| `delay` | int64 | no | deterministic | D (A-37) |
+| `policy` | string | no | deterministic | policy name, for example `p0_no_retraining` |
+| `config_ref` | string | yes | deterministic | configuration reference; null if none was given |
+| `forecast_made` | bool | no | deterministic | whether this session has a row in `predictions` |
+| `model_version_before` | string | no | deterministic | model in use at this session |
+| `n_revealed` | int64 | no | deterministic | labels newly released at this session as `revealed` |
+| `n_unavailable` | int64 | no | deterministic | labels newly released at this session as `unavailable` |
+| `decision` | string | no | deterministic | `WAIT`, `RETRAIN` or `REJECT` |
+| `reason_code` | string | no | deterministic | one of the approved baseline codes (A-52) |
+| `fit_attempted` | bool | no | deterministic | whether a candidate fit was attempted; the initial fit never counts |
+| `model_version_after` | string | no | deterministic | model for the next forecast |
+| `policy_us` | float64 | no | measured | time of the policy call in microseconds |
+
+* **Measured time.** `policy_us` is always recorded and is excluded from byte identity and equivalence (A-49, A-57).
+* **Labels released by `finish()`** are in neither count. They appear only in `predictions`.
+* **No outcomes.** Actual returns and errors are only in `predictions`.
+* **Checks.** The builder runs after `finish()`. It refuses rows that miss, repeat or reorder a session, that contradict
+  the stream or the finished prediction table, that use an unknown code or a code with the wrong decision, or that change
+  the model version without a `RETRAIN` decision. A reader checks types and nulls only (§9.6).
+* **Writing** uses `tables.write_table` with an explicit variant; no variant is selected. The M3d runner returns the
+  columns in memory and writes nothing.
+* **Not in version 1:** the supporting values of a decision (ADAPTATION_POLICY_DESIGN §4). P0 has none.
+
+Under P0 every row has `WAIT`, `W_NO_RETRAINING_POLICY`, `fit_attempted` false and `<family>-v1` before and after. On the
+build of record an INFY run gives 739 rows: 718 sessions with a forecast and 21 without.

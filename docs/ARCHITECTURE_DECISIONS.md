@@ -36,6 +36,9 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
   **not** postponed to Phase 4.
 * **Consequences:** Phase 3 baseline results under the permissive manager are explicitly "uncapped". Capped
   comparisons start after Phase 4. Policy code does not change between phases.
+* **Note (2026-12-25, M3d; the decision above is unchanged):** the protocol and `PermissiveBudgetManager` are implemented
+  (`012c0fc`). The interface has the approved additions of A-87 (BUDGET_MANAGER_DESIGN §10). The runner, not the policy,
+  calls the manager (A-88).
 
 ## ADR-005: Python 3.12, venv + pip, committed lock file
 * **Status:** **Accepted** (user): Python 3.12 (A-13); venv + pip + `pyproject.toml` + fully pinned Windows lock

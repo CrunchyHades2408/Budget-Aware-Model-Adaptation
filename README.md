@@ -247,7 +247,8 @@ codes). Phase 3 M2 decisions: A-53 (model seeds), A-54–A-58 (environment and t
 (canonical JSON and typed Parquet tables; Windows-first workflow), A-65–A-72 (Parquet determinism probe; report
 `docs/PHASE_3_M24_DETERMINISM_REPORT.md`; no Parquet variant selected yet), A-73–A-78 (general table comparator).
 Phase 3 M3 decisions: A-79–A-82 (streams, bounded loading and label gate), A-83–A-84 (feature reference, prediction
-table), A-85 (timing of the reference forecasts), A-86 (model version and training fingerprint; implemented in M3c).
+table), A-85 (timing of the reference forecasts), A-86 (model version and training fingerprint; implemented in M3c),
+A-87–A-88 (budget interface and accounting; run loop, no-retraining baseline and decision log; implemented in M3d).
 
 ## 13. Known data limitations and reproducibility notes
 
