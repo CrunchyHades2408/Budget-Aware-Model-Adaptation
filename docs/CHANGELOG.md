@@ -2,6 +2,24 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3c: four forecasting models; follow-up documentation] — 2026-12-25
+### Code
+- M3c `77135a4`: `src/budget_adaptation/models/` (`ModelSpec`, `make_pipeline`, `fit_model`, `FittedModel`,
+  `ModelError`). No existing file changed; prediction schema version 1 unchanged.
+### Tests
+- 205 tests (103 + 65 + 37); full suite 1,131: Windows 1,128 passed / 3 skipped (acceptance log), Linux 1,129 / 2
+  (before the commit; reported, no log file kept); 0 failed. Windows: 30 of 30 deliberate breaks caught.
+### Decisions
+- No new decision. Dated notes below A-49 (CPU hardware as computational environment; row unchanged) and A-86
+  (implemented and accepted; decision text and approval unchanged, location column updated). A-40, its tolerances and
+  its implementation unchanged. No Parquet variant selected.
+### Docs
+- EXPERIMENTAL_PROTOCOL §8; TESTING (status, M3c evidence and its limits, §7); PHASE_STATUS; SOFTWARE_ARCHITECTURE §3
+  (`models` row) and §4, §11 (marked as target architecture; no registry; reference forecasts planned for M4); README
+  decision list; DECISION_LOG (dated notes; A-86 location column).
+- TESTING correction: the M3a and M3b deliberate breaks (23 and 20) are recorded as caught on Windows only; no Linux
+  record was found.
+
 ## [Phase 3 M3a, M3b: streams, label gate and prediction table; M3c-0 documentation] — 2026-12-24
 ### Code
 - M3a `7798bb1`: `src/budget_adaptation/streams/` with `StreamData`, `load_real_streams`, `synthetic_stream` and

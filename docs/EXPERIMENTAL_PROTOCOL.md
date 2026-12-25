@@ -189,6 +189,14 @@ match exactly and numbers agree within the A-40 tolerances; timestamps, run IDs,
 timings are recorded but excluded from byte-identity checks; differences are reported, never tuned away. Phase 3
 metadata also records scikit-learn, River, pyarrow, joblib and threadpoolctl versions and the thread settings.
 
+**CPU hardware (2026-12-24, clarification of A-49):** the same CPU hardware and an equivalent computational environment
+require byte-identical deterministic output. Different CPU hardware counts as a different computational environment.
+Across different computational environments, discrete outcomes are compared exactly (A-49) and numerical results with the
+unchanged A-40 rule, `|x−y| ≤ max(1e-15, 1e-12·max(|x|,|y|))`. A CPU model label alone does not establish that two
+environments are equivalent, so CPU identity, operating system, NumPy and SciPy versions, BLAS implementation and thread
+configuration are recorded as environment evidence. Agreement under this rule is numerical reproducibility only; it is
+not evidence of forecast accuracy or of one model being better than another.
+
 **Numerical environment (A-40, 2026-12-20):** every experiment run records `numerical_environment()` from
 `budget_adaptation.synthetic.reproducibility` (OS, OS release and version, platform, machine, byte order, Python
 version, implementation and compiler, NumPy, SciPy, pandas, pydantic, PyYAML versions, NumPy's BLAS) in its run

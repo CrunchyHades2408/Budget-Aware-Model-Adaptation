@@ -1,7 +1,9 @@
 # Software Architecture (Phase 0, Workstream L)
 
 **Status:** Phase 0 design **[PROPOSED]**, revised for the v1.2 scope clarification (A-07). Boundaries follow spec
-§10.2. Nothing below is implemented yet except the repository skeleton files listed in §8.
+§10.2. This document describes the target architecture, which is implemented phase by phase. What exists in the code is
+stated in §3 (the Phase 1 paragraph, and interfaces marked as implemented or given with a completed milestone); the rest
+is planned.
 
 **Scope in one line:** a research engine (Part 1, highest priority, Phases 1–6) that runs through Python commands
 and is tested and validated on its own, and a lightweight local read-only Streamlit dashboard (Part 2, Phase 7) that
@@ -66,7 +68,7 @@ abstraction is left to Phase 2/3, where the feedback tracker consumes `features.
 | `synthetic` | Seeded generator, ground truth | `generate(config, seed) -> Stream, GroundTruth` (P2). **Implemented:** `synthetic.generate(cfg)` (seed inside the validated config) → `SyntheticStream(stream, ground_truth, meta)`; `synthetic.features.core18_frame` adapter | depend on real data |
 | `streams` | Uniform stream abstraction for real and synthetic data | `Stream.origins`, `Stream.features(t)`, `Stream.label_source` (P1/P2). **Implemented (M3a, M3b; A-79–A-84):** `streams/data.py` `StreamData`, `load_real_streams`, `synthetic_stream`; `streams/gate.py` `LabelGate` (owns the only clock through one `FeedbackTracker`: `initial_training_rows`, `features`, `record`, `take_feedback`, `training_rows`, `advance`, `finish`); `streams/predictions.py` `prediction_table_columns` | expose labels to callers |
 | `feedback` | Prediction store, pending-label queue, reveal logic | `FeedbackTracker.record(...)`, `.release(s)`, `.revealed(model_version)` (P2). **Implemented:** `record`, `advance_to(s)`, `release()`, `take_new()`, `pending()`, `revealed(...)`, `status`, `write_csv` | return unreleased labels |
-| `models` | Model factory and registry (4 families + references), pipeline specs | `make_pipeline(family, params, seed)`, `ModelRegistry` (P3) | make adaptation decisions |
+| `models` | The four approved forecasting families (Linear Regression, Ridge, random forest, gradient boosting; A-44), each a `StandardScaler` plus estimator pipeline: fit on the given training rows, predict one row | **Implemented (M3c; A-44, A-86):** `models/forecaster.py` `FAMILIES`, `ModelSpec(family, params, seed)`, `make_pipeline(spec)`, `fit_model(spec, rows, *, stream_id, delay, version)`, `FittedModel` (`model_version`, `training_sha256`, `predict(x)`), `ModelError`; the fingerprint byte layout is in the module docstring. **Not implemented:** a model registry; the zero and training-window-mean reference forecasts, which are deferred to M4 (A-45, A-85) | make adaptation decisions |
 | `drift` | Wrappers over River detectors fed revealed residuals | `ResidualMonitor.update(e, sigma)`, `.alarm` (P3) | see unrevealed residuals |
 | `policies` | P0–P3 baselines (P3), BAAP-v1 (P4), shared decision/reason types | `Policy.decide(state) -> Decision` | run fits directly |
 | `budget` | Protocol, permissive (P3) and enforcing (P4) managers, worker process, audit log | `BudgetManager` protocol (BUDGET_MANAGER_DESIGN §10) | decide whether to adapt |
@@ -100,6 +102,13 @@ importing `persistence.compare` loads neither the synthetic package nor the dete
 
 ## 4. Architecture diagram
 
+**Target architecture, not implementation status.** The diagram shows the planned complete system; the same holds for
+the sequence in §5. Implemented so far (2026-12-25, after M3c): the data layer, `synthetic`, `features`, `streams`,
+`feedback`, the four forecasting families in `models/forecaster.py`, experiment configuration (`experiments/config.py`)
+and the typed tables and schemas of `persistence`. Planned: the runner, drift monitor, policies, budget manager, worker
+process, run directories with their index and `RunReader`, evaluation, reporting and the dashboard. No model registry
+exists. Box names are design names; §3 gives the actual interfaces.
+
 ```mermaid
 flowchart LR
     subgraph Data["Data layer"]
@@ -113,7 +122,7 @@ flowchart LR
     SYN --> STR
     STR --> FEAT[features]
     subgraph Engine["Research engine (experiments.runner)"]
-        FEAT --> MOD[models.registry]
+        FEAT --> MOD["models.forecaster (four families)"]
         MOD -->|forecast| FB[feedback.tracker]
         FB -->|revealed residuals only| DR[drift.monitor]
         FB --> POL[policies]
@@ -252,9 +261,12 @@ See TESTING.md. Every spec §12.1 test category is mapped to the phase that impl
 The engine is complete without the dashboard. Everything the dashboard displays already exists as an engine
 output. The dashboard only selects, filters, plots and exports.
 
+**Planned contract, not implementation status (2026-12-25):** no experiment run writes these files yet. For
+`predictions.parquet`, the table schema (version 1) and its column builder exist (M3b, DATA_SCHEMA §9.10).
+
 | Dashboard view | File(s) produced by the engine | Produced in | Engine static figure |
 |---|---|---|---|
-| Actual vs predicted returns | `results/<run_id>/predictions.parquet` (origin_date, y_true, y_hat, model_version, reference forecasts) | P3 | `forecast_vs_actual_<run>.png` |
+| Actual vs predicted returns | `results/<run_id>/predictions.parquet` (origin_date, y_true, y_hat, model_version: schema version 1; reference forecasts: planned for M4 with schema version 2, not in version 1, A-85) | P3 | `forecast_vs_actual_<run>.png` |
 | Forecasting-model comparisons | `aggregates/<exp>/model_comparison.csv` | P3 (initial), P5 | `model_comparison.png` |
 | MAE and RMSE | `results/<run_id>/metrics.json`; aggregate tables | P3 | in comparison figures |
 | Concept drift events | synthetic: `ground_truth_ref.json` + generator ground-truth file (change points, regimes); all runs: `events.parquet` with detector alarms and policy triggers, flagged `kind = detected` | P2 / P3–P4 | `drift_timeline_<run>.png` |

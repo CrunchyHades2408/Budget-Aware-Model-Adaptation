@@ -9,12 +9,48 @@ implementation and occasional cross-platform verification; Linux-specific checks
 important (notably the PyArrow read-exit regression check, DATA_SCHEMA §9.6). Differences between platforms are
 reported, not hidden.
 
-**Phase 3 status (2026-12-24, M3b accepted):** 926 tests. At `5d5db0b` (M3b): Windows (acceptance, `.venv-p3`) 923
+**Phase 3 status (2026-12-25, M3c accepted):** 1,131 tests. At `77135a4` (M3c), Windows (acceptance, `.venv-p3`; log
+`windows_validation_m3c_77135a4.log`): 1,128 passed, 3 skipped, 0 failed; all 205 new tests passed; all 30 deliberate
+breaks, applied one at a time to a scratch copy, were caught. Linux (supplementary; run on the working files before the
+commit, reported result, no log file kept): 1,129 passed, 2 skipped, 0 failed. Same skips as below. The read-only check
+on the build of record completed on Windows and Linux: 160 initial fits (10 stocks, 4 families, 4 delays) and, for each
+family, one INFY pass at D = 5 with two refits at fixed sessions, repeated with byte-identical tables within each
+environment; the build was unchanged.
+
+**M3c numerical agreement between two computational environments (A-49, A-40).** Windows 11 (Python 3.12.10) and a Linux
+virtual machine on the same laptop (Python 3.12.16). Both logs report the CPU model "AMD Ryzen 5 4600H with Radeon
+Graphics", with 12 and 4 logical cores. That label is what each system reports; it does not prove that the environments
+are equivalent. They are treated as different, because at least the operating system, the Python build and the visible
+cores differ, so A-40 applies and byte identity is not required. Discrete outcomes were compared exactly and are equal in
+the two logs: model versions with their forecast origins, training windows, and the combined training fingerprint of each
+family. All 88 sampled forecasts agree under the unchanged A-40 rule:
+
+| Family | Sampled forecasts | Identical | Largest absolute difference | Outside A-40 |
+|---|---|---|---|---|
+| Linear | 22 | 0 | 6.25e-17 | 0 |
+| Ridge | 22 | 0 | 3.45e-17 | 0 |
+| Random forest | 22 | 22 | 0 | 0 |
+| Gradient boosting | 22 | 22 | 0 | 0 |
+
+For the two tree families the digests over all 718 INFY forecasts are also equal; for Linear and Ridge the digests differ
+and only the sampled forecasts were compared.
+
+*Limits of this evidence:* the M3c forecasts have not been compared between different CPU hardware. The sampled
+forecasts are a software check: no accuracy was calculated, and numerical agreement is not evidence of predictive
+performance or of one model being better than another.
+
+**Earlier Phase 3 status (2026-12-24, M3b accepted):** 926 tests. At `5d5db0b` (M3b): Windows (acceptance, `.venv-p3`) 923
 passed, 3 skipped, 0 failed; Linux 924 passed, 2 skipped, 0 failed. At `7798bb1` (M3a): 827 tests; Windows 824 / 3, Linux
-825 / 2. Same skips as below. Deliberate breaks, applied one at a time to a scratch copy, were all caught on both
-platforms: 23 of 23 (M3a) and 20 of 20 (M3b). Read-only checks on the build of record passed for all four delays, and
-the 16 in-memory table digests of M3b (four delays, both variants, deterministic columns and whole files) were identical
-on Windows and Linux. M3c-0 changes documentation only, so the suite was not repeated.
+825 / 2. Same skips as below. Deliberate breaks, applied one at a time to a scratch copy, were all caught on
+Windows: 23 of 23 (M3a, `windows_validation_m3a_7798bb1.log`) and 20 of 20 (M3b, `windows_validation_m3b_5d5db0b.log`).
+*Correction (2026-12-25):* this paragraph said that the breaks were caught on both platforms; no Linux record of those
+runs was found, so no Linux result is claimed for them. The Linux suite totals for M3a and M3b in this paragraph are
+reported results; no log file was found for them either. Read-only checks on the build of record passed on Windows for
+all four delays (same two logs). For M3b, the in-memory tables were identical on Windows when repeated and after a round
+trip, for both variants (zstd3, none) and all four delays (0, 1, 5, 20); the log holds the 16 digests (deterministic
+columns and whole files). *Correction (2026-12-25):* this paragraph also said that these 16 digests were identical on
+Windows and Linux. That comparison was reported on 2026-12-24, but no record of the Linux digests was found, so equality
+between the platforms is not claimed. M3c-0 changes documentation only, so the suite was not repeated.
 
 **Earlier Phase 3 status (2026-12-24, M2.5a accepted):** 667 tests. At `b02dee8` (M2.5a): Windows (acceptance, `.venv-p3`) 664
 passed, 3 skipped, 0 failed; Linux 665 passed, 2 skipped, 0 failed. Both platforms: all 266 focused persistence tests
@@ -129,10 +165,13 @@ Mechanics tests use a 100,000-step calibration sample for speed; the R² accurac
 (500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
 | `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |
 
-## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b)
+## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c)
 
 | File | Tests | Covers |
 |---|---|---|
+| `tests/unit/test_models.py` | 103 | M3c models: the approved pipelines and parameters, every other library setting pinned; seed handling; identical refits; Linear and Ridge against independent solutions; scaler fitted on exactly the given rows; a failed fit raises and returns no model; refused input; every fingerprint component and the documented byte layout |
+| `tests/integration/test_model_prequential.py` | 65 | M3c models through `LabelGate` to a stored table: four families, four delays, real-like and synthetic streams; a refit is first used at the next eligible origin; a failed refit leaves the caller's model unchanged; both Parquet variants, each passed explicitly; separate processes; last-bit input differences within A-40 |
+| `tests/leakage/test_model_no_future.py` | 37 | M3c isolation: later data, unreleased labels and final-test content cannot change earlier models or forecasts; scaling uses the training window only; a fitted model holds no route to labels |
 | `tests/unit/test_prediction_table.py` | 47 | M3b schema and builder: the exact approved columns, types, nullability and classes; the masked-array contract, also for masks that are all false or all true, and a zero-row table; every row holds its own forecast, target, label and error (unique sentinels, four delays); the three label outcomes; the feature hash of the row the gate handed out; only after `finish()`; complete history whatever was collected; private labels never read, tracker unchanged; altered, missing, pending or duplicated records refused |
 | `tests/integration/test_stream_prequential.py` | 52 | M3b from stream to stored table and back: round trips in `zstd3` and `none`, each passed explicitly; no variant selected or assumed; write once; byte-identical repeats, also from separate processes with other hash seeds and time zones; comparator: a last-bit feature change is a `features_sha256` diagnostic only, a last-bit forecast change is within A-40, any changed outcome or association is not equivalent; final-test numbers in neither the table nor its file |
 | `tests/unit/test_streams.py` | 42 | M3a `StreamData` and adapters: boundaries, exact values and feature order, eligibility; no public label field; read-only arrays; constants equal to the project configuration; changed files, wrong universe, malformed rows and wrong stage metadata refused without reading a test row; synthetic boundaries and refused test seeds |
