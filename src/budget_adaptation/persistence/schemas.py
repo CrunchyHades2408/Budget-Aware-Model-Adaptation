@@ -12,6 +12,15 @@ forecast and its outcome.
 
 ``TableSchema`` checks types and nulls per column. Rules between columns are checked where the table is built
 (``streams.predictions``). Reference forecasts (P-14) are not part of version 1.
+
+``DECISIONS`` is the decision log of one finished run: one row per stage session, with or without a forecast.
+
+* ``origin_idx`` is the session. ``n_revealed`` and ``n_unavailable`` count the labels newly released at that session;
+  labels released after the last session are in neither.
+* ``fit_attempted`` refers to a candidate fit, never to the initial fit. ``model_version_before`` is the model in use at
+  the session, ``model_version_after`` the model for the next forecast.
+* ``policy_us`` is a measured time: recorded, and outside byte identity and equivalence (A-49).
+* Actual values and errors are only in ``PREDICTIONS``. Rules between columns: ``experiments.decision_log``.
 """
 from __future__ import annotations
 
@@ -40,4 +49,22 @@ PREDICTIONS = TableSchema("predictions", 1, TableKind.MEASUREMENT, (
     ColumnSpec("error", _FLOAT, True, _DET),                    # y_true - y_hat
     ColumnSpec("revealed_at_idx", _INT, False, _DET),
     ColumnSpec("features_sha256", _STR, False, _PROV),
+))
+
+DECISIONS = TableSchema("decisions", 1, TableKind.MEASUREMENT, (
+    ColumnSpec("stream_id", _STR, False, _DET),
+    ColumnSpec("origin_idx", _INT, False, _DET),
+    ColumnSpec("origin_date", _DATE, True, _DET),
+    ColumnSpec("delay", _INT, False, _DET),
+    ColumnSpec("policy", _STR, False, _DET),
+    ColumnSpec("config_ref", _STR, True, _DET),
+    ColumnSpec("forecast_made", ColumnType.BOOL, False, _DET),
+    ColumnSpec("model_version_before", _STR, False, _DET),
+    ColumnSpec("n_revealed", _INT, False, _DET),
+    ColumnSpec("n_unavailable", _INT, False, _DET),
+    ColumnSpec("decision", _STR, False, _DET),                  # WAIT | RETRAIN | REJECT
+    ColumnSpec("reason_code", _STR, False, _DET),               # approved codes only (A-52)
+    ColumnSpec("fit_attempted", ColumnType.BOOL, False, _DET),
+    ColumnSpec("model_version_after", _STR, False, _DET),
+    ColumnSpec("policy_us", _FLOAT, False, ColumnClass.MEASURED),
 ))
