@@ -1,7 +1,9 @@
 # Software Architecture (Phase 0, Workstream L)
 
 **Status:** Phase 0 design **[PROPOSED]**, revised for the v1.2 scope clarification (A-07). Boundaries follow spec
-§10.2. Nothing below is implemented yet except the repository skeleton files listed in §8.
+§10.2. This document describes the target architecture, which is implemented phase by phase. What exists in the code is
+stated in §3 (the Phase 1 paragraph, and interfaces marked as implemented or given with a completed milestone); the rest
+is planned.
 
 **Scope in one line:** a research engine (Part 1, highest priority, Phases 1–6) that runs through Python commands
 and is tested and validated on its own, and a lightweight local read-only Streamlit dashboard (Part 2, Phase 7) that
@@ -44,6 +46,11 @@ baseline). **Pending:** P-20 (Parquet).
   * **pydantic**: validated configuration (spec §12.2, "centralised configuration and validated parameters").
   * **scipy**: statistics (Wilcoxon, bootstrap helpers).
   * **yfinance** (optional): data retrieval, decided in Phase 1.
+  * **threadpoolctl** (direct from Phase 3 M2, A-54): limit native BLAS/OpenMP thread pools to one thread for
+    reproducible fit timing and record the thread pools in run metadata. Already pinned (3.8.0) in the lock as a
+    scikit-learn dependency; `joblib` is not a direct dependency.
+* Phase 3 versions (lock, verified M2.1 on Linux; `docs/PHASE_3_M2_ENVIRONMENT_LINUX.txt`): scikit-learn 1.10.0,
+  river 0.27.0, pyarrow 26.0.1, joblib 1.6.0, threadpoolctl 3.8.0, numpy 2.5.5, scipy 1.18.1, pandas 3.1.2.
 * The Phase 0 pilots used Python 3.13 / sklearn 1.9.1 (cloud) and Python 3.10 / sklearn 1.7.2 (laptop VM). These
   were measurement environments only, not the project environment.
 
@@ -59,17 +66,17 @@ abstraction is left to Phase 2/3, where the feedback tracker consumes `features.
 | `data` | Source adapters (Yahoo, NSE validation), raw immutable store, manifest, cleaning rules R1–R7, session calendar | `fetch_raw(...)`, `build_calendar(...)`, `clean(raw) -> CleanPanel`, `DataManifest` (P1) | compute features or touch labels' timing |
 | `features` | Leakage-safe feature computation; exclusion mask | `compute_features(panel) -> FeatureFrame` (P1) | read beyond origin t |
 | `synthetic` | Seeded generator, ground truth | `generate(config, seed) -> Stream, GroundTruth` (P2). **Implemented:** `synthetic.generate(cfg)` (seed inside the validated config) → `SyntheticStream(stream, ground_truth, meta)`; `synthetic.features.core18_frame` adapter | depend on real data |
-| `streams` | Uniform stream abstraction for real and synthetic data | `Stream.origins`, `Stream.features(t)`, `Stream.label_source` (P1/P2) | expose labels to callers |
+| `streams` | Uniform stream abstraction for real and synthetic data | `Stream.origins`, `Stream.features(t)`, `Stream.label_source` (P1/P2). **Implemented (M3a, M3b; A-79–A-84):** `streams/data.py` `StreamData`, `load_real_streams`, `synthetic_stream`; `streams/gate.py` `LabelGate` (owns the only clock through one `FeedbackTracker`: `initial_training_rows`, `features`, `record`, `take_feedback`, `training_rows`, `advance`, `finish`); `streams/predictions.py` `prediction_table_columns` | expose labels to callers |
 | `feedback` | Prediction store, pending-label queue, reveal logic | `FeedbackTracker.record(...)`, `.release(s)`, `.revealed(model_version)` (P2). **Implemented:** `record`, `advance_to(s)`, `release()`, `take_new()`, `pending()`, `revealed(...)`, `status`, `write_csv` | return unreleased labels |
-| `models` | Model factory and registry (4 families + references), pipeline specs | `make_pipeline(family, params, seed)`, `ModelRegistry` (P3) | make adaptation decisions |
+| `models` | The four approved forecasting families (Linear Regression, Ridge, random forest, gradient boosting; A-44), each a `StandardScaler` plus estimator pipeline: fit on the given training rows, predict one row | **Implemented (M3c; A-44, A-86):** `models/forecaster.py` `FAMILIES`, `ModelSpec(family, params, seed)`, `make_pipeline(spec)`, `fit_model(spec, rows, *, stream_id, delay, version)`, `FittedModel` (`model_version`, `training_sha256`, `predict(x)`), `ModelError`; the fingerprint byte layout is in the module docstring. **Not implemented:** a model registry; the zero and training-window-mean reference forecasts, which are deferred to M4 (A-45, A-85) | make adaptation decisions |
 | `drift` | Wrappers over River detectors fed revealed residuals | `ResidualMonitor.update(e, sigma)`, `.alarm` (P3) | see unrevealed residuals |
 | `policies` | P0–P3 baselines (P3), BAAP-v1 (P4), shared decision/reason types | `Policy.decide(state) -> Decision` | run fits directly |
 | `budget` | Protocol, permissive (P3) and enforcing (P4) managers, worker process, audit log | `BudgetManager` protocol (BUDGET_MANAGER_DESIGN §10) | decide whether to adapt |
 | `evaluation` | Metrics, compliance, delays, statistics | `compute_metrics(run_dir)`, `paired_tests(...)` (P3/P5) | recompute predictions |
 | `reporting` | Engine-side aggregate tables (model/policy comparisons, synthetic vs real, test results), `events.parquet` derivation, **static figures** (Matplotlib) for every dashboard view and the report | `build_aggregates(experiment_id)`, `make_figures(experiment_id)` (P3 basic, P5 full) | depend on Streamlit |
 | `experiments` | Runner (prequential loop), config loading/validation, run IDs, registry | `run(config) -> run_dir` (P3) | contain algorithm logic of other modules |
-| `persistence` | Write-once run directories, schemas, versioning, file-based run index (`results/index.csv`), **read-only results reader** used by reporting and the dashboard | `RunWriter`, `RunReader`, `RunIndex`, `SCHEMA_VERSION` (P3) | overwrite existing runs; contain research logic |
-| `utils` | Logging, timing, environment capture, hashing, seeding | `capture_environment()`, `stable_hash()` (P1) | — |
+| `persistence` | Write-once run directories, schemas, versioning, file-based run index (`results/index.csv`), **read-only results reader** used by reporting and the dashboard | `RunWriter`, `RunReader`, `RunIndex`, `SCHEMA_VERSION` (P3); implemented so far: canonical JSON `persistence/jsonio.py` and typed Parquet tables `persistence/tables.py` (M2.3, DATA_SCHEMA §9); Parquet determinism probe `persistence/determinism.py` (M2.4, DATA_SCHEMA §9.8; validation tool, not exported, never imported by production code); general table comparator `persistence/compare.py` with `compare_tables`, `compare_table_files` (M2.5, DATA_SCHEMA §9.9); run-table schemas `persistence/schemas.py` with `PREDICTIONS` (M3b, DATA_SCHEMA §9.10) | overwrite existing runs; contain research logic |
+| `utils` | Logging, timing, environment capture, hashing, seeding | `capture_environment()`, `stable_hash()` (P1); `experiment_environment()`, `single_thread()` (P3 M2.2, `utils/environment.py`) | — |
 | `dashboard/` (outside the package; Phase 7 only) | Local read-only Streamlit viewer: run selection, filtering, sorting and comparison of persisted runs, plots of engine outputs, export of displayed tables | imports only `persistence.RunReader`/`RunIndex` and reads `results/aggregates` (P7) | compute metrics, fit or predict, run policies, launch experiments, retrain models or execute configurations (A-15); write to `results/`; be imported by the engine |
 
 Dependency direction (no cycles): `utils` ← `data`/`synthetic` ← `streams` ← `features` ← `feedback`, `models`,
@@ -78,7 +85,29 @@ Dependency direction (no cycles): `utils` ← `data`/`synthetic` ← `streams` �
 the engine depends on the dashboard**, and Streamlit is an optional extra that the engine never imports.
 `policies` depends on the `budget` *protocol* only, never on an implementation.
 
+**Recorded exception (Phase 3 M2.2):** `utils/environment.py` wraps the A-40 function `numerical_environment()`,
+which lives in the Phase 2 module `synthetic/reproducibility.py` (frozen; not moved). It imports it inside
+`experiment_environment()`, so importing `utils.environment` does not load the synthetic package and no import cycle
+arises (tested). This is the only upward dependency of `utils`.
+
+**Recorded exception (Phase 3 M2.5, A-78):** `persistence/compare.py` uses the A-40 function `floats_agree()` from the
+same frozen Phase 2 module, so that there is only one tolerance rule. It imports it inside the comparison function;
+importing `persistence.compare` loads neither the synthetic package nor the determinism probe (tested). The probe
+(`persistence/determinism.py`, M2.4) imports `floats_agree()` in the same way.
+
+**Recorded dependency (Phase 3 M3a):** `streams` imports `feedback` (the gate owns a `FeedbackTracker`), `features`
+(the feature list) and `synthetic` (the `core18_v1` adapter). This differs from the direction drawn above, where
+`features` and `feedback` come after `streams`; there is no cycle, because none of them imports `streams`.
+`streams/predictions.py` does not import `persistence` (tested).
+
 ## 4. Architecture diagram
+
+**Target architecture, not implementation status.** The diagram shows the planned complete system; the same holds for
+the sequence in §5. Implemented so far (2026-12-25, after M3c): the data layer, `synthetic`, `features`, `streams`,
+`feedback`, the four forecasting families in `models/forecaster.py`, experiment configuration (`experiments/config.py`)
+and the typed tables and schemas of `persistence`. Planned: the runner, drift monitor, policies, budget manager, worker
+process, run directories with their index and `RunReader`, evaluation, reporting and the dashboard. No model registry
+exists. Box names are design names; §3 gives the actual interfaces.
 
 ```mermaid
 flowchart LR
@@ -93,7 +122,7 @@ flowchart LR
     SYN --> STR
     STR --> FEAT[features]
     subgraph Engine["Research engine (experiments.runner)"]
-        FEAT --> MOD[models.registry]
+        FEAT --> MOD["models.forecaster (four families)"]
         MOD -->|forecast| FB[feedback.tracker]
         FB -->|revealed residuals only| DR[drift.monitor]
         FB --> POL[policies]
@@ -183,7 +212,7 @@ budget-aware-model-adaptation/
 ├── dashboard/app.py                  P7 only (read-only viewer; optional `dashboard` extra)
 ├── notebooks/                        as needed
 ├── tests/{unit,integration,leakage}/ ✅ P1 (+ fixtures/)
-├── scripts/                          ✅ P1 (phase1_run.ps1/.sh)
+├── scripts/                          ✅ P1 (phase1_run.ps1/.sh); P3 M2.4: phase3_determinism_probe.py (probe CLI)
 ├── requirements/                     ✅ P1 (lock-py312-win_amd64.txt)
 ├── artifacts/{models,figures,reports}/  generated (git-ignored except selected reports)
 ├── results/                          generated, write-once (git-ignored)
@@ -232,9 +261,12 @@ See TESTING.md. Every spec §12.1 test category is mapped to the phase that impl
 The engine is complete without the dashboard. Everything the dashboard displays already exists as an engine
 output. The dashboard only selects, filters, plots and exports.
 
+**Planned contract, not implementation status (2026-12-25):** no experiment run writes these files yet. For
+`predictions.parquet`, the table schema (version 1) and its column builder exist (M3b, DATA_SCHEMA §9.10).
+
 | Dashboard view | File(s) produced by the engine | Produced in | Engine static figure |
 |---|---|---|---|
-| Actual vs predicted returns | `results/<run_id>/predictions.parquet` (origin_date, y_true, y_hat, model_version, reference forecasts) | P3 | `forecast_vs_actual_<run>.png` |
+| Actual vs predicted returns | `results/<run_id>/predictions.parquet` (origin_date, y_true, y_hat, model_version: schema version 1; reference forecasts: planned for M4 with schema version 2, not in version 1, A-85) | P3 | `forecast_vs_actual_<run>.png` |
 | Forecasting-model comparisons | `aggregates/<exp>/model_comparison.csv` | P3 (initial), P5 | `model_comparison.png` |
 | MAE and RMSE | `results/<run_id>/metrics.json`; aggregate tables | P3 | in comparison figures |
 | Concept drift events | synthetic: `ground_truth_ref.json` + generator ground-truth file (change points, regimes); all runs: `events.parquet` with detector alarms and policy triggers, flagged `kind = detected` | P2 / P3–P4 | `drift_timeline_<run>.png` |

@@ -1,0 +1,47 @@
+# Phase 3 pilot (validated by budget_adaptation.experiments.config; unknown keys rejected).
+# VALIDATION DATA ONLY (A-50): real 2019-01-01 -> 2021-12-31 and synthetic validation seeds. The real test period
+# (from 2022-01-01, A-21) and the synthetic test seeds 2000-2029 (A-39) are refused by the validator; those guards
+# are fixed in code, not read from this file. Pilot results are preliminary and are not selected configurations.
+schema_version: 1
+
+experiment_id: phase3_pilot
+purpose: pilot                    # [APPROVED A-50]
+stage: validation                 # [APPROVED A-50] the only stage allowed in Phase 3
+test_data_access: forbidden       # [APPROVED A-50] must be 'forbidden'; checked against the fixed guards in code
+
+configs:                          # repository-relative; loaded and cross-checked together
+  models: configs/models.yaml
+  policies: configs/policies.yaml
+  budgets: configs/budgets.yaml
+  data: configs/data.yaml
+  synthetic: configs/synthetic_drift.yaml
+
+policies: [p0_no_retraining, p1_periodic, p2_error_threshold, p3_drift_detector]   # [APPROVED A-18, A-42]
+delays: [0, 5]                    # [APPROVED A-37 primary delays; A-50]
+budget_profile: permissive        # [APPROVED A-04, A-43]
+
+model_seeds:                      # MODEL ESTIMATOR random seeds [APPROVED A-44 rule; values A-53]
+  real: 42                        # random_state of RandomForest / GradientBoosting on the real streams
+  synthetic: 42                   # random_state of the estimators on the synthetic streams
+  # These seeds are independent of the synthetic DATA-GENERATION seeds (synthetic.seeds: 1000-1004), which are
+  # unchanged and are not affected by them. The same model seed is used by every comparable run (all policies and
+  # delays of a stream x family) and is reused for every (re)fit within a run (A-44). null = pending: blocks runs.
+
+real:
+  build_id: build-20261219T135331Z-b39f2445   # [APPROVED A-33] Phase 1 build of record (read only)
+  stocks: [ICICIBANK, INFY, RELIANCE, MARUTI, SUNPHARMA, HINDUNILVR, BHARTIARTL, TATASTEEL, LT, TITAN]  # [A-10]
+  families: [linear, ridge, random_forest, gradient_boosting]                                       # [A-44]
+  period: {start: "2019-01-01", end: "2021-12-31"}   # [APPROVED A-21, A-50] validation stream
+
+synthetic:
+  seeds: [1000, 1001, 1002, 1003, 1004]   # [APPROVED A-50] DATA-GENERATION seeds (validation seeds only)
+  placement_segment: validation           # [APPROVED A-39] validation seeds carry their drift in the validation segment
+  scenarios:                              # [APPROVED A-50]
+    - {name: none, mechanism: none, pattern: none, severity: none}
+    - {name: concept_abrupt_medium, mechanism: concept, pattern: abrupt, severity: medium}
+    - {name: volatility_abrupt_medium, mechanism: volatility, pattern: abrupt, severity: medium}
+  families: [ridge, random_forest]        # [APPROVED A-50]
+  smoke_check:                            # entry package §8 (gate G1: all four families on synthetic streams)
+    seeds: [1000]
+    scenarios: [none]
+    families: [linear, gradient_boosting]

@@ -130,8 +130,286 @@ rows in their future release order.
 | `origin_idx`, `target_idx` | trading-session indices (target = origin + 1 by default) |
 | `delay`, `reveal_idx` | D; reveal_idx = target_idx + D (A-37) |
 | `origin_label`, `target_label` | optional labels (e.g. dates for real data; empty for synthetic) |
-| `model_version`, `features_ref`, `config_ref` | references supplied at record time |
+| `model_version`, `features_ref`, `config_ref` | references supplied at record time; the Phase 3 `LabelGate` writes the logical `features_ref` `core18_v1@<origin_idx>` (A-83) |
 | `y_hat` | forecast |
 | `label_status` | pending / revealed / unavailable |
 | `y_true`, `error` | actual and y_true − y_hat; empty unless revealed |
 | `revealed_at_idx`, `release_seq` | session of release (= reveal_idx) and global release order; empty while pending |
+
+## 9. Phase 3 table format, canonical JSON and run tables (M2.3–M3b; A-47, A-57, A-58, A-59–A-63, A-65–A-84)
+
+Code: `src/budget_adaptation/persistence/tables.py` (typed Parquet tables) and `persistence/jsonio.py` (canonical
+JSON); the M2.4 determinism probe is `persistence/determinism.py` (§9.8) and the general table comparator is
+`persistence/compare.py` (§9.9). The first run-table schema, `predictions`, is in `persistence/schemas.py` (§9.10);
+run directories and the other run schemas come later. No Parquet variant is selected yet (§9.5, A-72).
+
+### 9.1 Canonical JSON (`jsonio`)
+
+`canonical_json_bytes(obj)`: keys sorted at every level, indentation of one space, ASCII escaping, UTF-8, LF line
+endings, exactly one trailing newline. Accepted values are exactly `dict` (with `str` keys), `list`, `str`, `int`,
+finite `float`, `bool` and `None`; anything else (tuples, sets, bytes, dates, NumPy scalars or arrays, NaN, ±∞,
+subclasses) raises `JsonValueError` naming the path (for example `$.metrics.mae`). Unlimited budget values are
+written as `null` plus a flag. `write_json_once(path, obj)` writes through `utils.io.write_once_bytes`;
+`read_json(path)` rejects duplicate keys and the tokens `NaN`, `Infinity`, `-Infinity`. The Phase 1 writer
+`utils.io.write_once_json` is unchanged and not canonical.
+
+### 9.2 Types and input (A-61)
+
+| `ColumnType` | Parquet / Arrow | Input array (non-nullable: plain `ndarray`; nullable: `numpy.ma.MaskedArray`) |
+|---|---|---|
+| `int64` | INT64 / int64 | dtype `int64` exactly |
+| `float64` | DOUBLE / float64 | dtype `float64`; unmasked NaN and ±∞ rejected |
+| `bool` | BOOLEAN / bool | dtype `bool` |
+| `string` | BYTE_ARRAY UTF-8 / string | dtype `object` holding `str`; invalid UTF-8 (lone surrogates) rejected |
+| `date32` | INT32 DATE / date32 | dtype `datetime64[D]`; unmasked NaT rejected |
+
+No implicit casting (int32, float32, `<U` strings, `datetime64[ns]` and the like are rejected). Timestamps, decimals
+and nested types cannot be expressed. Columns must match the schema's names exactly, be one-dimensional and have
+equal lengths; zero-row tables are allowed.
+
+### 9.3 Nullable columns (A-57, A-63)
+
+* A nullable column is written and read as `numpy.ma.MaskedArray`; a non-nullable column as a plain `ndarray`.
+* On write, values at masked positions are ignored and stored as Parquet nulls (a masked NaN or NaT is fine).
+* On read, the mask is always a full boolean array (never `nomask`), and masked positions of the underlying buffer
+  hold fixed placeholders: `0`, `0.0`, `False`, `""`, `1970-01-01`. **The mask is authoritative. The placeholders
+  remain reachable through `.data`; consumers must never interpret masked underlying values as observations.**
+* Nulls are never turned into 0 or NaN in an unmasked position, integer columns stay `int64`, and floats are
+  bit-exact (including −0.0, subnormals and extremes). Arrow's own `to_numpy()` would turn a nullable int64 column
+  into float64 with NaN; the reader therefore fills nulls with the placeholder and reads the mask separately.
+
+### 9.4 Table kinds and column classes (A-57)
+
+| Kind | Columns | Byte identity |
+|---|---|---|
+| `deterministic` | deterministic only | the whole file |
+| `measurement` | at least one deterministic and at least one measured or provenance column | only the deterministic columns, through `deterministic_digest` (SHA-256 of the deterministic projection) |
+
+Measured columns hold elapsed times and overheads; provenance columns hold host, process or path facts, and content
+hashes such as `features_sha256` (A-83). Neither takes part in identity or equivalence, but their names, types and
+nullability are part of the schema. Timestamps, run IDs and environment values never go into deterministic columns. The
+digest depends on the compression variant.
+
+### 9.5 Writer, footer and variants (A-59, A-62)
+
+* Written with `pyarrow.parquet.ParquetWriter` (pandas is not used), `store_schema=False`, and exactly four footer
+  key-value entries added with `add_key_value_metadata`: `bama.schema_name`, `bama.schema_version` (decimal string),
+  `bama.table_kind`, `bama.column_classes` (compact sorted JSON `{column: class}`). Column order, types and
+  nullability are checked from the Parquet schema itself (REQUIRED for non-nullable, OPTIONAL for nullable).
+* Every pyarrow 26.0.1 writer option is set explicitly (`PARQUET_WRITER_OPTIONS`): `version "2.6"`,
+  `data_page_version "1.0"`, `data_page_size 1_048_576`, `max_rows_per_page 20_000`, `write_batch_size 1_024`,
+  `use_dictionary True`, `dictionary_pagesize_limit 1_048_576`, `write_statistics True`, `use_byte_stream_split
+  False`, `column_encoding None`, `store_schema False`, `write_page_index False`, `write_page_checksum False`,
+  `bloom_filter_options None`, `sorting_columns None`, `use_content_defined_chunking False`,
+  `use_compliant_nested_type True`, `store_decimal_as_integer False`, `write_time_adjusted_to_utc False`,
+  `coerce_timestamps None`, `use_deprecated_int96_timestamps None`, `allow_truncated_timestamps False`, `flavor None`,
+  `filesystem None`, `encryption_properties None`, `writer_engine_version None`; `row_group_size 1_048_576`. A test
+  requires these to cover every parameter of both `pq.write_table` and `pq.ParquetWriter`.
+* Row groups: one for a non-empty table; a zero-row table is written by pyarrow 26.0.1 as one row group with zero
+  rows, and the reader accepts zero or one row group when there are no rows.
+* Variants: `zstd3` (`compression "zstd"`, level 3) and `none` (uncompressed), both fully supported and tested.
+  **No variant is selected** (`SELECTED_PARQUET_VARIANT = None`): a call without an explicit `variant` raises
+  `VariantSelectionPending` until the M2.4 Linux and Windows determinism evidence has been reviewed (A-57 selection
+  rule: zstd3 if it passes on both platforms, else uncompressed, CSV only if neither passes).
+* Footer facts for audits: `footer_summary()` (`created_by`, key-value metadata, rows, row groups, per-column
+  compression, encodings, statistics).
+
+### 9.6 Reading (A-60)
+
+`read_table` / `read_table_bytes` read the whole file into memory and use only
+`ParquetFile.read(use_threads=False)`. They reject: footer keys other than the four, any footer value differing from
+the expected schema (name, version, kind, column classes), column name/order/type/nullability differences, nulls in a
+non-nullable column, unexpected row-group counts and files that are not readable Parquet.
+
+**Observed behaviour (Linux, pyarrow 26.0.1, this environment; not a confirmed general defect):**
+`pq.read_table(..., use_threads=True)` (the dataset reader) intermittently aborted the Python interpreter at exit
+(about 15–30 % of short runs, exit code 134, after the work had finished); `ParquetFile.read` (threaded or not) and
+unthreaded `read_table` did not abort in 20 runs each. The module therefore never uses `pq.read_table`, and a
+20-process write-read-exit test (both variants) plus a syntax-tree guard keep it that way.
+
+### 9.7 Writing once
+
+`write_table(path, …)` and `write_json_once(path, …)` build the bytes fully in memory and then call
+`utils.io.write_once_bytes` (exclusive create, fsync, parent folders created; `WriteOnceError` if the file exists).
+An I/O error during the write itself could leave a partial file; atomic temporary-file-plus-rename belongs to the
+run directories (M6).
+
+### 9.8 Parquet determinism probe (M2.4; A-65–A-72)
+
+Code: `persistence/determinism.py` with the wrapper `scripts/phase3_determinism_probe.py`; a validation tool, not part
+of the production write path (not exported, never imported by production code, never changes `tables.py`/`jsonio.py`,
+never sets `SELECTED_PARQUET_VARIANT`). Full results: `docs/PHASE_3_M24_DETERMINISM_REPORT.md`; compact evidence:
+`docs/evidence/phase3_m24/`.
+
+* **Inputs (A-66).** `probe_deterministic` (11 deterministic columns: int64, float64, bool, repeated and
+  high-cardinality UTF-8 strings, date32; nullable and non-nullable) and `probe_measurement` (5 deterministic,
+  1 measured, 2 provenance columns), each at 0, 1, 1,230 and 200,000 rows; software-test seed 20261224. Built from
+  NumPy integer draws and exact operations only, so Windows and Linux build identical inputs.
+* **Identity (A-68).** Logical digests (SHA-256 per column of the mask bytes and the values, with masked positions
+  replaced by the §9.3 placeholders; strings length-prefixed UTF-8; dates as days since 1970-01-01) define input and
+  decoded identity. Measurement tables: deterministic columns only; measured and provenance values are hashed
+  separately and never enter identity.
+* **Conditions (A-67).** Per variant: G01, P01–P12 (in-process; P09 production `ParquetWriter` file vs buffer, P10
+  `pq.write_table` file vs buffer) and C01–C10 (separate processes, one change each from the C01 baseline: hash seed,
+  time zone, locale, working directory, output path, Arrow pools). Outcomes `pass`, `fail` or `not_exercised` (a
+  requested change that did not take effect, never `pass`).
+* **`run`** `--out DIR [--variant zstd3|none|both] [--require-exercised IDS]`: writes `DIR/report.json` (canonical
+  JSON, `bama.m24_determinism_probe/1`) and `DIR/reference/<variant>/<table>_<rows>.parquet`. Exit 0: no failed
+  condition and every required condition exercised; 1: a failed or required-but-not-exercised condition (report still
+  written); 2: usage or environment error (wrong pyarrow version; output folder that exists, has no parent, or lies
+  inside a Git worktree or OneDrive; unknown condition id).
+* **`compare`** `REPORT_A REPORT_B [--files-a DIR] [--files-b DIR] [--out FILE]` (A-70, A-71): reports must share probe
+  version, writer settings, pyarrow version, input definitions and input digests; with `--files-*`, every referenced
+  file is verified against its report (path `reference/<variant>/<key>.parquet`, existence, size, SHA-256, recorded
+  decoded digests, footer summary and schema). Criteria: A-58 (byte identity reported, not required; schemas, footer
+  metadata, row and row-group counts identical; discrete columns and null masks equal) with the A-40 `floats_agree`
+  tolerance; measured and provenance columns excluded. Exit 0: equivalent; 1: not equivalent or undetermined (float
+  digests differ and no files given); 2: not comparable or invalid evidence (each affected file named). Limited to the
+  probe's own tables; not the M2.5 comparator (§9.9). `--out` is write-once canonical JSON
+  (`bama.m24_determinism_comparison/1`).
+* **Result (2026-12-24).** Both variants passed every condition on Windows (23/23) and every exercisable condition on
+  Linux (21/21; C06/C07 not exercised there). Across platforms the eight deterministic files were byte-identical and
+  both variants were logically equivalent; whole measurement files differ only in their process values, as designed.
+
+### 9.9 General table comparator (M2.5; A-73–A-78)
+
+Code: `persistence/compare.py`. It compares two tables of any `TableSchema`; the caller always supplies the schema both
+sides must have.
+
+* `compare_tables(schema, a, b)`: two mappings of in-memory columns (§9.2, §9.3).
+* `compare_table_files(schema, path_a, path_b)`: two Parquet files. Both are always read with the production reader
+  (§9.6) and validated, also when their bytes are identical; files are only read.
+
+Neither function takes a tolerance or a compression variant. A `schema` argument that is not a `TableSchema` raises
+`TableError`; every problem with the data itself is returned in the result.
+
+**Outcomes (A-74).** `outcome` is decided by the deterministic columns only:
+
+| Outcome | Meaning |
+|---|---|
+| `equivalent` | both sides are valid and meet every A-58 criterion |
+| `not_equivalent` | both sides are valid, but row counts, null masks, discrete values or floats differ |
+| `invalid` | at least one side cannot be compared; `problems` names side A or B and the reason |
+
+**Validation.** `invalid` covers a missing or unreadable file; a file that is not Parquet or is truncated; a footer
+(name, version, kind, column classes, extra or missing keys), column set, order, type or nullability that differs from
+the expected schema; missing or extra in-memory columns, a wrong dtype, unequal column lengths, or an unmasked NaN, ±∞
+or NaT. Damage inside the column data makes PyArrow raise its own errors rather than `TableError`; `compare_table_files`
+catches these too and returns `invalid`. Page checksums are not written (§9.5), so damage that still decodes to valid
+values cannot be recognised as damage: it is compared by content, and `byte_identical` and the SHA-256 values show that
+the files differ. Two files with the same damage are `invalid`, never `equivalent`.
+
+**Comparison rules (A-75).** Rows are compared by position; there is no key matching or sorting. Different row counts
+are `not_equivalent` and no column is compared.
+
+* *Null masks:* must be equal. The mask is authoritative (A-57): values under masks are never compared.
+* *int64, bool, string, date32:* must be equal; strings by code point, without Unicode normalisation.
+* *float64:* bit-identical values pass; all others must satisfy the existing A-40 `floats_agree`
+  (`|x − y| ≤ max(1e-15, 1e-12·max(|x|, |y|))`). −0.0 and +0.0 differ in bits but agree.
+
+**Self-comparison (A-74).** A valid table compared with itself, including the same path twice, is `equivalent`. There is
+no path check; validity comes from the content.
+
+**Identity versus equivalence (A-76).** Two facts are reported beside the outcome and never decide it:
+
+* `deterministic_content_identical`: every deterministic column has equal masks and bit-identical values. It needs no
+  compression variant and is stricter than `equivalent`, which also accepts float differences within A-40.
+* `byte_identical` (with `sha256_a`, `sha256_b`): the whole files are identical. Files of the same content written with
+  different variants are equivalent but not byte-identical. `None` for in-memory tables.
+
+`deterministic_digest` (§9.4) stays the approved stored identity. The stricter same-platform rule of A-49 is applied by
+the caller, because the comparator does not know where a file came from.
+
+**Measurement tables (A-77).** Measured and provenance columns are validated against the schema and compared, but only as
+diagnostics: their differences appear in `diagnostics` and `measurement_values_differ`, have no tolerance, and never
+affect `outcome`, `problems` or `deterministic_content_identical`. Two runs with equal predictions and different timings
+are therefore `equivalent` with `measurement_values_differ = True`.
+
+**Result structure.** `TableComparison` (frozen dataclass; `to_dict()` is accepted by `canonical_json_bytes`):
+
+| Field | Content |
+|---|---|
+| `table`, `version`, `kind` | from the expected schema |
+| `outcome`, `problems` | outcome and the reasons for a negative one |
+| `rows_a`, `rows_b` | row counts; `None` for a side that is not valid, and for both if either file is invalid |
+| `deterministic_content_identical` | see above; `None` if invalid |
+| `measurement_values_differ` | `None` if invalid, if row counts differ, or if the table has no such columns |
+| `columns`, `diagnostics` | one `ColumnComparison` per deterministic column, and per measured or provenance column |
+| `byte_identical`, `sha256_a`, `sha256_b` | whole files; a hash is `None` if that file could not be read |
+
+| `ColumnComparison` field | Content |
+|---|---|
+| `name`, `type`, `column_class` | from the schema |
+| `status` | `identical`; `within_tolerance` (deterministic floats only: bits differ, all accepted by A-40); `different` |
+| `n_mask_differences` | rows that are null on one side only |
+| `n_values_differing` | rows non-null on both sides whose values are not (bit-)identical |
+| `n_outside_tolerance` | deterministic float columns only, else `None` |
+| `max_abs_diff`, `max_rel_diff` | float columns only, else `None`; a difference too large for a float64 is infinite, and null in `to_dict()` |
+| `first_row` | first row that breaks a rule; if none does, the first that differs; else `None` |
+
+**Not the M2.4 probe comparator (A-78).**
+
+| | `determinism.compare_reports` (§9.8) | `compare` (§9.9) |
+|---|---|---|
+| Compares | two probe reports, for the probe's two fixed tables | any two typed tables |
+| Input | report JSON, optionally with reference folders | columns in memory, or two files and a schema |
+| Schema difference | `not_equivalent` | `invalid`: the file is not the table the caller asked for |
+| Undetermined outcome | yes, without the files | no: the content is always available |
+| Process values | excluded | reported as diagnostics |
+| Intended use | validation command line only | run outputs of the research engine (no caller yet) |
+
+Both apply A-58 with the same `floats_agree`. The probe and its accepted results are unchanged, production code does not
+import it (A-65), and a parity test keeps the shared behaviour equal.
+
+### 9.10 Prediction table `predictions` (M3b; A-80, A-81, A-83, A-84)
+
+Code: the schema is `persistence/schemas.py` (`PREDICTIONS`, version 1, kind `measurement`); the columns are built by
+`streams/predictions.py` (`prediction_table_columns(gate)`). One table covers one finished `LabelGate`, that is one
+stream and one delay, with one row per forecast in origin order. A stream without any forecastable origin gives a valid
+table with zero rows.
+
+| Column | Type | Nullable | Class | Content |
+|---|---|---|---|---|
+| `prediction_id` | string | no | deterministic | `<stream_id>:<origin_idx>`; unique within a run |
+| `stream_id` | string | no | deterministic | `real_<SYMBOL>` or the synthetic stream id |
+| `origin_idx` | int64 | no | deterministic | session index of the forecast origin t |
+| `origin_date` | date32 | yes | deterministic | its date; null for synthetic streams |
+| `target_idx` | int64 | no | deterministic | `origin_idx` + 1 |
+| `target_date` | date32 | yes | deterministic | its date; null for synthetic streams and for the withheld target |
+| `partition` | string | no | deterministic | partition of the origin (`validation` in Phase 3) |
+| `delay` | int64 | no | deterministic | D (A-37) |
+| `reveal_idx` | int64 | no | deterministic | `target_idx` + D |
+| `model_version` | string | no | deterministic | version of the model that made the forecast (format: A-86) |
+| `features_ref` | string | no | deterministic | logical reference `core18_v1@<origin_idx>` (A-83) |
+| `config_ref` | string | yes | deterministic | configuration reference; null if none was given |
+| `y_hat` | float64 | no | deterministic | forecast |
+| `label_status` | string | no | deterministic | `revealed` or `unavailable` |
+| `unavailable_reason` | string | yes | deterministic | `MISSING_LABEL` or `WITHHELD_FINAL_TEST`; null if revealed |
+| `y_true` | float64 | yes | deterministic | actual return; null if unavailable |
+| `error` | float64 | yes | deterministic | `y_true` − `y_hat`; null if unavailable |
+| `revealed_at_idx` | int64 | no | deterministic | session of release (= `reveal_idx`) |
+| `features_sha256` | string | no | provenance | SHA-256 of the row's 18 exact float64 values (little-endian, `FEATURES` order) |
+
+**Label outcomes**
+
+| `label_status` | `unavailable_reason` | `y_true`, `error` | `target_date` (real streams) |
+|---|---|---|---|
+| `revealed` | null | present | present |
+| `unavailable` | `MISSING_LABEL` (the validation return is undefined) | null | present |
+| `unavailable` | `WITHHELD_FINAL_TEST` (the target session belongs to the final test) | null | null |
+
+The reason is decided by position (`target_idx` ≥ `stage_end`), never by looking at the withheld label.
+
+* **Source.** Rows come from the tracker's complete release history, unavailable forecasts included, never from the
+  return value of `finish()`. Every forecast and its release are checked against the stream and the timing rule, and
+  the set of origins against the forecastable origins. Private labels are not reread and the tracker is not changed.
+* **Rules between columns** are checked when the table is built. A reader checks types and nulls only (§9.6).
+* **Writing** uses `tables.write_table` with an explicit variant; no variant is selected.
+* **Not in version 1:** the reference forecasts of A-45 (version 2, M4; A-85) and model-training metadata (A-86).
+
+**Input to these tables (M3a, A-81).** `streams.load_real_streams(build_dir, symbols)` hashes `features.csv` and
+`partitions.json` against the build manifest and then requests exactly sessions × stocks data lines; `symbols` must be
+the full stock universe of the build. It parses date, symbol, partition, the 18 features, `target` and `origin_ok`; in
+the last validation session only the first 21 fields. `target_date`, `target_status` and `exclusion_reason` are never
+parsed. On the build of record all four delays give 7,120 forecasts: 7,107 revealed, 3 `MISSING_LABEL` (RELIANCE
+2020-05-12; BHARTIARTL 2019-04-22 and 2021-09-24) and 10 `WITHHELD_FINAL_TEST` (origin 2021-12-31).

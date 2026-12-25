@@ -2,6 +2,181 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3c: four forecasting models; follow-up documentation] — 2026-12-25
+### Code
+- M3c `77135a4`: `src/budget_adaptation/models/` (`ModelSpec`, `make_pipeline`, `fit_model`, `FittedModel`,
+  `ModelError`). No existing file changed; prediction schema version 1 unchanged.
+### Tests
+- 205 tests (103 + 65 + 37); full suite 1,131: Windows 1,128 passed / 3 skipped (acceptance log), Linux 1,129 / 2
+  (before the commit; reported, no log file kept); 0 failed. Windows: 30 of 30 deliberate breaks caught.
+### Decisions
+- No new decision. Dated notes below A-49 (CPU hardware as computational environment; row unchanged) and A-86
+  (implemented and accepted; decision text and approval unchanged, location column updated). A-40, its tolerances and
+  its implementation unchanged. No Parquet variant selected.
+### Docs
+- EXPERIMENTAL_PROTOCOL §8; TESTING (status, M3c evidence and its limits, §7); PHASE_STATUS; SOFTWARE_ARCHITECTURE §3
+  (`models` row) and §4, §11 (marked as target architecture; no registry; reference forecasts planned for M4); README
+  decision list; DECISION_LOG (dated notes; A-86 location column).
+- TESTING correction: the M3a and M3b deliberate breaks (23 and 20) are recorded as caught on Windows only; no Linux
+  record was found.
+
+## [Phase 3 M3a, M3b: streams, label gate and prediction table; M3c-0 documentation] — 2026-12-24
+### Code
+- M3a `7798bb1`: `src/budget_adaptation/streams/` with `StreamData`, `load_real_streams`, `synthetic_stream` and
+  `LabelGate` (one clock, owned `FeedbackTracker`, delay rule, release ledger, stage-boundary guard, `finish()`).
+- M3b `5d5db0b`: `src/budget_adaptation/persistence/schemas.py` (`PREDICTIONS`, version 1) and
+  `src/budget_adaptation/streams/predictions.py` (`prediction_table_columns`). No existing file changed in either commit.
+### Tests
+- M3a: 160 tests (42 + 63 + 55) and `tests/fixtures/streams.py`; full suite 827: Windows 824 passed / 3 skipped, Linux
+  825 / 2. M3b: 99 tests (47 + 52); full suite 926: Windows 923 / 3, Linux 924 / 2. 0 failed throughout.
+### Decisions
+- A-79–A-86; spec v1.21. A-01–A-78 unchanged. A-86 is approved but not implemented. No Parquet variant selected.
+### Docs (M3c-0)
+- **Correction:** EXPERIMENTAL_PROTOCOL §2 described `features_ref` as "hash of the feature row". It is the logical
+  reference `core18_v1@<origin_idx>`; the hash is the separate provenance column `features_sha256` (A-83).
+- DATA_SCHEMA §7, §9 introduction, §9.4 and §9.10 (new); EXPERIMENTAL_PROTOCOL §2, §3, §8; FORECASTING_MODEL_DESIGN §5, §8;
+  SOFTWARE_ARCHITECTURE §3; TESTING (status, §7); PHASE_STATUS (roadmap, approved but unassigned Phase 3 deliverables, two
+  open questions); DECISION_LOG; PROJECT_SPECIFICATION status and change history; README decision list.
+### Audit record
+- During M3 planning on 2026-12-24, a read-only audit of the build of record checked whether the label of the 2021-12-31
+  origin (its target is the first final-test session) exists for each of the 10 stocks. No label value was read or
+  printed. The accepted loader does not make this check, and no further test-period inspection is permitted.
+
+## [Phase 3 M2.5: general table comparator] — 2026-12-24
+### Code
+- M2.5a `b02dee8`: `src/budget_adaptation/persistence/compare.py`: `compare_tables`, `compare_table_files`,
+  `TableComparison`, `ColumnComparison`, `Outcome`, `ColumnStatus`. Outcomes `equivalent`, `not_equivalent`, `invalid`
+  from the deterministic columns (A-58, A-57 masks, A-40 `floats_agree`); byte and content identity reported
+  separately; measured and provenance differences reported as diagnostics. No existing file changed.
+### Tests
+- `tests/unit/test_persistence_compare.py` (57) and `tests/integration/test_table_comparison.py` (26), 83 in total.
+  Correction: the commit message of `b02dee8` gives the split as 52 and 31; the total there is right. Full suite 667:
+  Windows 664 passed / 3 skipped, Linux 665 / 2, 0 failed.
+### Decisions
+- A-73–A-78; spec v1.20. No Parquet variant selected; M2.4 probe, results and evidence unchanged.
+### Docs (M2.5b)
+- DATA_SCHEMA §9 introduction and §9.9 (new); SOFTWARE_ARCHITECTURE §3 (persistence row, recorded exception); TESTING
+  (status, §7); PHASE_STATUS; DECISION_LOG; PROJECT_SPECIFICATION change history; README decision list.
+
+## [Phase 3 M2.4: Parquet determinism probe] — 2026-12-24
+### Code
+- M2.4a `4a70e89`: `src/budget_adaptation/persistence/determinism.py` (probe: fixed synthetic inputs at 0, 1, 1,230
+  and 200,000 rows, seed 20261224; logical input digests; 23 conditions per variant: G01, P01–P12, C01–C10;
+  `run` and probe-specific `compare`) and `scripts/phase3_determinism_probe.py` (wrapper; the only new file under
+  `scripts/`). `tables.py`, `jsonio.py` unchanged; no variant selected.
+- M2.4b fix `1e0ab80` (approved 04:38 IST): `compare` verifies every reference file against its report before any
+  equivalence check when `--files-a`/`--files-b` are given (path, size, SHA-256, recorded decoded digests, footer,
+  schema); invalid evidence is exit 2 with each file named. Corrected two source comments: the float constants are
+  1.2290795231290237e-300 and 9.974612446844242e+299 (previously labelled 1e-300, 1e300); constants, inputs and
+  digests unchanged.
+### Tests
+- M2.4b `8909b2e`: `tests/integration/test_parquet_determinism.py` (98 tests incl. one strict xfail for the `compare`
+  finding); at `1e0ab80` 105 tests, xfail removed. Full suite 584: Windows 581 passed / 3 skipped, Linux 582 / 2;
+  0 expected failures, 0 failed.
+### Results
+- Windows: both variants 23/23 conditions passed (incl. `de-DE` and `tr-TR`). Linux: 21/21 exercisable conditions
+  passed (C06/C07 not exercised: locales not installed). Cross-platform: the eight deterministic files byte-identical;
+  both variants logically equivalent under A-58 with the A-40 tolerance. Report:
+  `docs/PHASE_3_M24_DETERMINISM_REPORT.md`.
+### Decisions and evidence (M2.4c)
+- A-65–A-72; spec v1.19. Compact evidence (three JSON files, byte-exact, with `SHA256SUMS.txt`):
+  `docs/evidence/phase3_m24/`. The 32 reference Parquet files stay outside Git and OneDrive in `C:\bama-m24-evidence\`.
+### Docs
+- DATA_SCHEMA §9 introduction and §9.8 (new); TESTING (status, §7); SOFTWARE_ARCHITECTURE (persistence row, scripts);
+  PHASE_STATUS; DECISION_LOG; PROJECT_SPECIFICATION change history; README roadmap.
+
+## [Phase 3 M2.3: canonical JSON and typed Parquet tables] — 2026-12-24
+### Code (new modules only)
+- M2.3a `src/budget_adaptation/persistence/jsonio.py`: `canonical_json_bytes`, `write_json_once`, `read_json`,
+  `JsonValueError` (sorted keys, indent 1, ASCII, UTF-8, LF, one trailing newline; exact JSON types; strict reader).
+- M2.3b `src/budget_adaptation/persistence/tables.py`: `ColumnType`, `ColumnClass`, `TableKind`, `ParquetVariant`,
+  `ColumnSpec`, `TableSchema`, `TableError`, `SchemaMismatchError`, `VariantSelectionPending`; `validate_columns`,
+  `table_bytes`, `write_table`, `read_table`, `read_table_bytes`, `footer_summary`, `deterministic_projection_bytes`,
+  `deterministic_digest`. ParquetWriter with all options explicit, `store_schema=False`, four `bama.*` footer keys;
+  zstd3 and uncompressed variants, none selected; single-threaded `ParquetFile.read`; masked-array nullable contract.
+- Note: `18be555` was committed with one failing test (the read-path guard matched the docstring text); fixed in the
+  follow-up commit by checking the syntax tree. No code change.
+### Decisions
+- A-59–A-63 (M2 D-4 to D-8), A-64 (Windows-first workflow); spec v1.18.
+### Tests
+- `tests/unit/test_persistence_json.py` (23), `tests/unit/test_persistence_tables.py` (55, incl. the 20-process
+  read-exit regression check).
+### Docs
+- DATA_SCHEMA §9 (new); SOFTWARE_ARCHITECTURE §3 persistence row; TESTING (platform policy, §7); PHASE_STATUS.
+
+## [Phase 3 M2.2: environment API] — 2026-12-21
+### Code (new module only)
+- `src/budget_adaptation/utils/environment.py`: `experiment_environment()` (schema `bama.experiment_environment/1`):
+  wraps the unchanged A-40 `numerical_environment()` and records the versions of numpy, scipy, pandas, pydantic,
+  pyyaml, scikit-learn, river, pyarrow, joblib and threadpoolctl (metadata only), thread environment variables,
+  native thread pools without file paths, CPU model and logical cores, and PyArrow CPU/IO pool sizes; JSON-safe.
+  `single_thread()`: limits every detected BLAS/OpenMP pool to one thread with threadpoolctl, yields the effective
+  limits, restores the previous limits in `finally` (normal exit, exceptions, nesting); environment variables and
+  PyArrow pools are not changed.
+- Recorded architecture exception: `utils/environment.py` imports `numerical_environment` from the frozen Phase 2
+  module inside the function (no import-time dependency of `utils` on `synthetic`).
+### Tests
+- `tests/unit/test_environment.py` (20), with feature detection for platform-specific pools.
+### Docs
+- SOFTWARE_ARCHITECTURE §3 (utils row, recorded exception); TESTING §7; PHASE_STATUS.
+
+## [Phase 3 M2.1: environment and dependency API validation] — 2026-12-21
+### Decisions
+- A-54 (D-1), A-55 (D-2), A-56 (D-3), A-57 (B-13 table persistence contract), A-58 (B-14); spec v1.17.
+### Environment (Linux verification, A-56)
+- All 52 Windows-lock pins installed at their exact versions (runtime, data and dev extras; 12 packages added, none
+  changed); `pip check` clean; baseline suite before source changes 345 passed, 2 skipped. Record:
+  `docs/PHASE_3_M2_ENVIRONMENT_LINUX.txt`.
+### Dependencies
+- `pyproject.toml`: `"threadpoolctl>=3.1"` declared as a direct dependency (A-54). Lock unchanged.
+### Tests
+- `tests/unit/test_dependency_apis.py` (34): lock versions, dependency declaration, configured scikit-learn
+  estimators and grids (construction only), River 0.27.0 ADWIN / Page–Hinkley settings and behaviour.
+### Docs
+- SOFTWARE_ARCHITECTURE §2 (threadpoolctl reason, Phase 3 versions); TESTING §7; PHASE_STATUS; DECISION_LOG.
+
+## [Phase 3 M1 follow-up: model seeds and provisional pilot settings (A-53)] — 2026-12-20 21:05 IST
+- `configs/experiments/phase3_pilot.yaml`: `model_seeds.real = 42`, `model_seeds.synthetic = 42` (model estimator
+  seeds, independent of the unchanged data-generation seeds 1000–1004); comments explain their scope.
+- `configs/policies.yaml`: `pilot_status: provisional` on P1, P2 and P3; River parameter comment names the pin.
+- `experiments/config.py`: model seeds are required strict integers in [0, 2³²−1] or null (pending); the
+  `stream_seed` option is removed; `pilot_status` must be `provisional`.
+- Tests: 30 new tests replacing 1 in `tests/unit/test_phase3_config.py` (net +29; now 109). Spec v1.16; DECISION_LOG A-53.
+
+## [Phase 3 M1: validated Phase 3 configuration] — 2026-12-20
+### Configuration (new; values only from approved decisions or documented design, each tagged in the file)
+- `configs/models.yaml`: `core18_v1`, StandardScaler pipeline, W = 750 sliding labelled origins, one seed per run,
+  fixed hyperparameters, reference forecasts, the four initial configurations and the validation tuning grids (A-44,
+  A-45, A-48).
+- `configs/policies.yaml`: P0–P3 (no BAAP-v1); P1 pilot period 63 with the 126/63/21 profile mapping and sensitivity
+  grid; P2 pilot τ_e = 0.3, n_e = 40 and the 18-point grid; P3 pilot ADWIN and Page–Hinkley ("up") settings, River
+  0.27.0 defaults written out, and the combined 18-point grid; ADWIN tie-break (A-23, A-50).
+- `configs/budgets.yaml`: per-stream scope, permissive profile only (K and B unlimited, no enforcement), accounting
+  definitions (A-04, A-43).
+- `configs/experiments/phase3_pilot.yaml`: validation-only pilot (real 2019–2021, synthetic seeds 1000–1004, three
+  scenarios, D ∈ {0, 5}); test data forbidden; model seeds left pending (A-50).
+### Code (new module only; no Phase 1 or Phase 2 module changed)
+- `src/budget_adaptation/experiments/config.py`: strict pydantic schemas (`extra="forbid"`, frozen, no research
+  defaults), fixed guards from A-21/A-37/A-39/A-48, cross-checks with `configs/data.yaml` and
+  `configs/synthetic_drift.yaml`, line-ending-normalised file hashes (A-38), `assert_ready_to_run`.
+### Tests
+- `tests/unit/test_phase3_config.py` (80).
+
+## [Phase 3 M0: Phase 2 completion record, Phase 3 authorization and entry decisions] — 2026-12-20 20:50 IST
+### Decisions (documentation only; no code or data change)
+- A-41: Phase 2 COMPLETED (user sign-off 2026-12-20); merged into `main` by PR #1, merge
+  `b59dedd18c4d59baf4e69b242e9ec5ed39675831` (parents `5db419d`, `40751c9`; tree `7d53456…` identical to `40751c9`);
+  Windows and Linux 236 passed, 2 skipped (live network), 0 failed.
+- A-42: Phase 3 authorized (2026-12-20); branch `phase-3-forecasting-baselines` created from `b59dedd`.
+- A-43–A-52: Phase 3 entry decisions D-05, D-11, P-14, P-16, P-20, P-32, P-42, P-43, P-44, B-12 approved.
+- A-35 correction (dated, A-35 text kept): the GitHub repository is private; README and spec wording corrected.
+### Docs
+- Spec v1.15 (status, change history, §4.6, §5.1, §6.2, §8.4, §11, §13 Phase 2/3); DECISION_LOG; PHASE_STATUS;
+  README; PHASE_2_IMPLEMENTATION_REPORT (status line, header test rows, new §17 completion record); TESTING;
+  FORECASTING_MODEL_DESIGN (§1 A-51 clarification, status tags §1, §3, §6, §8); BUDGET_MANAGER_DESIGN §3;
+  EXPERIMENTAL_PROTOCOL (§2 A-51 note, §8 formats/reproducibility, §9 NIFTY decision).
+- Editorial: EXPERIMENTAL_PROTOCOL §4 listed "policy (6)"; corrected to five core policies (A-18).
+
 ## [A-40: cross-platform reproducibility policy] — 2026-12-20 19:46 IST
 ### Decision
 - A-40 (P-41 option a): byte-identical synthetic files within a platform; across platforms identical discrete content

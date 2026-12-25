@@ -45,9 +45,18 @@ Notes:
 ## 2. Delayed-feedback mechanics (Workstream I) [D-08 APPROVED A-37; implemented in Phase 2: `feedback/tracker.py`]
 
 **Prediction store** (one row per stream × origin; append-only):
-`stream_id, origin_idx, origin_date, target_date, model_version, features_ref (hash of the feature row),
+`stream_id, origin_idx, origin_date, target_date, model_version, features_ref (logical reference to the feature row),
 y_hat, reveal_idx = origin_idx + 1 + D, y_true (NULL until revealed), revealed_at_idx, error (NULL until revealed),
 label_status ∈ {pending, revealed, unavailable}`.
+
+*Feature reference and feature hash (corrected 2026-12-24, A-83):* `features_ref` is the logical reference
+`core18_v1@<origin_idx>`; together with `stream_id` it identifies the feature row. The separate column
+`features_sha256` is the SHA-256 of that row's 18 exact float64 values in `FEATURES` order. It is provenance only: a
+difference is reported and never decides whether two tables are equivalent.
+
+*Persisted table (2026-12-24, A-84):* the store of a finished run is the `predictions` table, schema version 1
+(DATA_SCHEMA §9.10). Besides the fields above it holds `prediction_id`, `target_idx`, `partition`, `delay`,
+`config_ref`, `unavailable_reason` and `features_sha256`. It is written after `finish()`, so no row is `pending`.
 
 **Pending-feedback queue:** a FIFO ordered by `reveal_idx`. At each origin s, `release(s)` pops every entry with
 `reveal_idx ≤ s` and attaches `y_true` from the label source. Only released entries are visible to policies, drift
@@ -66,13 +75,18 @@ labels that end \(1+D\) sessions before the decision.
 **Settings (D-08, APPROVED A-37):** D ∈ {**0** (control, natural latency), **1**, **5** (one trading week), **20**
 (≈ one trading month)}. Main comparisons use D = 0 and D = 5. The full sweep supports RQ2. Timing: the target of
 origin t is revealed at the completion of session t+1+D; a model never sees a target before its session has
-occurred. Implementation notes: forecasts are recorded only at their own origin; missing labels are released as
+occurred. Implementation notes: forecasts are recorded only at their own origin; a forecast is made at every origin whose 18
+features are available, without regard to whether its target will exist (A-51); missing labels are released as
 `unavailable`; same-session releases are ordered by (reveal_idx, origin_idx, stream_id, prediction_id).
 
 ## 3. Common evaluation set and metrics
 
 **Evaluation set** for a stream: test origins whose features are all defined and whose target is defined. It is
 identical across policies, families, D and profiles for that stream.
+
+*Validation stage (2026-12-24, A-80):* the last validation origin is forecast, but its target belongs to the final-test
+period. Its label is withheld (`unavailable`, reason `WITHHELD_FINAL_TEST`), so the origin is not in the validation
+evaluation set. This holds for every policy, family, D and profile.
 
 **Primary metrics** (spec §9.1–9.2, and Phase 0 instruction):
 
@@ -101,7 +115,8 @@ identical across policies, families, D and profiles for that stream.
 
 ## 4. Experimental design [PROPOSED; to be re-sized after Phase 3]
 
-Factors: stream (10 stocks; NIFTY 50 as an optional 11th target, see §9), model family (4), policy (6), D (4),
+Factors: stream (10 stocks; NIFTY 50 is not a target in Phase 3, A-46; see §9), model family (4), policy (5: the core
+P0–P4, A-18), D (4),
 budget profile (3), synthetic scenario (11 core), seed (30 test seeds).
 
 | Tier | Purpose | Factors | Runs (approx.) |
@@ -164,7 +179,23 @@ sweeps) run alone.
 * With n = 10 stocks, real-data tests have low power. Non-significant results are reported as inconclusive, not as
   "no difference".
 
-## 8. Result logging and experiment schema [PROPOSED]
+## 8. Result logging and experiment schema [PROPOSED; formats APPROVED A-47, reproducibility A-49]
+
+**Formats (A-47):** Parquet for structured run tables, JSON for manifests, configurations and metrics, CSV for
+`results/index.csv` and aggregate exports; if the Parquet writer fails the byte-determinism test, run tables use the
+CSV serializer `utils/serialize.py` instead (documented fallback). **Reproducibility (A-49):** deterministic run
+outputs are byte-identical on one platform for equivalent inputs and environment; across platforms discrete outcomes
+match exactly and numbers agree within the A-40 tolerances; timestamps, run IDs, environment provenance and measured
+timings are recorded but excluded from byte-identity checks; differences are reported, never tuned away. Phase 3
+metadata also records scikit-learn, River, pyarrow, joblib and threadpoolctl versions and the thread settings.
+
+**CPU hardware (2026-12-24, clarification of A-49):** the same CPU hardware and an equivalent computational environment
+require byte-identical deterministic output. Different CPU hardware counts as a different computational environment.
+Across different computational environments, discrete outcomes are compared exactly (A-49) and numerical results with the
+unchanged A-40 rule, `|x−y| ≤ max(1e-15, 1e-12·max(|x|,|y|))`. A CPU model label alone does not establish that two
+environments are equivalent, so CPU identity, operating system, NumPy and SciPy versions, BLAS implementation and thread
+configuration are recorded as environment evidence. Agreement under this rule is numerical reproducibility only; it is
+not evidence of forecast accuracy or of one model being better than another.
 
 **Numerical environment (A-40, 2026-12-20):** every experiment run records `numerical_environment()` from
 `budget_adaptation.synthetic.reproducibility` (OS, OS release and version, platform, machine, byte order, Python
@@ -186,6 +217,9 @@ A-40 tolerances, not by bytes.
 | `ground_truth_ref.json` | synthetic only: generator config hash and change points |
 | `events.parquet` | derived by the engine from decisions and budget events: drift alarms (`kind = detected`), triggers, fit attempts, deployments, rejections, blocks. One row per event, for timelines |
 
+*Reference forecasts (2026-12-24, A-85):* `predictions` schema version 1 does not contain them. They stay required
+(A-45) and are added with schema version 2 in M4.
+
 Experiment-level outputs, all written by the engine (`reporting` module; spec §10.4):
 
 | Path | Content |
@@ -202,7 +236,8 @@ these files and nothing else.
 
 ## 9. Open protocol decisions (also in DECISION_LOG)
 
-* NIFTY 50 as an 11th forecast target: the spec's Phase 5 mentions evaluating "the NIFTY benchmark where
+* (Decided for Phase 3, A-46: NIFTY 50 is **not** a target in Phase 3 and stays a market-context feature; the
+  proposal below is kept for a possible later decision.) NIFTY 50 as an 11th forecast target: the spec's Phase 5 mentions evaluating "the NIFTY benchmark where
   available". Proposed: yes, as a separately reported stream with a reduced feature set (no volume features, market
   features dropped because they would duplicate the target's own lags). It stays a market-context feature for the
   10 stocks either way.
