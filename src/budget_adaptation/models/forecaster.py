@@ -28,6 +28,7 @@ import hashlib
 import json
 import math
 from collections.abc import Mapping
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
@@ -154,8 +155,11 @@ def _fingerprint(spec: ModelSpec, pipeline: Pipeline, rows: TrainingRows, stream
     return digest.hexdigest()
 
 
-def fit_model(spec: ModelSpec, rows: TrainingRows, *, stream_id: str, delay: int, version: int) -> FittedModel:
-    """Fit a new pipeline on exactly ``rows``. Raises ``ModelError`` and returns nothing if the fit fails."""
+def fit_model(spec: ModelSpec, rows: TrainingRows, *, stream_id: str, delay: int, version: int,
+              fit_timer: AbstractContextManager | None = None) -> FittedModel:
+    """Fit a new pipeline on exactly ``rows``. Raises ``ModelError`` and returns nothing if the fit fails.
+
+    ``fit_timer`` is entered immediately around ``Pipeline.fit`` and nothing else (the ``pipeline_fit`` interval)."""
     _require_int("version", version, 1)
     _require_int("delay", delay, 0)
     if not isinstance(stream_id, str) or not stream_id:
@@ -164,7 +168,7 @@ def fit_model(spec: ModelSpec, rows: TrainingRows, *, stream_id: str, delay: int
     pipeline = make_pipeline(spec)
     fingerprint = _fingerprint(spec, pipeline, rows, stream_id, delay)
     try:
-        with single_thread():
+        with single_thread(), nullcontext() if fit_timer is None else fit_timer:
             pipeline.fit(rows.X, rows.y)
     except Exception as e:
         raise ModelError(f"the {spec.family} fit failed: {e}") from e
