@@ -3,8 +3,8 @@
 A policy looks at a ``PolicyContext`` and returns a ``PolicyDecision``. It never fits a model, never calls a budget
 manager and never sees the gate, the stream or a label that has not been released: the runner owns all of that.
 
-The vocabulary holds every approved baseline code. Only P0 is implemented here; the codes of P1-P3 and of the budget
-belong to later milestones.
+The vocabulary holds every approved baseline code. Only P0 is implemented here; P1 is in ``periodic`` and P2 in
+``error_threshold`` (M3e).
 """
 from __future__ import annotations
 
@@ -30,9 +30,20 @@ class PolicyError(ValueError):
 
 
 @dataclass(frozen=True)
+class Diagnostics:
+    """Supporting values of one decision (M3e). None where a value does not apply."""
+    elapsed_sessions: int | None = None                     # P1: sessions since the deployment
+    n_errors: int | None = None                             # P2: revealed errors of the current model
+    mae_reference: float | None = None                      # P2: both windows, once they can be compared
+    mae_recent: float | None = None
+
+
+@dataclass(frozen=True)
 class PolicyDecision:
+    """RETRAIN from a policy is a request; the runner decides what becomes of it."""
     decision: str
     reason_code: str
+    diagnostics: Diagnostics | None = None
 
     def __post_init__(self) -> None:
         if REASON_CODES.get(self.reason_code) is None:
