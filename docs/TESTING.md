@@ -9,7 +9,51 @@ implementation and occasional cross-platform verification; Linux-specific checks
 important (notably the PyArrow read-exit regression check, DATA_SCHEMA §9.6). Differences between platforms are
 reported, not hidden.
 
-**Phase 3 status (2026-12-25, M3d accepted):** 1,356 tests. Official acceptance run on Windows (`.venv-p3`),
+**Phase 3 status (2026-12-27, M3e accepted):** 1,605 tests. Official acceptance run on Windows (`.venv-p3`),
+2026-12-27 00:59–02:52 IST, result `ALL CHECKS PASSED`, script exit code 0:
+
+| | |
+|---|---|
+| Log | `windows_validation_m3e_e41a6b3_20261227T005941.log`, SHA-256 `952d0cc06ce8edf7d316f8de7c87a0b13bc4583996d00b5cbac527c1bde193fd` |
+| Script | `phase3_m3e_windows_validate.ps1`, SHA-256 `863966c2474a3dcfdeb9ac5cc1a2f22d8e296c8b04be26387cb207b0d023e6e1` |
+| INFY check | `phase3_m3e_infy_check.py`, SHA-256 `49ee868178dde14ec638e174ccad99bfd3b77825b833bf9b0fb44fb33e22c332` |
+| Deliberate breaks | `phase3_m3e_deliberate_breaks.py`, SHA-256 `589b3717ec27b1c097ae3a430af499b89d2f86ef9b1a16dcb28dc0c01e9888f8` |
+| Location | `C:\Users\ASUS\OneDrive\Desktop\Major\phase3_validation\` (outside the repository) |
+| Platform | Windows 11 (10.0.26300), Python 3.12.10, AMD Ryzen 5 4600H, 12 logical cores; every lock pin installed at its exact version |
+
+| Step | Commit | Results |
+|---|---|---|
+| 1: policies | `ea0b33507c1db17bb43992e0dd2a5f4075bd1b6a` | 45 P1 and P2 policy tests passed |
+| 2: update lifecycle | `e41a6b3a13580559c56bac2acd8424cc1206cb2a` | 45 policy tests again; 234 update, leakage and budget tests; 195 P0 regression tests in five M3d test files that did not change; the accepted M3d INFY script gave the 32 digest lines of the accepted M3d log; INFY 48 of 48 runs, identical in a second process; full suite 1,602 passed, 3 skipped, 0 failed; 54 of 54 deliberate breaks caught, applied one at a time to a scratch copy, with the 460 focused tests passing on the unmodified copy before and after |
+
+Same 3 skips as below. The build of record, the preserved evidence, the lock file, the Phase 1 and Phase 2 worktrees and
+every other branch, tag and remote reference were unchanged.
+
+**M3e check on the build of record (INFY, validation stage): software, behaviour and reproducibility only.** Three policies
+(P0, P1, P2), four families and four delays (0, 1, 5, 20) make 48 runs. Checked in every run:
+* 739 decisions, 718 forecasts, 21 sessions without a forecast, and the same initial model for the three policies;
+* updates exactly at the sessions that the rules give: for P1 calculated from the period, for P2 recomputed from the
+  finished prediction table;
+* training fingerprints and forecasts bit-identical to the M3c test driver when it refits at the same sessions;
+* a new model used only after its deployment session, and trained on 750 released rows;
+* attempts, deployments and charged time equal in the decision log, the counters and the events;
+* identical deterministic content when repeated in the process and in a second process, in both Parquet variants, each
+  passed explicitly.
+
+P0 made no candidate fit. P1 made 11 updates in each of its 16 runs (sessions 1047, 1110, …, 1677), and P2 made 2 in each of
+its 16 runs. All were successful candidate fits that were then deployed; the initial fit is not counted.
+
+*Limits.* This is not research evidence. No MAE, RMSE, directional accuracy or other performance figure of a model or policy
+was evaluated; the check recomputes P2's two window averages only to verify its triggers and does not print them. The
+number of updates says nothing about benefit. The M3e check ran no other stock. No INFY run had a failed fit, a refused
+admission or `W_NO_NEW_LABELS`; those paths are covered by tests with invented data only.
+
+*Supplementary Linux runs* (cloud container, not acceptance evidence; logs in the same folder): full suite 1,603 passed, 2
+skipped at `e41a6b3` (`linux_full_suite_m3e_e41a6b3.log`, SHA-256
+`1cddf3efaa9c2a2e01db6239a94df77cdb1ee10935c004f5554eaf8b38b0f362`); 54 of 54 deliberate breaks caught
+(`linux_deliberate_breaks_m3e_e41a6b3.log`, SHA-256 `d7c6b07775d512d061e0d7151fa1ce9553f6a7346fae88d9be4dfca4f64b60a6`).
+
+**Earlier Phase 3 status (2026-12-25, M3d accepted):** 1,356 tests. Official acceptance run on Windows (`.venv-p3`),
 2026-12-25 18:26–19:19 IST, result `ALL CHECKS PASSED`, script exit code 0:
 
 | | |
@@ -201,13 +245,17 @@ Mechanics tests use a 100,000-step calibration sample for speed; the R² accurac
 (500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
 | `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |
 
-## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d)
+## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d, M3e)
 
 | File | Tests | Covers |
 |---|---|---|
+| `tests/unit/test_policy_periodic.py` | 16 | M3e P1: approved period; waits at 62 elapsed sessions, asks at 63; only a deployment resets the clock; asks again until then; a skipped session or a second run refused |
+| `tests/unit/test_policy_error_threshold.py` | 29 | M3e P2: approved parameters; 79 and 80 errors; strict threshold to the last bit; hand-calculated windows; exact summation; several items in one session; missing labels; late feedback of an old model; new history per model; duplicate or reordered feedback refused |
+| `tests/integration/test_model_updates.py` | 152 | M3e updates: P1 and P2 for four families, four delays, real-like and synthetic streams, against rules written out separately and the M3c test driver; approved settings at full synthetic size; order of calls; first use of a new model; last session; no newer label; refused admission; failed fits; errors that stop a run; accounting; `DECISIONS` version 2; P0 never reaches the lifecycle; repeats, both variants and separate processes |
+| `tests/leakage/test_model_updates_no_future.py` | 51 | M3e isolation: later data and unreleased labels change no earlier decision, diagnostic or model; training rows of every update are released; late feedback of an old model does not count for P2; nothing a policy holds leads to the gate or to labels; final-test content has no influence |
 | `tests/unit/test_fit_timer.py` | 14 | M3d fit timer: encloses exactly `Pipeline.fit`, inside the thread limit; changes no model, fingerprint or forecast; a failed fit is timed and reported as before; not started for refused input; optional and keyword-only |
 | `tests/unit/test_policies.py` | 25 | M3d policies: exactly the approved codes, each with its own decision; P0 always waits; the context is immutable and holds three fields; importing `policies` loads no model, budget, stream or experiment code |
-| `tests/unit/test_budget_manager.py` | 30 | M3d budget manager: the interface is §10 with the approved additions and agrees with `configs/budgets.yaml`; the initial fit is recorded and not charged, attempted or deployed; a second one is refused; a candidate is charged for `Pipeline.fit` only, also if it fails; refused input is not an attempt; a failed candidate cannot be deployed; never blocks, deadline recorded only; calls out of order, for another stream or an earlier session refused |
+| `tests/unit/test_budget_manager.py` | 31 | M3d budget manager, M3e nullable estimate (an unknown estimate is admitted and recorded as unknown, not as 0; the M3d test that refused `None` was changed for this, A-91): the interface is §10 with the approved additions and agrees with `configs/budgets.yaml`; the initial fit is recorded and not charged, attempted or deployed; a second one is refused; a candidate is charged for `Pipeline.fit` only, also if it fails; refused input is not an attempt; a failed candidate cannot be deployed; never blocks, deadline recorded only; calls out of order, for another stream or an earlier session refused |
 | `tests/unit/test_decision_log.py` | 28 | M3d `DECISIONS` schema and builder: exact columns, types and classes; no outcomes; `PREDICTIONS` unchanged; one row per session with or without a forecast; inconsistent rows and unexplained version changes refused |
 | `tests/integration/test_run_loop.py` | 88 | M3d runner: P0 for four families, four delays, real-like and synthetic streams, equal to the M3c test driver; order of calls; one initial fit and no candidate call; missing labels do not stop a run; a failure at any step stops it without a result; repeats, round trips in both variants and separate processes identical apart from measured times; nothing is written |
 | `tests/leakage/test_run_loop_no_future.py` | 40 | M3d isolation: validation labels cannot change P0; later data cannot change earlier rows; a policy sees a label only from its release on and never those of `finish()`; nothing it holds leads to the gate or to labels; final-test content has no influence |

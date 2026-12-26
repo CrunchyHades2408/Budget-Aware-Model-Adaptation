@@ -39,6 +39,8 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
 * **Note (2026-12-25, M3d; the decision above is unchanged):** the protocol and `PermissiveBudgetManager` are implemented
   (`012c0fc`). The interface has the approved additions of A-87 (BUDGET_MANAGER_DESIGN §10). The runner, not the policy,
   calls the manager (A-88).
+* **Note (2026-12-27, M3e; the decision above is unchanged):** P1 and P2 go through the interface for every candidate fit
+  (`e41a6b3`, A-90). `est_cost_s` may be `None` (A-91). The permissive manager is still the only one: nothing is capped.
 
 ## ADR-005: Python 3.12, venv + pip, committed lock file
 * **Status:** **Accepted** (user): Python 3.12 (A-13); venv + pip + `pyproject.toml` + fully pinned Windows lock

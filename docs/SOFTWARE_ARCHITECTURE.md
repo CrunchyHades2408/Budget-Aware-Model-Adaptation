@@ -70,12 +70,12 @@ abstraction is left to Phase 2/3, where the feedback tracker consumes `features.
 | `feedback` | Prediction store, pending-label queue, reveal logic | `FeedbackTracker.record(...)`, `.release(s)`, `.revealed(model_version)` (P2). **Implemented:** `record`, `advance_to(s)`, `release()`, `take_new()`, `pending()`, `revealed(...)`, `status`, `write_csv` | return unreleased labels |
 | `models` | The four approved forecasting families (Linear Regression, Ridge, random forest, gradient boosting; A-44), each a `StandardScaler` plus estimator pipeline: fit on the given training rows, predict one row | **Implemented (M3c; A-44, A-86):** `models/forecaster.py` `FAMILIES`, `ModelSpec(family, params, seed)`, `make_pipeline(spec)`, `fit_model(spec, rows, *, stream_id, delay, version, fit_timer=None)`, `FittedModel` (`model_version`, `training_sha256`, `predict(x)`), `ModelError`; the fingerprint byte layout is in the module docstring. The optional `fit_timer` (M3d, `d33c82a`) is a context manager entered around `Pipeline.fit` only; the time of the whole call is measured by the budget manager. **Not implemented:** a model registry; the zero and training-window-mean reference forecasts, which are deferred to M4 (A-45, A-85) | make adaptation decisions |
 | `drift` | Wrappers over River detectors fed revealed residuals | `ResidualMonitor.update(e, sigma)`, `.alarm` (P3) | see unrevealed residuals |
-| `policies` | P0–P3 baselines (P3), BAAP-v1 (P4), shared decision/reason types | **Implemented (M3d; A-52, A-88), P0 only:** `policies/base.py` `REASON_CODES` (the 12 approved baseline codes), `PolicyDecision`, `PolicyContext(session, model_version, feedback)`, `Policy.decide(context) -> PolicyDecision`, `NoRetraining` (P0). **Not implemented:** P1–P3, BAAP-v1 | run fits or call the budget manager; see the gate, the stream or an unreleased label |
-| `budget` | Protocol, permissive (P3) and enforcing (P4) managers, worker process, audit log | **Implemented (M3d; A-87):** `budget/protocol.py` `BudgetManager` (BUDGET_MANAGER_DESIGN §10) with `FitJob`, `FitResult`, `Admission`, `InitialFit`, `BudgetState`, `BudgetEvent`; `budget/permissive.py` `PermissiveBudgetManager(stream_id)`, audit events in memory. **Not implemented:** the enforcing manager, the worker process and a persisted event table | decide whether to adapt |
+| `policies` | P0–P3 baselines (P3), BAAP-v1 (P4), shared decision/reason types | **Implemented (M3d, M3e; A-52, A-88, A-89), P0–P2:** `policies/base.py` `REASON_CODES` (the 12 approved baseline codes), `PolicyDecision(decision, reason_code, diagnostics=None)`, `Diagnostics`, `PolicyContext(session, model_version, feedback)`, `Policy.decide(context) -> PolicyDecision`, `NoRetraining` (P0); `policies/periodic.py` `PeriodicRetraining(period)` (P1); `policies/error_threshold.py` `ErrorThreshold(tau_e, n_e)` (P2). P1 and P2 keep state, so each run needs a new object. **Not implemented:** P3, BAAP-v1 | run fits or call the budget manager; see the gate, the stream or an unreleased label |
+| `budget` | Protocol, permissive (P3) and enforcing (P4) managers, worker process, audit log | **Implemented (M3d; A-87):** `budget/protocol.py` `BudgetManager` (BUDGET_MANAGER_DESIGN §10) with `FitJob`, `FitResult`, `Admission`, `InitialFit`, `BudgetState`, `BudgetEvent`; `budget/permissive.py` `PermissiveBudgetManager(stream_id)`, audit events in memory; `est_cost_s` may be `None` (M3e, A-91). **Not implemented:** a cost estimate (D-07), the enforcing manager, the worker process and a persisted event table | decide whether to adapt |
 | `evaluation` | Metrics, compliance, delays, statistics | `compute_metrics(run_dir)`, `paired_tests(...)` (P3/P5) | recompute predictions |
 | `reporting` | Engine-side aggregate tables (model/policy comparisons, synthetic vs real, test results), `events.parquet` derivation, **static figures** (Matplotlib) for every dashboard view and the report | `build_aggregates(experiment_id)`, `make_figures(experiment_id)` (P3 basic, P5 full) | depend on Streamlit |
-| `experiments` | Runner (prequential loop), config loading/validation, run IDs, registry | `run(config) -> run_dir` (P3). **Implemented (M3d; A-88):** `experiments/runner.py` `run_stream(stream, *, spec, delay, window, policy, budget, config_ref=None) -> RunResult`, `RunError`: one stream in memory, no model updates; `experiments/decision_log.py` `DecisionRow`, `decision_table_columns`. **Not implemented:** run IDs, run directories, registry | contain algorithm logic of other modules |
-| `persistence` | Write-once run directories, schemas, versioning, file-based run index (`results/index.csv`), **read-only results reader** used by reporting and the dashboard | `RunWriter`, `RunReader`, `RunIndex`, `SCHEMA_VERSION` (P3); implemented so far: canonical JSON `persistence/jsonio.py` and typed Parquet tables `persistence/tables.py` (M2.3, DATA_SCHEMA §9); Parquet determinism probe `persistence/determinism.py` (M2.4, DATA_SCHEMA §9.8; validation tool, not exported, never imported by production code); general table comparator `persistence/compare.py` with `compare_tables`, `compare_table_files` (M2.5, DATA_SCHEMA §9.9); run-table schemas `persistence/schemas.py` with `PREDICTIONS` (M3b, DATA_SCHEMA §9.10) and `DECISIONS` (M3d, DATA_SCHEMA §9.11) | overwrite existing runs; contain research logic |
+| `experiments` | Runner (prequential loop), config loading/validation, run IDs, registry | `run(config) -> run_dir` (P3). **Implemented (M3d; A-88):** `experiments/runner.py` `run_stream(stream, *, spec, delay, window, policy, budget, config_ref=None) -> RunResult`, `RunError`: one stream in memory; `experiments/decision_log.py` `DecisionRow`, `decision_table_columns`. **M3e (A-90, A-92):** `experiments/updates.py` `update_model` (the one candidate lifecycle, §5) and `check_accounting`; `decision_table_columns_v2`; `RunResult.models` (deployment session and model, the initial one first) and `RunResult.decisions_schema`. **Not implemented:** run IDs, run directories, registry | contain algorithm logic of other modules |
+| `persistence` | Write-once run directories, schemas, versioning, file-based run index (`results/index.csv`), **read-only results reader** used by reporting and the dashboard | `RunWriter`, `RunReader`, `RunIndex`, `SCHEMA_VERSION` (P3); implemented so far: canonical JSON `persistence/jsonio.py` and typed Parquet tables `persistence/tables.py` (M2.3, DATA_SCHEMA §9); Parquet determinism probe `persistence/determinism.py` (M2.4, DATA_SCHEMA §9.8; validation tool, not exported, never imported by production code); general table comparator `persistence/compare.py` with `compare_tables`, `compare_table_files` (M2.5, DATA_SCHEMA §9.9); run-table schemas `persistence/schemas.py` with `PREDICTIONS` (M3b, DATA_SCHEMA §9.10) and `DECISIONS` (M3d, DATA_SCHEMA §9.11) and `DECISIONS_V2` (M3e, DATA_SCHEMA §9.12) | overwrite existing runs; contain research logic |
 | `utils` | Logging, timing, environment capture, hashing, seeding | `capture_environment()`, `stable_hash()` (P1); `experiment_environment()`, `single_thread()` (P3 M2.2, `utils/environment.py`) | — |
 | `dashboard/` (outside the package; Phase 7 only) | Local read-only Streamlit viewer: run selection, filtering, sorting and comparison of persisted runs, plots of engine outputs, export of displayed tables | imports only `persistence.RunReader`/`RunIndex` and reads `results/aggregates` (P7) | compute metrics, fit or predict, run policies, launch experiments, retrain models or execute configurations (A-15); write to `results/`; be imported by the engine |
 
@@ -83,8 +83,8 @@ Dependency direction (no cycles): `utils` ← `data`/`synthetic` ← `streams` �
 `drift` ← `policies`, `budget` ← `experiments` ← `evaluation` ← `reporting`. `persistence` is used by
 `experiments`, `evaluation` and `reporting`. The **dashboard depends on `persistence` (read side) only; nothing in
 the engine depends on the dashboard**, and Streamlit is an optional extra that the engine never imports.
-`policies` depends on the `budget` *protocol* only, never on an implementation. As implemented in M3d it does not import
-`budget` at all: the runner makes every budget-manager call (A-88). `budget` imports `models` and the training-row type of
+`policies` depends on the `budget` *protocol* only, never on an implementation. As implemented (M3d, M3e) it does not
+import `budget` at all: the runner makes every budget-manager call (A-88), for candidates through `experiments/updates.py`. `budget` imports `models` and the training-row type of
 `streams`.
 
 **Recorded exception (Phase 3 M2.2):** `utils/environment.py` wraps the A-40 function `numerical_environment()`,
@@ -105,12 +105,12 @@ importing `persistence.compare` loads neither the synthetic package nor the dete
 ## 4. Architecture diagram
 
 **Target architecture, not implementation status.** The diagram shows the planned complete system; the same holds for
-the sequence in §5. Implemented so far (2026-12-25, after M3d): the data layer, `synthetic`, `features`, `streams`,
+the sequence in §5. Implemented so far (2026-12-27, after M3e): the data layer, `synthetic`, `features`, `streams`,
 `feedback`, the four forecasting families in `models/forecaster.py`, experiment configuration (`experiments/config.py`),
-the typed tables and schemas of `persistence`, the policy interface with P0 (no retraining), the budget-manager protocol
-with the permissive manager, and the in-memory runner with its decision log. Planned: model updates in the runner,
-policies P1–P3 and BAAP-v1, the drift monitor, the enforcing budget manager and its worker process, run directories with
-their index and `RunReader`, evaluation, reporting and the dashboard. No model registry exists. Box names are design
+the typed tables and schemas of `persistence`, the policy interface with P0 (no retraining), P1 (periodic) and P2 (error
+threshold), the budget-manager protocol with the permissive manager, and the in-memory runner with model updates and its
+decision log. Planned: policy P3 and BAAP-v1, the drift monitor, cost estimation, the enforcing budget manager and its
+worker process, run directories with their index and `RunReader`, evaluation, reporting and the dashboard. No model registry exists. Box names are design
 names; §3 gives the actual interfaces.
 
 **Ownership of budget calls (A-88):** the arrow from `policies` to `budget.manager` below, and the policy's calls to the
@@ -154,19 +154,41 @@ flowchart LR
 
 ## 5. Data-flow diagram (one origin s of one run)
 
-**Implemented in M3d (`run_stream`, P0).** Setup: `initial_training_rows` at the stage start, then exactly one
+**Implemented in M3d and M3e (`run_stream`; P0, P1, P2).** Setup: `initial_training_rows` at the stage start, then exactly one
 `run_initial_fit` (version 1). At every session of the stage, in this order:
 
 1. forecast and record it, if all 18 features exist;
 2. take the feedback released at this session;
-3. give the policy the session, the model version and that feedback; log one decision;
+3. give the policy the session, the model version and that feedback; if it asks for an update, carry it out as below; log
+   one decision;
 4. advance the gate, which owns the only clock.
 
 After the last session, `finish()` releases the remaining labels for scoring only, and the prediction and decision tables
-are built. No policy sees those labels. Any failure, or any decision other than WAIT, stops the run with a `RunError`: no
-partial result and no substitute forecast. Missing labels do not stop a run. Nothing is written to disk.
+are built. No policy sees those labels. Missing labels do not stop a run. Nothing is written to disk.
 
-The diagram below is the target sequence including model updates, which are not implemented.
+**Candidate lifecycle (M3e, A-90; `experiments/updates.py`).** P1 and P2 share it. A policy answers WAIT or RETRAIN, and
+RETRAIN is a request. The step at which it ends decides what is logged:
+
+| Step | Ends here if | Logged | Fit attempted | Charged | Model |
+|---|---|---|---|---|---|
+| 1. Latest W = 750 released training rows from the gate | no row is newer than the deployed model's training window | WAIT, `W_NO_NEW_LABELS` | no | 0 | unchanged |
+| 2. `admit` with `est_cost_s = None` | refused (cannot happen under the permissive manager) | REJECT, `R_BUDGET_COUNT_EXHAUSTED` or `R_BUDGET_TIME_INSUFFICIENT` | no | 0 | unchanged |
+| 3. `run_fit` of the next version | the fit fails | REJECT, `R_FIT_FAILED` | yes | `pipeline_fit` time until the failure | unchanged, same version |
+| 4. `register_deployment` | the candidate is deployed | RETRAIN, `T_PERIODIC` or `T_ERROR_THRESHOLD` | yes | `pipeline_fit` time | version + 1 |
+
+* A deployed model makes its first forecast at the next session or later. The forecast of the deployment session is
+  already recorded.
+* After cases 1 to 3 the run goes on. No fallback model or forecast is used. The policy asks again at the next session if
+  its condition still holds.
+* An update at the last session is allowed. It is fitted, charged, deployed and logged, although no forecast uses it.
+* The initial fit is not part of this lifecycle: no admission, not an attempt, not a deployment, 0 charged seconds.
+
+**What stops a run** with a `RunError`, without a partial result or a substitute forecast: a failed initial fit; a forecast
+that is not finite; input refused before a fit; a refused deployment; a refusal without an approved budget code; an answer
+that is neither WAIT nor RETRAIN; a decision log and a budget that disagree. Under P0 any answer other than WAIT stops the
+run, so P0 has no path to an update.
+
+The diagram below is the target sequence. Its drift monitor, enforcement and candidate evaluation are not implemented.
 
 ```mermaid
 sequenceDiagram
@@ -284,8 +306,8 @@ The engine is complete without the dashboard. Everything the dashboard displays 
 output. The dashboard only selects, filters, plots and exports.
 
 **Planned contract, not implementation status (2026-12-25):** no experiment run writes these files yet. For
-`predictions.parquet` (M3b, DATA_SCHEMA §9.10) and `decisions.parquet` (M3d, DATA_SCHEMA §9.11), the table schemas
-(version 1) and their column builders exist. Budget events are kept in memory only.
+`predictions.parquet` (M3b, version 1, DATA_SCHEMA §9.10) and `decisions.parquet` (version 1 for P0, version 2 for P1 and
+P2, DATA_SCHEMA §9.11, §9.12), the table schemas and their column builders exist. Budget events are kept in memory only.
 
 | Dashboard view | File(s) produced by the engine | Produced in | Engine static figure |
 |---|---|---|---|

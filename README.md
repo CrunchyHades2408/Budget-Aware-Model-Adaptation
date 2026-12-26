@@ -198,7 +198,7 @@ Phase 1 snapshot (download and build IDs, SHA-256 of every raw file and build ou
 | 0 — Research design and feasibility | **Complete** (2026-12-18) |
 | 1 — Financial data acquisition and preprocessing | **Complete and signed off** (2026-12-19, decision A-33) |
 | 2 — Synthetic drift simulation and delayed feedback | **Complete and signed off** (2026-12-20, decision A-41) — merged into `main` (PR #1, merge `b59dedd`); Windows and Linux 236 passed, 2 skipped |
-| 3 — Forecasting models and adaptation baselines | **In progress** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines` |
+| 3 — Forecasting models and adaptation baselines | **In progress** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; milestones M3a–M3e complete, M3f and M4 not started ([`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md)) |
 | 4 — BAAP-v1 algorithm and budget enforcement | Not started |
 | 5 — Experiments, comparison and evaluation | Not started |
 | 6 — Research-engine integration, validation and reproducibility audit | Not started |
@@ -248,7 +248,9 @@ codes). Phase 3 M2 decisions: A-53 (model seeds), A-54–A-58 (environment and t
 `docs/PHASE_3_M24_DETERMINISM_REPORT.md`; no Parquet variant selected yet), A-73–A-78 (general table comparator).
 Phase 3 M3 decisions: A-79–A-82 (streams, bounded loading and label gate), A-83–A-84 (feature reference, prediction
 table), A-85 (timing of the reference forecasts), A-86 (model version and training fingerprint; implemented in M3c),
-A-87–A-88 (budget interface and accounting; run loop, no-retraining baseline and decision log; implemented in M3d).
+A-87–A-88 (budget interface and accounting; run loop, no-retraining baseline and decision log; implemented in M3d),
+A-89–A-92 (periodic and error-threshold baselines, model-update lifecycle, unknown cost estimate, decision table version 2;
+implemented in M3e). The drift-detector baseline, the reference forecasts and the validation pilot have not started.
 
 ## 13. Known data limitations and reproducibility notes
 

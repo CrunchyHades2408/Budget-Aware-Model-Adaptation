@@ -4,6 +4,8 @@
 requirements (spec §8). Definitions, numbers and mechanisms are **[PROPOSED]**. The interface is introduced in
 Phase 3 and enforcement in Phase 4 (**[CONFIRMED]** sequencing, ADR-004). **Update 2026-12-25:** the interface of §10 is
 amended and implemented with the permissive manager (M3d, A-87); enforcement and the open parts of D-06 and D-07 are not.
+**Update 2026-12-27:** P1 and P2 use the interface (M3e, A-90); an unknown cost estimate is passed as `None` (A-91). There
+is still no cost estimate, no limit and no enforcement; D-06 and D-07 stay **PENDING**.
 **Evidence:** `phase0_feasibility/d06_fit_time/` and `phase0_feasibility/runtime_enforcement/`.
 
 ---
@@ -190,15 +192,16 @@ counts; blocked requests by constraint; cumulative charged seconds; remaining-bu
 constraint was respected (`N ≤ K`, `C ≤ B + ε_kill`); every overshoot with its cause; end-to-end and monitoring
 overhead.
 
-## 10. Interface introduced in Phase 3 (ADR-004; amended 2026-12-25, A-87)
+## 10. Interface introduced in Phase 3 (ADR-004; amended 2026-12-25, A-87, and 2026-12-27, A-91)
 
-**Status:** implemented in M3d (`012c0fc`) and accepted on Windows 2026-12-25. Code: `budget/protocol.py` (protocol and
-records), `budget/permissive.py` (`PermissiveBudgetManager`).
+**Status:** implemented in M3d (`012c0fc`), accepted on Windows 2026-12-25; nullable estimate added in M3e (`e41a6b3`),
+accepted 2026-12-27. Code: `budget/protocol.py` (protocol and records), `budget/permissive.py`
+(`PermissiveBudgetManager`).
 
 ```python
 class BudgetManager(Protocol):
     def run_initial_fit(self, stream_id: str, origin_idx: int, job: FitJob) -> FitResult: ...   # recorded, not charged
-    def admit(self, stream_id: str, origin_idx: int, est_cost_s: float) -> Admission: ...       # granted | blocked(reason)
+    def admit(self, stream_id: str, origin_idx: int, est_cost_s: float | None) -> Admission: ...  # granted | blocked(reason)
     def run_fit(self, stream_id: str, origin_idx: int, job: FitJob, deadline_s: float) -> FitResult: ...  # charges time
     def register_deployment(self, stream_id: str, origin_idx: int, new_version: int) -> None: ...  # raises if refused
     def state(self, stream_id: str) -> BudgetState: ...
@@ -213,9 +216,15 @@ class BudgetManager(Protocol):
 | `origin_idx` on every call that writes an event | the audit log (§8) needs the session |
 | `fit_kind` (`initial` or `candidate`) on the `FIT_*` events | keeps the two kinds of fit apart in one log |
 | `BudgetState.initial_fit`, separate from all counters | the counters describe candidates only |
+| `est_cost_s` may be `None` (M3e, A-91) | no estimate exists while D-07 is open; "unknown" must not look like a cost of 0 |
 
 There is no `estimate_cost` operation. The Phase 3 entry package proposed one, but cost estimation belongs to D-07 (§5),
 which is still open. `admit` takes the estimate as an argument.
+
+**Unknown estimate (A-91).** In Phase 3 the runner always passes `est_cost_s = None`. The permissive manager admits the
+request and records `None` in the `ADMISSION_GRANTED` event, never 0. A value that is given is checked as before: finite
+and not negative. This settles only what M3e passes. How a cost is estimated, and how an estimate decides an admission
+under a limit, remain D-07 and D-06.
 
 ### 10.2 Contract of `run_initial_fit`
 
@@ -271,9 +280,20 @@ Phase 4 question.
 ### 10.5 Who calls the manager
 
 The runner owns every budget-manager call. A policy returns a decision and never fits a model or calls the manager
-(A-88). Phase 0 texts and diagrams that show a policy calling the manager are read this way. The M3d runner calls
-`run_initial_fit`, `state` and `events` only: P0 never adapts, so `admit`, `run_fit` and `register_deployment` are
-implemented and tested but not yet used by a run.
+(A-88). Phase 0 texts and diagrams that show a policy calling the manager are read this way.
+
+| Caller | Calls |
+|---|---|
+| `experiments/runner.py` | `run_initial_fit` once; `state` and `events` at the end |
+| `experiments/updates.py` (`update_model`, M3e), on a request of P1 or P2 | `admit`, `state`, `run_fit`, `register_deployment` |
+
+P0 never reaches the second row. Admission, fit and deployment are separate steps with separate events. The deadline
+passed to `run_fit` is the remaining time of the budget, infinite under the permissive manager; it is recorded, not
+enforced. The candidate lifecycle is described in SOFTWARE_ARCHITECTURE §5.
+
+At the end of a run `check_accounting` compares the decision log with the counters and the events: attempts, admissions,
+completed and failed fits, deployments, blocked requests and charged seconds must agree exactly, or the run stops with
+an error.
 
 ### 10.6 Phase 0 version of the interface (kept for the record)
 

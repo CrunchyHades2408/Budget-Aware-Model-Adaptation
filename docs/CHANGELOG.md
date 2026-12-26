@@ -2,6 +2,27 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3e: P1 periodic and P2 error-threshold retraining, model updates; documentation close-out] — 2026-12-27
+### Code
+- Policies `ea0b335`: `policies/periodic.py` (P1), `policies/error_threshold.py` (P2); optional `Diagnostics` on
+  `PolicyDecision`. P0 and the reason codes unchanged.
+- Update lifecycle `e41a6b3`: `experiments/updates.py` (`update_model`, `check_accounting`), used by the runner for every
+  request; `est_cost_s` may be `None`; `DECISIONS_V2` added to `persistence/schemas.py`. `PREDICTIONS` and `DECISIONS`
+  version 1 unchanged. No configuration or dependency change.
+### Tests
+- 249 tests (45 policies, 204 updates, leakage and budget); full suite 1,605. One M3d budget test changed: `None` is no longer
+  refused as an estimate. Windows acceptance: 1,602 passed, 3 skipped, 0 failed; the 32 P0 digest lines of M3d identical;
+  INFY 48 of 48 runs, identical in a second process; 54 of 54 deliberate breaks caught. A software and reproducibility check;
+  no performance was evaluated. Log and script hashes: TESTING.
+### Decisions
+- A-89 (P1 and P2 rules), A-90 (update lifecycle), A-91 (unknown cost estimate), A-92 (decision table version 2). A-01–A-88
+  unchanged. D-06 and D-07 stay pending. No Parquet variant selected.
+### Docs
+- Specification v1.22 (also adds A-87 and A-88, whose version row was missed at the M3d close-out); BUDGET_MANAGER_DESIGN
+  status and §10; ADR-004 (dated note); SOFTWARE_ARCHITECTURE §3, §4, §5, §11; DATA_SCHEMA §9 introduction, §9.11 and §9.12
+  (new); EXPERIMENTAL_PROTOCOL §1.1 (new) and §8; TESTING (status, §7); PHASE_STATUS (M3e complete; M3f, M4 and the pilot not
+  started); DECISION_LOG; README.
+
 ## [Phase 3 M3d: run loop, permissive budget manager, decision log, P0; documentation close-out] — 2026-12-25
 ### Code
 - Fit timer `d33c82a`: optional `fit_timer` argument of `fit_model`, around `Pipeline.fit` only. Models, training

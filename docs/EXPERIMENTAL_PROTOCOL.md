@@ -42,6 +42,34 @@ Notes:
   result. Only if the user approves it.
 * A request that the budget manager blocks is logged as REJECT (`R_BUDGET_*`) for **every** policy.
 
+### 1.1 P1 and P2 as approved and implemented (M3e, 2026-12-27; A-89, A-90)
+
+**P1, periodic.** Request at session s if `s − s_k ≥ P`, with P = 63.
+* The unit is sessions of the stage. Sessions without a forecast count; calendar days and labelled origins do not matter.
+* `s_k` is the session in which the current model was deployed. For the initial model it is the first session of the stage.
+  This settles the wording "deployed since" above for P1; the definition of `s_k` for BAAP-v1 (ADAPTATION_POLICY_DESIGN §2)
+  is not changed.
+* Only a successful deployment restarts the clock. After a failed fit or a refused request P1 asks again at the next session.
+
+**P2, error threshold.** Request if the current model has at least 2 n_e = 80 revealed errors and
+`MAE(latest 40) > (1 + 0.3) · MAE(first 40)`, with n_e = 40 and τ_e = 0.3.
+* The comparison is strict: equality does not trigger. Nothing is rounded; both averages use `math.fsum`.
+* Errors are absolute errors on explicit total log returns (A-20), in release order. All feedback of a session is taken in
+  before the rule is evaluated once.
+* Only errors of the current model count. Late feedback of an earlier model and missing labels are ignored.
+* A deployment starts an empty history, so the new model needs its own 80 errors. After a failed fit the history stays, and
+  P2 asks again at the next session while the condition holds.
+
+**Both.** Reason codes are those of A-52: `W_PERIOD_NOT_ELAPSED` and `T_PERIODIC` (P1); `W_INSUFFICIENT_FEEDBACK`,
+`W_NO_EVIDENCE` and `T_ERROR_THRESHOLD` (P2); `W_NO_NEW_LABELS`, `R_FIT_FAILED`, `R_BUDGET_COUNT_EXHAUSTED` and
+`R_BUDGET_TIME_INSUFFICIENT` (both). The condition "at least one newly revealed label" above is applied as A-52 states it:
+the training window must contain a labelled row newer than the current model's window. The runner checks this before
+admission. A candidate is fitted on the latest W = 750 released labelled origins. The steps after a request are in
+SOFTWARE_ARCHITECTURE §5.
+
+P, n_e and τ_e remain preliminary pilot settings (A-50, A-53), not selected final values. The tuning-grid runner and P3 are
+not implemented.
+
 ## 2. Delayed-feedback mechanics (Workstream I) [D-08 APPROVED A-37; implemented in Phase 2: `feedback/tracker.py`]
 
 **Prediction store** (one row per stream × origin; append-only):
@@ -225,8 +253,11 @@ also for sessions without a forecast. It holds the decision, the reason code, th
 number of labels released at that session and the measured policy time. It does not hold supporting values yet; P0 has
 none.
 
-*Implementation status (2026-12-25, after M3d):* the runner returns both tables, the budget state and the budget events
-in memory. No run ID, run directory or file of the table above is produced yet.
+*Decision log, version 2 (2026-12-27, A-92):* P1 and P2 use schema version 2 (DATA_SCHEMA §9.12): version 1 plus the
+supporting values of the decision. P0 keeps version 1.
+
+*Implementation status (2026-12-27, after M3e):* the runner returns both tables, the deployed models, the budget state and
+the budget events in memory. No run ID, run directory or file of the table above is produced yet.
 
 Experiment-level outputs, all written by the engine (`reporting` module; spec §10.4):
 
