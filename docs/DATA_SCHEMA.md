@@ -452,7 +452,7 @@ the stage in session order, also for sessions without a forecast. `PREDICTIONS` 
 Under P0 every row has `WAIT`, `W_NO_RETRAINING_POLICY`, `fit_attempted` false and `<family>-v1` before and after. On the
 build of record an INFY run gives 739 rows: 718 sessions with a forecast and 21 without.
 
-### 9.12 Decision table `decisions`, version 2 (M3e; A-92)
+### 9.12 Decision table `decisions`, version 2 (M3e; A-92 and its amendment of 2026-12-27)
 
 Code: `DECISIONS_V2` in `persistence/schemas.py`; columns from `decision_table_columns_v2` in `experiments/decision_log.py`.
 P1 and P2 use version 2. **P0 keeps version 1, which is unchanged** (§9.11): same columns, same content. The version is part
@@ -470,6 +470,11 @@ Version 2 has the 15 columns of version 1, identical and in the same order, foll
 
 * **Nulls.** P1 fills only `elapsed_sessions`. P2 always fills `n_errors`, and both averages only when they are compared, that
   is from 2 n_e errors on. With `W_INSUFFICIENT_FEEDBACK` both averages are null.
+* **P3 (approved for M3f, not implemented; A-92 amendment).** P3 uses version 2 without any change of columns, types or order. It
+  fills `n_errors` in every row with the number of revealed errors belonging to the current model so far, the meaning the
+  column has for P2, and leaves the other three null. The count is not the detector's internal one, which River restarts after
+  an alarm. P0 stays on version 1; the records of P1 and P2 do not change. Until M3f is implemented the check below refuses an
+  `n_errors` of P3.
 * **The values stay** when the request ends as WAIT `W_NO_NEW_LABELS` or as REJECT.
 * **Meaning.** The two averages are the inputs of P2's own rule over short windows. They are not evaluation metrics of a
   model or policy.

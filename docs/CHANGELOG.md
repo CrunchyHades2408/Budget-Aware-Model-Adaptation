@@ -2,6 +2,17 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3f: design decisions for the drift-detector baseline P3; documentation only] — 2026-12-27
+### Decisions
+- A-93 (an alarm stays pending until a new model version is deployed), A-94 (immutable policy descriptor and `config_ref`), A-95
+  (raw absolute errors; ADWIN as an empirical heuristic; alarm directions), A-96 (M3f boundary). A-92: dated amendment, P3 uses
+  decision table version 2 with `n_errors`. The original texts of A-01–A-92 are unchanged. D-06 and D-07 stay pending.
+- Approved, not implemented. No code, test, configuration or dependency change; M4 and the validation pilot not started.
+### Docs
+- Specification v1.23; DECISION_LOG; EXPERIMENTAL_PROTOCOL §1.2 (new) and §8; DATA_SCHEMA §9.12; SOFTWARE_ARCHITECTURE §3, §5;
+  ADR-019 (dated note); PHASE_STATUS (M3f design approved; one open question resolved, three recorded); TESTING §8 (new);
+  README.
+
 ## [Phase 3 M3e: P1 periodic and P2 error-threshold retraining, model updates; documentation close-out] — 2026-12-27
 ### Code
 - Policies `ea0b335`: `policies/periodic.py` (P1), `policies/error_threshold.py` (P2); optional `Diagnostics` on

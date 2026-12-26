@@ -282,3 +282,16 @@ are never edited by tests. The M3 tests use small invented builds and short deve
 tests only) and, because pytest's temporary folders on the Windows laptop lie inside the working tree of the
 home-folder repository `C:\Users\ASUS\.git`, restrict the probe's Git guard to pytest's temporary tree through
 `monkeypatch` (undone after each use; `test_production_guard_is_never_left_patched` checks the production guard).
+
+## 8. M3f acceptance plan (approved 2026-12-27, A-94, A-96; nothing implemented or run)
+
+* **Tests:** unit, integration, leakage, regression and reproducibility tests of P3 with both detector configurations. Invented
+  errors large enough to alarm exercise the update path.
+* **INFY mechanism validation, 32 runs:** ADWIN and Page–Hinkley × linear, Ridge, random forest and gradient boosting × D = 0, 1, 5
+  and 20, on validation data under the permissive manager. It checks the mechanism; no accuracy or other performance value is
+  computed.
+* **Regression:** the 48 accepted M3e runs of P0, P1 and P2 keep their digests.
+* **Evidence in the Windows log:** the descriptor of each detector configuration and its SHA-256, the project commit, the dirty
+  state of the working tree and the computational environment.
+* **Limit:** with the preliminary settings the real build may show no P3 update. That would be no finding about P3; the update
+  path would then be covered by the tests with invented errors only, and the log must say so.

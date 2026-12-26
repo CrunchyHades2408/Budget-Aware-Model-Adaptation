@@ -8,7 +8,7 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 | 0 — Research design and feasibility | — | **COMPLETED** (milestone, user 2026-12-18) | passed |
 | 1 — Financial data acquisition and preprocessing (incl. environment) | Engine | **COMPLETED** (user sign-off 2026-12-19 19:29 IST, A-33); final build `build-20261219T135331Z-b39f2445`; accepted limitations and evidence backlog in DECISION_LOG §2 A-33, §5B | passed |
 | 2 — Synthetic drift simulation and delayed feedback | Engine | **COMPLETED** (user sign-off 2026-12-20, A-41); merged into `main` by PR #1, merge `b59dedd`; Windows and Linux 236 passed, 2 skipped, 0 failed | passed |
-| 3 — Forecasting models and adaptation baselines (+ budget interface, ADR-004) | Engine | **IN PROGRESS** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; M0, M1 (A-53 follow-up) accepted; M2 plan approved (A-54–A-58); M2.1 (environment, `threadpoolctl` dependency, dependency API tests) accepted; M2.2 accepted (Windows 398 passed / 3 skipped; Linux 399 / 2); M2.3 (canonical JSON, typed Parquet tables; A-59–A-63) accepted (Windows 476 / 3); Windows-first workflow (A-64); **M2.4 Parquet determinism probe complete**: M2.4a (`4a70e89`), M2.4b (`8909b2e`) and its corrective follow-up (`1e0ab80`) accepted on Windows (581 passed / 3 skipped) and Linux (582 / 2), M2.4c documentation and decisions A-65–A-72 (report `docs/PHASE_3_M24_DETERMINISM_REPORT.md`); **M2.5 general table comparator complete**: M2.5a (`b02dee8`) accepted on Windows (664 passed / 3 skipped) and Linux (665 / 2), M2.5b documentation and decisions A-73–A-78; **no Parquet variant selected** (separate approval required); **M3a** (streams and label gate, `7798bb1`; Windows 824 passed / 3 skipped) and **M3b** (prediction table, `5d5db0b`; Windows 923 / 3) accepted, A-79–A-84; **M3c** (four forecasting models, `77135a4`; Windows 1,128 / 3) accepted, A-86; **M3d COMPLETE** (fit timer `d33c82a`; run loop, permissive budget manager, decision log and P0 `012c0fc`; Windows 1,353 / 3), A-87, A-88; **M3e COMPLETE** (P1 and P2 policies `ea0b335`; shared model-update lifecycle and decision table version 2 `e41a6b3`; Windows 1,602 / 3), A-89–A-92 | Phase 3 acceptance gate (spec §13); user approval |
+| 3 — Forecasting models and adaptation baselines (+ budget interface, ADR-004) | Engine | **IN PROGRESS** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; M0, M1 (A-53 follow-up) accepted; M2 plan approved (A-54–A-58); M2.1 (environment, `threadpoolctl` dependency, dependency API tests) accepted; M2.2 accepted (Windows 398 passed / 3 skipped; Linux 399 / 2); M2.3 (canonical JSON, typed Parquet tables; A-59–A-63) accepted (Windows 476 / 3); Windows-first workflow (A-64); **M2.4 Parquet determinism probe complete**: M2.4a (`4a70e89`), M2.4b (`8909b2e`) and its corrective follow-up (`1e0ab80`) accepted on Windows (581 passed / 3 skipped) and Linux (582 / 2), M2.4c documentation and decisions A-65–A-72 (report `docs/PHASE_3_M24_DETERMINISM_REPORT.md`); **M2.5 general table comparator complete**: M2.5a (`b02dee8`) accepted on Windows (664 passed / 3 skipped) and Linux (665 / 2), M2.5b documentation and decisions A-73–A-78; **no Parquet variant selected** (separate approval required); **M3a** (streams and label gate, `7798bb1`; Windows 824 passed / 3 skipped) and **M3b** (prediction table, `5d5db0b`; Windows 923 / 3) accepted, A-79–A-84; **M3c** (four forecasting models, `77135a4`; Windows 1,128 / 3) accepted, A-86; **M3d COMPLETE** (fit timer `d33c82a`; run loop, permissive budget manager, decision log and P0 `012c0fc`; Windows 1,353 / 3), A-87, A-88; **M3e COMPLETE** (P1 and P2 policies `ea0b335`; shared model-update lifecycle and decision table version 2 `e41a6b3`; Windows 1,602 / 3), A-89–A-92; **M3f** design decisions approved (A-92 amendment, A-93–A-96), **not implemented** | Phase 3 acceptance gate (spec §13); user approval |
 | 4 — Custom BAAP-v1 algorithm and budget enforcement | Engine | Not started | — |
 | 5 — Experiments, comparison and evaluation | Engine | Not started | — |
 | 6 — Research engine integration, validation and reproducibility audit | Engine | Not started | — |
@@ -17,17 +17,21 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 ## Status categories (A-19)
 
 * **Phase completion:** Phases 0, 1 and 2 completed; Phase 3 in progress; Phases 4–7 not started.
-* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-92, plus the dated A-35 correction, A-49 clarification and A-86 implementation note). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
+* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-96, plus the dated A-35 correction, A-49 clarification, A-86 implementation note and A-92 amendment). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
 * **Pending decisions:** DECISION_LOG §4 (later-phase items: D-06, D-07, D-09, D-12, P-13, P-15, P-17–P-19, P-21, P-22, P-24). Phase 3 entry items D-05, D-11, P-14, P-16, P-20, P-32, P-42–P-44 decided (A-43–A-51). Evidence backlog: §5B (U-01, U-02a–c, U-03, U-06; optional U-04).
 * **Blocked or open verification tasks:** DECISION_LOG §5 (V-01–V-04 NSE validation, corporate actions, holiday
   list; V-05 Yahoo on Windows; V-10 Windows install; …).
 
-## Next gate (2026-12-27, after M3e)
+## Next gate (2026-12-27, after the M3f design decisions)
 
 M3a (streams and label gate), M3b (prediction table), M3c (four forecasting models), M3d (run loop, permissive budget
 manager, decision log, P0) and M3e (P1, P2 and model updates) are accepted on Windows and documented (A-79–A-84,
 A-86–A-92). Every other milestone below needs its own authorization. **M3f, M4, the tuning-grid runner and the full
 validation pilot have not started and are not authorized.** Phase 3 is not complete.
+
+**M3f: design approved, implementation not started.** The user approved the design decisions on 2026-12-27 03:39 IST (A-92
+amendment, A-93–A-96). That approval covers their documentation only. No M3f code or test exists, nothing has been validated or
+accepted, and the implementation needs its own authorization.
 
 M3e acceptance: user, 2026-12-27 03:05 IST, on the Windows log `windows_validation_m3e_e41a6b3_20261227T005941.log`
 (`ALL CHECKS PASSED`; full results and hashes in TESTING). P1 and P2 run on one stream in memory under the permissive
@@ -43,7 +47,7 @@ only. M3d itself contains no model update, run folder, manifest, metrics or pers
 | M3c | Four forecasting models: linear, Ridge, random forest, gradient boosting (A-44, A-86); **accepted** 2026-12-25, `77135a4` |
 | M3d | Run loop, permissive budget interface (A-04, A-87), decision log, no-retraining baseline (A-88); **COMPLETE**, accepted 2026-12-25, `d33c82a` and `012c0fc` |
 | M3e | Periodic (P1) and error-threshold (P2) retraining baselines, shared model-update lifecycle, decision table version 2 (A-89–A-92); **COMPLETE**, accepted 2026-12-27, `ea0b335` and `e41a6b3` |
-| M3f | One drift-detector baseline; not started |
+| M3f | One drift-detector baseline (P3) supporting ADWIN and Page–Hinkley, without selection (A-92 amendment, A-93–A-96); **design approved** 2026-12-27; implementation not started, not authorized |
 | M4 | Zero and training-window-mean reference forecasts with prediction schema version 2 (A-45, A-85); not started |
 
 **Approved Phase 3 deliverables not yet assigned to a milestone.** They remain approved scope; none is dropped or
@@ -61,10 +65,20 @@ deferred out of Phase 3 by this list.
 **Open questions, resolved only by the user (nothing is chosen here):**
 * *Cost estimate:* M3e passes `None` (A-91), which settles Phase 3 under the permissive manager only. The estimation rule and
   its use in admission (D-07) and the budget values (D-06) are open. Needed before constrained budgets in Phase 4.
-* *Drift detector for M3f:* M3f holds one drift-detector baseline, while A-23 selects its detector by comparing ADWIN and
-  Page–Hinkley on validation, and A-50 runs both in the pilot. A-23 and A-50 are unchanged. Needed before M3f.
+* *Byte form of the P3 descriptor (A-94):* the project has two canonical JSON forms, the indented one of
+  `persistence/jsonio.py` (DATA_SCHEMA §9.1) and the compact one behind the configuration hash (`experiments/config.py`). They
+  give different SHA-256 values, and A-94 does not name one. Needed before the M3f implementation.
+* *P3 detector settings before the pilot:* in the M3f design audit the preliminary settings raised no alarm on invented errors of
+  assumed daily-return size (1.5%) up to a threefold increase. This is no result on project data. Calibration, including an input
+  range for ADWIN, is reserved for the pilot and Phase 5 (A-95). Needed before the pilot.
+* *Phase 5 selection of the P3 detector:* EXPERIMENTAL_PROTOCOL §6 breaks ties by lower mean charged time, A-23 in favour of
+  ADWIN; and with `clock` = 32 the ADWIN grid values `grace_period` 10 and 30 behave identically, so the 18 configurations hold
+  15 different ones. Needed before Phase 5.
 * *Order of M4 and the pilot,* and whether M4 belongs to Phase 3: A-45 lists the reference forecasts for the same origins
   as the model forecasts; A-85 places them in M4. Needed before the pilot.
+
+*Resolved 2026-12-27:* the earlier question on the drift detector for M3f. M3f supports both configurations within one policy
+(A-96), as A-23 and A-50 already provide; both are unchanged.
 
 The Parquet variant recommendation under the A-57 rule is still a separate step (`SELECTED_PARQUET_VARIANT` stays
 `None`).

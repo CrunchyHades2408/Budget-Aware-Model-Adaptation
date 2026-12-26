@@ -140,6 +140,10 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
 * **Decision:** strategy 4 is one baseline whose detector (ADWIN or Page–Hinkley, raw absolute residuals)
   is chosen on validation from a combined 18-configuration grid; ADWIN wins ties. This keeps the approved
   five-strategy core (A-18).
+* **Note (2026-12-27, M3f design; the decision above is unchanged):** M3f implements one policy that supports both detector
+  configurations and selects neither (A-23, A-50, A-96). An alarm stays pending until a new model version is deployed (A-93).
+  ADWIN is used as an empirical heuristic on raw absolute errors, without a claim to its formal guarantees (A-95). Approved,
+  not implemented.
 
 ## ADR-013: Canonical documentation names
 * **Status:** Proposed (I-7)

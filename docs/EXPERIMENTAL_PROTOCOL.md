@@ -70,6 +70,34 @@ SOFTWARE_ARCHITECTURE §5.
 P, n_e and τ_e remain preliminary pilot settings (A-50, A-53), not selected final values. The tuning-grid runner and P3 are
 not implemented.
 
+### 1.2 P3 as approved for M3f (2026-12-27; A-92 amendment, A-93–A-96) [APPROVED, NOT IMPLEMENTED]
+
+**One policy, two detector configurations.** P3 runs with either ADWIN or Page–Hinkley (`mode="up"`), using the preliminary
+settings of `configs/policies.yaml` (A-50, A-53) unchanged. M3f does not choose between them; the selection stays in Phase 5
+(A-23).
+
+**Observations.** The detector receives the raw absolute error of the current model's revealed forecasts (ADR-019), in release
+order, one update per error, and its answer is read after every update. Late feedback of an earlier model and missing labels
+are ignored. Labels released by `finish()` are never policy observations (A-88).
+
+**Alarm and request.** An alarm starts a pending request. `drift_detected` of River describes the latest update only, so the
+policy itself keeps the request.
+* While a request is pending, P3 asks for an update at every session. Only the successful deployment of a new model version
+  clears it. A budget rejection, a failed fit or an outcome `W_NO_NEW_LABELS` does not.
+* Further eligible errors are still processed. Another alarm during a pending request adds no second request.
+* After a deployment the new model version starts with a fresh detector and no pending request.
+* A fit that keeps failing is attempted and charged again at every session, as for P1 and P2 (A-90).
+
+**Reason codes** (A-52, unchanged): `W_NO_ALARM` without a pending request, also while the detector is still too short of
+observations to alarm; `T_DRIFT_ALARM`; `W_NO_NEW_LABELS`, `R_FIT_FAILED`, `R_BUDGET_COUNT_EXHAUSTED` and
+`R_BUDGET_TIME_INSUFFICIENT` from the shared lifecycle. A correct P3 cannot reach `W_NO_NEW_LABELS`, because its alarm needs an
+error newer than the current model's training window. The check stays as a guard of the shared lifecycle.
+
+**Limitations (A-95).** ADWIN is an empirical heuristic on this signal. Its formal guarantees assume independent observations
+and a known bounded input interval; neither has been established for the project's forecast errors, so no guarantee is
+claimed. ADWIN may alarm when the error rises or falls, Page–Hinkley with `mode="up"` when it rises. P3 with ADWIN can
+therefore ask for an update after an improvement.
+
 ## 2. Delayed-feedback mechanics (Workstream I) [D-08 APPROVED A-37; implemented in Phase 2: `feedback/tracker.py`]
 
 **Prediction store** (one row per stream × origin; append-only):
@@ -254,7 +282,7 @@ number of labels released at that session and the measured policy time. It does 
 none.
 
 *Decision log, version 2 (2026-12-27, A-92):* P1 and P2 use schema version 2 (DATA_SCHEMA §9.12): version 1 plus the
-supporting values of the decision. P0 keeps version 1.
+supporting values of the decision. P0 keeps version 1. P3 will use version 2 with `n_errors` (A-92 amendment; not implemented).
 
 *Implementation status (2026-12-27, after M3e):* the runner returns both tables, the deployed models, the budget state and
 the budget events in memory. No run ID, run directory or file of the table above is produced yet.
