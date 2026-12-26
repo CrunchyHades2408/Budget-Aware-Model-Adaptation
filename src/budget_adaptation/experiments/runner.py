@@ -1,20 +1,23 @@
-"""Run one stream with one model family, delay and policy (Phase 3 M3d).
+"""Run one stream with one model family, delay and policy (Phase 3 M3d, M3e).
 
 ``run_stream`` is one pass over the validation stage. ``LabelGate`` owns the clock. At every session:
 
 1. forecast and record it, if all 18 features exist;
 2. take the feedback released at this session;
-3. show it to the policy and log one decision;
-4. advance.
+3. show it to the policy; if it asks for an update, carry it out (``updates.update_model``); log one decision;
+4. advance. A new model makes its first forecast after this step.
 
 The initial model is fitted once, at ``stage_start``, through the budget manager. ``finish`` releases the remaining
 labels for scoring only; no policy sees them.
 
-M3d has no way to update a model: a policy that asks for anything but WAIT stops the run. The budget manager is called
-only by this module, and only for the initial fit and to read its records.
+P0 can never update its model: under its name, any answer but WAIT stops the run. The other policies may answer WAIT or
+RETRAIN, which is a request. The budget manager is called only by this module and by ``updates``.
 
-Any failure stops the run with a ``RunError`` that names the session and the step. No partial result is returned and no
-forecast is ever substituted. Results stay in memory; nothing is written.
+The decision table has version 1 for P0 and version 2, with the supporting values, for the other policies.
+
+A candidate fit that fails is logged and charged, and the run goes on with the model it has. Any other failure stops
+the run with a ``RunError`` that names the session and the step. No partial result is returned and no forecast is ever
+substituted. Results stay in memory; nothing is written.
 """
 from __future__ import annotations
 
@@ -26,11 +29,14 @@ import numpy as np
 from ..budget.protocol import BudgetEvent, BudgetManager, BudgetState, FitJob
 from ..feedback.tracker import REVEALED
 from ..models.forecaster import FittedModel, ModelSpec
-from ..policies.base import WAIT, Policy, PolicyContext, PolicyDecision
+from ..persistence.schemas import DECISIONS, DECISIONS_V2
+from ..persistence.tables import TableSchema
+from ..policies.base import RETRAIN, WAIT, NoRetraining, Policy, PolicyContext, PolicyDecision
 from ..streams.data import StreamData
 from ..streams.gate import LabelGate
 from ..streams.predictions import prediction_table_columns
-from .decision_log import DecisionRow, decision_table_columns
+from .decision_log import DecisionRow, decision_table_columns, decision_table_columns_v2
+from .updates import check_accounting, update_model
 
 
 class RunError(RuntimeError):
@@ -52,16 +58,18 @@ class RunResult:
     window: int
     config_ref: str | None
     spec: ModelSpec
-    model: FittedModel                                      # the initial model, used for every forecast
+    model: FittedModel                                      # the initial model
+    models: tuple[tuple[int, FittedModel], ...]             # (session of deployment, model), the initial one first
     predictions: dict[str, np.ndarray | np.ma.MaskedArray] = field(repr=False)      # columns of PREDICTIONS
-    decisions: dict[str, np.ndarray | np.ma.MaskedArray] = field(repr=False)        # columns of DECISIONS
+    decisions: dict[str, np.ndarray | np.ma.MaskedArray] = field(repr=False)        # columns of decisions_schema
+    decisions_schema: TableSchema = field(repr=False)       # DECISIONS (P0) or DECISIONS_V2
     budget_state: BudgetState = field(repr=False)
     budget_events: tuple[BudgetEvent, ...] = field(repr=False)
 
 
 def run_stream(stream: StreamData, *, spec: ModelSpec, delay: int, window: int, policy: Policy, budget: BudgetManager,
                config_ref: str | None = None) -> RunResult:
-    """One complete run. ``budget`` must be new and belong to this stream."""
+    """One complete run. ``budget`` must be new and belong to this stream; ``policy`` must be new if it keeps state."""
     sid, step, gate = stream.stream_id, "setup", None
 
     def stopped(message: object) -> RunError:
@@ -73,6 +81,7 @@ def run_stream(stream: StreamData, *, spec: ModelSpec, delay: int, window: int, 
             raise stopped("policy and budget must implement Policy and BudgetManager")
         if budget.state(sid).initial_fit is not None or budget.events(sid):
             raise stopped("the budget manager was already used")
+        never_updates = policy.name == NoRetraining.name
         gate = LabelGate(stream, delay, config_ref=config_ref)
         step = "initial training rows"
         rows = gate.initial_training_rows(window)
@@ -80,7 +89,7 @@ def run_stream(stream: StreamData, *, spec: ModelSpec, delay: int, window: int, 
         initial = budget.run_initial_fit(sid, gate.clock, FitJob(spec, rows, delay, version=1))
         if initial.model is None:
             raise stopped(initial.error) from initial.error
-        model, log = initial.model, []
+        model, models, log, diagnostics = initial.model, [(gate.clock, initial.model)], [], []
         while True:
             step = "forecast"
             s, x = gate.clock, gate.features()
@@ -94,13 +103,25 @@ def run_stream(stream: StreamData, *, spec: ModelSpec, delay: int, window: int, 
             made = policy.decide(context)
             policy_us = (time.perf_counter() - start) * 1e6
             if not isinstance(made, PolicyDecision) or made.decision != WAIT:
-                raise stopped(f"{made!r}: model updates are not part of M3d")
+                if never_updates:
+                    raise stopped(f"{made!r}: model updates are not part of M3d's P0")
+                if not isinstance(made, PolicyDecision) or made.decision != RETRAIN:
+                    raise stopped(f"{made!r}: a policy answers WAIT or RETRAIN")
+            fit_attempted, new = False, None
+            if made.decision == RETRAIN:
+                step = "update"
+                update = update_model(gate, budget, model, made, spec=spec, window=window)
+                made, fit_attempted, new = update.decision, update.fit_attempted, update.model
             n_revealed = sum(fb.label_status == REVEALED for fb in released)
             log.append(DecisionRow(
                 origin_idx=s, forecast_made=x is not None, model_version_before=model.model_version,
                 n_revealed=n_revealed, n_unavailable=len(released) - n_revealed, decision=made.decision,
-                reason_code=made.reason_code, fit_attempted=False, model_version_after=model.model_version,
-                policy_us=policy_us))
+                reason_code=made.reason_code, fit_attempted=fit_attempted,
+                model_version_after=(new or model).model_version, policy_us=policy_us))
+            diagnostics.append(made.diagnostics)
+            if new is not None:                             # the forecast of this session is already recorded
+                model = new
+                models.append((s, new))
             step = "advance"
             if not gate.advance():
                 break
@@ -108,15 +129,20 @@ def run_stream(stream: StreamData, *, spec: ModelSpec, delay: int, window: int, 
         gate.finish()                                       # scoring only: goes into the prediction table, nowhere else
         step = "tables"
         predictions = prediction_table_columns(gate)
-        decisions = decision_table_columns(stream, log, predictions, delay=delay, policy=policy.name,
-                                           config_ref=config_ref)
+        about = {"delay": delay, "policy": policy.name, "config_ref": config_ref}
+        if never_updates:
+            schema, decisions = DECISIONS, decision_table_columns(stream, log, predictions, **about)
+        else:
+            schema = DECISIONS_V2
+            decisions = decision_table_columns_v2(stream, log, diagnostics, predictions, **about)
+        step = "accounting"
         state, events = budget.state(sid), tuple(budget.events(sid))
-        if state.n_attempts or state.n_deployed or state.charged_s:
-            raise stopped(f"the budget records candidate activity: {state}")
+        check_accounting(log, state, events)
     except RunError:
         raise
     except Exception as e:
         raise stopped(e) from e
     return RunResult(stream_id=sid, data_kind=stream.data_kind, source_sha256=stream.source_sha256, delay=delay,
-                     policy=policy.name, window=window, config_ref=config_ref, spec=spec, model=model,
-                     predictions=predictions, decisions=decisions, budget_state=state, budget_events=events)
+                     policy=policy.name, window=window, config_ref=config_ref, spec=spec,
+                     model=initial.model, models=tuple(models), predictions=predictions, decisions=decisions,
+                     decisions_schema=schema, budget_state=state, budget_events=events)

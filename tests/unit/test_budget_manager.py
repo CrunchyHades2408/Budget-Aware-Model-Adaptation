@@ -216,14 +216,26 @@ def test_it_never_blocks_and_does_not_enforce_the_deadline():
 @pytest.mark.parametrize("value", [-1.0, math.nan, None, "1", True, np.float64(1)])
 def test_invalid_seconds(value):
     b = started()
-    with pytest.raises(BudgetError, match="est_cost_s"):
-        b.admit(SID, 120, value)
+    if value is not None:                                     # None is an unknown estimate (M3e), tested below
+        with pytest.raises(BudgetError, match="est_cost_s"):
+            b.admit(SID, 120, value)
     b.admit(SID, 120, 1.0)
     with pytest.raises(BudgetError, match="deadline_s"):
         b.run_fit(SID, 120, job(version=2), value)
     with pytest.raises(BudgetError, match="est_cost_s"):
         b.admit(SID, 120, math.inf)
     assert counters(b) == (0,) * 6
+
+
+def test_unknown_estimate_is_admitted_and_recorded_as_unknown():
+    """Not as zero: an estimate of 0.0 stays distinguishable."""
+    b = started()
+    assert b.admit(SID, 120, None) == b.admit(SID, 121, 0.0) == Admission(True, None)
+    unknown, zero = b.events(SID)[-2:]
+    assert (unknown.event, unknown.est_cost_s, zero.est_cost_s) == ("ADMISSION_GRANTED", None, 0.0)
+    b.admit(SID, 122, None)
+    r = b.run_fit(SID, 122, job(version=2), math.inf)
+    assert r.status == "completed" and b.state(SID).charged_s == r.pipeline_fit_s and counters(b) == (1, 1, 0, 0, 0, 0)
 
 
 @pytest.mark.parametrize("session", [-1, 99, 1.0, None, True, "120"])

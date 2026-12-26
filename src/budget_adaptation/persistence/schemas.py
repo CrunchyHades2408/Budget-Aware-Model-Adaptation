@@ -21,6 +21,10 @@ forecast and its outcome.
   the session, ``model_version_after`` the model for the next forecast.
 * ``policy_us`` is a measured time: recorded, and outside byte identity and equivalence (A-49).
 * Actual values and errors are only in ``PREDICTIONS``. Rules between columns: ``experiments.decision_log``.
+
+``DECISIONS_V2`` is version 2 of the same table, for policies that can update the model (P1, P2; M3e). It has every
+column of version 1, unchanged, and then the supporting values of the decision, null where they do not apply. P0 keeps
+version 1.
 """
 from __future__ import annotations
 
@@ -67,4 +71,12 @@ DECISIONS = TableSchema("decisions", 1, TableKind.MEASUREMENT, (
     ColumnSpec("fit_attempted", ColumnType.BOOL, False, _DET),
     ColumnSpec("model_version_after", _STR, False, _DET),
     ColumnSpec("policy_us", _FLOAT, False, ColumnClass.MEASURED),
+))
+
+DECISIONS_V2 = TableSchema("decisions", 2, TableKind.MEASUREMENT, (
+    *DECISIONS.columns,
+    ColumnSpec("elapsed_sessions", _INT, True, _DET),           # P1: sessions since the deployment
+    ColumnSpec("n_errors", _INT, True, _DET),                   # P2: revealed errors of the current model
+    ColumnSpec("mae_reference", _FLOAT, True, _DET),            # P2: MAE of its first n_e errors
+    ColumnSpec("mae_recent", _FLOAT, True, _DET),               # P2: MAE of its last n_e errors
 ))

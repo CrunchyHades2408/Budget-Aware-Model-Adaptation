@@ -14,7 +14,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..feedback.tracker import REVEALED
-from ..policies.base import REASON_CODES, RETRAIN
+from ..policies.base import REASON_CODES, RETRAIN, Diagnostics
 from ..streams.data import StreamData
 from ..streams.predictions import _nullable, _plain
 
@@ -86,3 +86,43 @@ def decision_table_columns(stream: StreamData, rows: Sequence[DecisionRow], pred
         "model_version_after": _plain([r.model_version_after for r in rows], object),
         "policy_us": _plain([r.policy_us for r in rows], np.float64),
     }
+
+
+# ------------------------------------------------------------------ version 2 (P1, P2; M3e)
+def _check_diagnostics(r: DecisionRow, d: Diagnostics, policy: str, elapsed: int, n_errors: int) -> None:
+    """``elapsed`` and ``n_errors`` are recomputed from the rows and the prediction table."""
+    p1, p2 = policy == "p1_periodic", policy == "p2_error_threshold"
+    maes = d.mae_reference, d.mae_recent
+    compared = p2 and r.reason_code != "W_INSUFFICIENT_FEEDBACK"
+    rules = {
+        "elapsed_sessions": d.elapsed_sessions == (elapsed if p1 else None),
+        "n_errors": d.n_errors == (n_errors if p2 else None),
+        "mae": all(type(m) is float and math.isfinite(m) and m >= 0 for m in maes) if compared
+        else maes == (None, None),
+    }
+    broken = [name for name, ok in rules.items() if not ok]
+    if broken:
+        raise DecisionLogError(f"diagnostics at session {r.origin_idx} are inconsistent: {', '.join(broken)}")
+
+
+def decision_table_columns_v2(stream: StreamData, rows: Sequence[DecisionRow],
+                              diagnostics: Sequence[Diagnostics | None], predictions: dict, *, delay: int, policy: str,
+                              config_ref: str | None) -> dict[str, np.ndarray | np.ma.MaskedArray]:
+    """Columns of ``DECISIONS_V2``: version 1 and its checks, then the supporting values, one entry per row."""
+    out = decision_table_columns(stream, rows, predictions, delay=delay, policy=policy, config_ref=config_ref)
+    if len(diagnostics) != len(rows):
+        raise DecisionLogError(f"{len(diagnostics)} diagnostics for {len(rows)} decisions")
+    values = [Diagnostics() if d is None else d for d in diagnostics]
+    revealed_at = Counter((at, version) for at, version, status in
+                          zip(predictions["revealed_at_idx"].tolist(), predictions["model_version"],
+                              predictions["label_status"]) if status == REVEALED)
+    deployed_at, n_errors = stream.stage_start, 0
+    for r, d in zip(rows, values):
+        n_errors += revealed_at[r.origin_idx, r.model_version_before]
+        _check_diagnostics(r, d, policy, r.origin_idx - deployed_at, n_errors)
+        if r.decision == RETRAIN:
+            deployed_at, n_errors = r.origin_idx, 0
+    for name, dtype in (("elapsed_sessions", np.int64), ("n_errors", np.int64), ("mae_reference", np.float64),
+                        ("mae_recent", np.float64)):
+        out[name] = _nullable([getattr(d, name) for d in values], np.dtype(dtype), 0)
+    return out

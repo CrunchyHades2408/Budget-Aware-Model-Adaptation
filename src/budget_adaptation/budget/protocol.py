@@ -2,7 +2,7 @@
 
 §10 plus the approved M3d additions: ``run_initial_fit``; ``origin_idx`` on every call that writes an event;
 ``fit_kind`` on events; and an initial-fit record kept apart from the candidate counters. There is no ``estimate_cost``
-(D-07 is open).
+(D-07 is open). Until it is decided, ``admit`` takes ``est_cost_s = None`` for "no estimate available" (M3e).
 
 Accounting (``configs/budgets.yaml``):
 
@@ -92,7 +92,7 @@ class BudgetEvent:
     at_s: float
     fit_kind: str | None = None                             # initial | candidate, for the FIT_* events
     version: int | None = None                              # version being fitted or deployed
-    est_cost_s: float | None = None
+    est_cost_s: float | None = None                         # None on an admission: no estimate was available
     deadline_s: float | None = None
     pipeline_fit_s: float | None = None
     wall_s: float | None = None
@@ -105,7 +105,7 @@ class BudgetEvent:
 class BudgetManager(Protocol):
     def run_initial_fit(self, stream_id: str, origin_idx: int, job: FitJob) -> FitResult: ...
 
-    def admit(self, stream_id: str, origin_idx: int, est_cost_s: float) -> Admission: ...
+    def admit(self, stream_id: str, origin_idx: int, est_cost_s: float | None) -> Admission: ...
 
     def run_fit(self, stream_id: str, origin_idx: int, job: FitJob, deadline_s: float) -> FitResult: ...
 

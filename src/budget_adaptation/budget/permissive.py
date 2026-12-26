@@ -102,10 +102,11 @@ class PermissiveBudgetManager:
         self._version = job.version if result.model else None
         return result
 
-    def admit(self, stream_id: str, origin_idx: int, est_cost_s: float) -> Admission:
-        """Always granted."""
+    def admit(self, stream_id: str, origin_idx: int, est_cost_s: float | None) -> Admission:
+        """Always granted. ``None`` means that no estimate is available, and is recorded as such."""
         self._check(stream_id, origin_idx)
-        est_cost_s = _seconds("est_cost_s", est_cost_s)
+        if est_cost_s is not None:
+            est_cost_s = _seconds("est_cost_s", est_cost_s)
         if self._version is None:
             raise BudgetError("no candidate can be admitted before a completed initial fit")
         self._admitted_at = origin_idx
