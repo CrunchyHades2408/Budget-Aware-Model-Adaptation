@@ -153,6 +153,12 @@ written as `null` plus a flag. `write_json_once(path, obj)` writes through `util
 `read_json(path)` rejects duplicate keys and the tokens `NaN`, `Infinity`, `-Infinity`. The Phase 1 writer
 `utils.io.write_once_json` is unchanged and not canonical.
 
+**P3 policy descriptor (approved for M3f, not implemented; A-94 and its clarification).** The descriptor is serialized with
+`canonical_json_bytes`, and the `config_ref` of P3 is the SHA-256 of exactly those bytes, including the indentation and the
+trailing newline. The output is not stripped, normalized or reserialized. The compact serialization of the configuration hash
+(`experiments/config.py`) is not used for it. The order in which the keys were set does not matter; the JSON type of a value
+does (`50` and `50.0` give different bytes).
+
 ### 9.2 Types and input (A-61)
 
 | `ColumnType` | Parquet / Arrow | Input array (non-nullable: plain `ndarray`; nullable: `numpy.ma.MaskedArray`) |

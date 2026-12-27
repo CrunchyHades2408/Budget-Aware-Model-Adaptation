@@ -84,6 +84,8 @@ are ignored. Labels released by `finish()` are never policy observations (A-88).
 policy itself keeps the request.
 * While a request is pending, P3 asks for an update at every session. Only the successful deployment of a new model version
   clears it. A budget rejection, a failed fit or an outcome `W_NO_NEW_LABELS` does not.
+* If the shared lifecycle returns WAIT, `W_NO_NEW_LABELS` (A-93 clarification), the pending alarm remains set, no budget
+  admission and no candidate fit occurs, and the lifecycle checks again in a subsequent session.
 * Further eligible errors are still processed. Another alarm during a pending request adds no second request.
 * After a deployment the new model version starts with a fresh detector and no pending request.
 * A fit that keeps failing is attempted and charged again at every session, as for P1 and P2 (A-90).

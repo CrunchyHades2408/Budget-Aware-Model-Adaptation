@@ -283,7 +283,7 @@ tests only) and, because pytest's temporary folders on the Windows laptop lie in
 home-folder repository `C:\Users\ASUS\.git`, restrict the probe's Git guard to pytest's temporary tree through
 `monkeypatch` (undone after each use; `test_production_guard_is_never_left_patched` checks the production guard).
 
-## 8. M3f acceptance plan (approved 2026-12-27, A-94, A-96; nothing implemented or run)
+## 8. M3f acceptance plan (approved 2026-12-27, A-94, A-96 and their clarifications; nothing implemented or run)
 
 * **Tests:** unit, integration, leakage, regression and reproducibility tests of P3 with both detector configurations. Invented
   errors large enough to alarm exercise the update path.
@@ -291,7 +291,19 @@ home-folder repository `C:\Users\ASUS\.git`, restrict the probe's Git guard to p
   and 20, on validation data under the permissive manager. It checks the mechanism; no accuracy or other performance value is
   computed.
 * **Regression:** the 48 accepted M3e runs of P0, P1 and P2 keep their digests.
-* **Evidence in the Windows log:** the descriptor of each detector configuration and its SHA-256, the project commit, the dirty
-  state of the working tree and the computational environment.
-* **Limit:** with the preliminary settings the real build may show no P3 update. That would be no finding about P3; the update
-  path would then be covered by the tests with invented errors only, and the log must say so.
+* **Descriptor (A-94 clarification):** serialized with `canonical_json_bytes` and hashed over exactly those bytes. Tests verify that
+  equivalent descriptors give identical bytes and hashes, and that the ADWIN and Page–Hinkley descriptors give distinct hashes.
+* **Evidence in the Windows log:** the full descriptor of each detector configuration and its SHA-256, the project commit, the
+  dirty state of the working tree and the computational environment.
+* **Evidence for each of the 32 INFY runs (A-96 clarification):** detector identifier; model family; delay; full descriptor and hash,
+  or an unambiguous reference to the descriptor already printed; whether any successful deployment occurred; output digests of the
+  decision and prediction tables; result of the second process.
+* **Verified internally for each run:** every alarm against an independently instantiated River detector fed the same eligible
+  released errors; pending-alarm behaviour, including that `W_NO_NEW_LABELS` does not clear it (A-93 clarification; covered by tests
+  where the real build does not reach it); model versions and deployments; budget accounting; output reproducibility.
+* **Not reported:** aggregate alarm counts, first-alarm positions, detector rankings, comparative conclusions, forecasting accuracy
+  metrics. INFY results are not used to select a detector (Phase 5). The digests of the two detectors differ in any case, because
+  both tables hold `config_ref`; such a difference says nothing about their decisions.
+* **Limit:** with the preliminary settings the real build may show no P3 update. That would be no finding about P3. The log must
+  then distinguish explicitly between the INFY reproducibility checks and the tests with invented errors, which alone would
+  exercise the update path.

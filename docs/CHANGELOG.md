@@ -2,6 +2,12 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3f: clarifications of the design decisions; documentation only] — 2026-12-27
+- Dated clarifications, original decision texts unchanged: A-93 (`W_NO_NEW_LABELS` does not clear a pending alarm), A-94 (descriptor
+  bytes from `canonical_json_bytes`, hashed exactly as emitted), A-96 (evidence kept, checked and not reported for the 32 INFY runs).
+- EXPERIMENTAL_PROTOCOL §1.2; DATA_SCHEMA §9.1; TESTING §8; PHASE_STATUS (one open question resolved). Specification stays v1.23:
+  no new decision, as with the clarifications recorded on 2026-12-25. M3f is not implemented; no code, test or configuration change.
+
 ## [Phase 3 M3f: design decisions for the drift-detector baseline P3; documentation only] — 2026-12-27
 ### Decisions
 - A-93 (an alarm stays pending until a new model version is deployed), A-94 (immutable policy descriptor and `config_ref`), A-95

@@ -17,7 +17,7 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 ## Status categories (A-19)
 
 * **Phase completion:** Phases 0, 1 and 2 completed; Phase 3 in progress; Phases 4–7 not started.
-* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-96, plus the dated A-35 correction, A-49 clarification, A-86 implementation note and A-92 amendment). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
+* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-96, plus the dated A-35 correction, A-49 clarification, A-86 implementation note, A-92 amendment and the clarifications of A-93, A-94 and A-96). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
 * **Pending decisions:** DECISION_LOG §4 (later-phase items: D-06, D-07, D-09, D-12, P-13, P-15, P-17–P-19, P-21, P-22, P-24). Phase 3 entry items D-05, D-11, P-14, P-16, P-20, P-32, P-42–P-44 decided (A-43–A-51). Evidence backlog: §5B (U-01, U-02a–c, U-03, U-06; optional U-04).
 * **Blocked or open verification tasks:** DECISION_LOG §5 (V-01–V-04 NSE validation, corporate actions, holiday
   list; V-05 Yahoo on Windows; V-10 Windows install; …).
@@ -30,8 +30,8 @@ A-86–A-92). Every other milestone below needs its own authorization. **M3f, M4
 validation pilot have not started and are not authorized.** Phase 3 is not complete.
 
 **M3f: design approved, implementation not started.** The user approved the design decisions on 2026-12-27 03:39 IST (A-92
-amendment, A-93–A-96). That approval covers their documentation only. No M3f code or test exists, nothing has been validated or
-accepted, and the implementation needs its own authorization.
+amendment, A-93–A-96) and clarified A-93, A-94 and A-96 at 13:01 IST. That approval covers their documentation only. No M3f
+code or test exists, nothing has been validated or accepted, and the implementation needs its own authorization.
 
 M3e acceptance: user, 2026-12-27 03:05 IST, on the Windows log `windows_validation_m3e_e41a6b3_20261227T005941.log`
 (`ALL CHECKS PASSED`; full results and hashes in TESTING). P1 and P2 run on one stream in memory under the permissive
@@ -65,9 +65,6 @@ deferred out of Phase 3 by this list.
 **Open questions, resolved only by the user (nothing is chosen here):**
 * *Cost estimate:* M3e passes `None` (A-91), which settles Phase 3 under the permissive manager only. The estimation rule and
   its use in admission (D-07) and the budget values (D-06) are open. Needed before constrained budgets in Phase 4.
-* *Byte form of the P3 descriptor (A-94):* the project has two canonical JSON forms, the indented one of
-  `persistence/jsonio.py` (DATA_SCHEMA §9.1) and the compact one behind the configuration hash (`experiments/config.py`). They
-  give different SHA-256 values, and A-94 does not name one. Needed before the M3f implementation.
 * *P3 detector settings before the pilot:* in the M3f design audit the preliminary settings raised no alarm on invented errors of
   assumed daily-return size (1.5%) up to a threefold increase. This is no result on project data. Calibration, including an input
   range for ADWIN, is reserved for the pilot and Phase 5 (A-95). Needed before the pilot.
@@ -77,8 +74,9 @@ deferred out of Phase 3 by this list.
 * *Order of M4 and the pilot,* and whether M4 belongs to Phase 3: A-45 lists the reference forecasts for the same origins
   as the model forecasts; A-85 places them in M4. Needed before the pilot.
 
-*Resolved 2026-12-27:* the earlier question on the drift detector for M3f. M3f supports both configurations within one policy
-(A-96), as A-23 and A-50 already provide; both are unchanged.
+*Resolved 2026-12-27:* the earlier questions on the drift detector for M3f and on its descriptor. M3f supports both configurations within one policy
+(A-96), as A-23 and A-50 already provide; both are unchanged. The byte form of the P3 descriptor is that of
+`persistence/jsonio.py` (A-94 clarification).
 
 The Parquet variant recommendation under the A-57 rule is still a separate step (`SELECTED_PARQUET_VARIANT` stays
 `None`).
