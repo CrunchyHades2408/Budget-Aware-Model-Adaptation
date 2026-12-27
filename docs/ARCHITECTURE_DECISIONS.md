@@ -142,8 +142,8 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
   five-strategy core (A-18).
 * **Note (2026-12-27, M3f design; the decision above is unchanged):** M3f implements one policy that supports both detector
   configurations and selects neither (A-23, A-50, A-96). An alarm stays pending until a new model version is deployed (A-93).
-  ADWIN is used as an empirical heuristic on raw absolute errors, without a claim to its formal guarantees (A-95). Approved,
-  not implemented.
+  ADWIN is used as an empirical heuristic on raw absolute errors, without a claim to its formal guarantees (A-95).
+  Implemented and accepted in M3f (`8fe8b73`, 2026-12-27); no detector is selected.
 
 ## ADR-013: Canonical documentation names
 * **Status:** Proposed (I-7)

@@ -136,7 +136,7 @@ rows in their future release order.
 | `y_true`, `error` | actual and y_true − y_hat; empty unless revealed |
 | `revealed_at_idx`, `release_seq` | session of release (= reveal_idx) and global release order; empty while pending |
 
-## 9. Phase 3 table format, canonical JSON and run tables (M2.3–M3b, M3d, M3e; A-47, A-57, A-58, A-59–A-63, A-65–A-84, A-88, A-92)
+## 9. Phase 3 table format, canonical JSON and run tables (M2.3–M3b, M3d–M3f; A-47, A-57, A-58, A-59–A-63, A-65–A-84, A-88, A-92)
 
 Code: `src/budget_adaptation/persistence/tables.py` (typed Parquet tables) and `persistence/jsonio.py` (canonical
 JSON); the M2.4 determinism probe is `persistence/determinism.py` (§9.8) and the general table comparator is
@@ -153,11 +153,13 @@ written as `null` plus a flag. `write_json_once(path, obj)` writes through `util
 `read_json(path)` rejects duplicate keys and the tokens `NaN`, `Infinity`, `-Infinity`. The Phase 1 writer
 `utils.io.write_once_json` is unchanged and not canonical.
 
-**P3 policy descriptor (approved for M3f, not implemented; A-94 and its clarification).** The descriptor is serialized with
+**P3 policy descriptor (M3f, `experiments/descriptor.py`; A-94 and its clarification).** The descriptor is serialized with
 `canonical_json_bytes`, and the `config_ref` of P3 is the SHA-256 of exactly those bytes, including the indentation and the
 trailing newline. The output is not stripped, normalized or reserialized. The compact serialization of the configuration hash
 (`experiments/config.py`) is not used for it. The order in which the keys were set does not matter; the JSON type of a value
-does (`50` and `50.0` give different bytes).
+does (`50` and `50.0` give different bytes). At the preliminary settings and River 0.27.0 the SHA-256 is
+`d0625ca83bde82e51190a009473c9425606734fb9333af81e587d4a1b738bd69` for `adwin` and
+`e0978ca9f1b333f5c5b6e4c2217bf716196b22aafc09c0e586edaa993576cef7` for `page_hinkley`.
 
 ### 9.2 Types and input (A-61)
 
@@ -461,7 +463,7 @@ build of record an INFY run gives 739 rows: 718 sessions with a forecast and 21 
 ### 9.12 Decision table `decisions`, version 2 (M3e; A-92 and its amendment of 2026-12-27)
 
 Code: `DECISIONS_V2` in `persistence/schemas.py`; columns from `decision_table_columns_v2` in `experiments/decision_log.py`.
-P1 and P2 use version 2. **P0 keeps version 1, which is unchanged** (§9.11): same columns, same content. The version is part
+P1, P2 and P3 use version 2. **P0 keeps version 1, which is unchanged** (§9.11): same columns, same content. The version is part
 of the file, so a file of one version is refused when it is read as the other. `RunResult.decisions_schema` names the
 version of a run.
 
@@ -470,17 +472,16 @@ Version 2 has the 15 columns of version 1, identical and in the same order, foll
 | Column | Type | Nullable | Class | Content |
 |---|---|---|---|---|
 | `elapsed_sessions` | int64 | yes | deterministic | P1: sessions since the deployment session of the current model (stage start for the initial model) |
-| `n_errors` | int64 | yes | deterministic | P2: revealed errors of the current model so far |
+| `n_errors` | int64 | yes | deterministic | P2, P3: revealed errors of the current model so far |
 | `mae_reference` | float64 | yes | deterministic | P2: mean absolute error of its first n_e revealed errors |
 | `mae_recent` | float64 | yes | deterministic | P2: mean absolute error of its latest n_e revealed errors |
 
 * **Nulls.** P1 fills only `elapsed_sessions`. P2 always fills `n_errors`, and both averages only when they are compared, that
   is from 2 n_e errors on. With `W_INSUFFICIENT_FEEDBACK` both averages are null.
-* **P3 (approved for M3f, not implemented; A-92 amendment).** P3 uses version 2 without any change of columns, types or order. It
+* **P3 (M3f; A-92 amendment).** P3 uses version 2 without any change of columns, types or order. It
   fills `n_errors` in every row with the number of revealed errors belonging to the current model so far, the meaning the
   column has for P2, and leaves the other three null. The count is not the detector's internal one, which River restarts after
-  an alarm. P0 stays on version 1; the records of P1 and P2 do not change. Until M3f is implemented the check below refuses an
-  `n_errors` of P3.
+  an alarm. P0 stays on version 1; the records of P1 and P2 do not change.
 * **The values stay** when the request ends as WAIT `W_NO_NEW_LABELS` or as REJECT.
 * **Meaning.** The two averages are the inputs of P2's own rule over short windows. They are not evaluation metrics of a
   model or policy.

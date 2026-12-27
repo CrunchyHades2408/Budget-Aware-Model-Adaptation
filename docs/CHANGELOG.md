@@ -2,6 +2,27 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3f: P3 drift-detector retraining with ADWIN or Page–Hinkley; documentation close-out] — 2026-12-27
+### Code
+- `8fe8b73`: `drift/detector.py` (small River wrapper, River loaded with the first detector); `policies/drift_detector.py` (P3, one
+  policy for both detector configurations; an alarm stays pending until a new model version is deployed, which also brings a new
+  detector); `experiments/descriptor.py` (immutable descriptor, its SHA-256 as `config_ref`); `experiments/decision_log.py`
+  expects `n_errors` for P3 too.
+- Unchanged: the model-update lifecycle, the runner, the budget manager, the schema columns, P0, P1, P2, the configuration and
+  the dependencies (River 0.27.0 was already pinned).
+### Tests
+- 347 tests (89 unit, 258 integration and leakage); full suite 1,952. Windows acceptance: 1,949 passed, 3 skipped, 0 failed; 508
+  regression tests passed; the 48 M3e runs of P0, P1 and P2 identical to the accepted log; INFY 32 of 32 P3 runs, identical in a
+  second process; 53 of 53 deliberate breaks caught. Log, script and descriptor hashes: TESTING.
+- **Limitation:** none of the 32 real INFY runs had a successful deployment. They verified behaviour and reproducibility only; the
+  update path was exercised with invented errors. No performance was evaluated and no detector selected.
+### Decisions
+- None new. Implementation note to A-93–A-96; their texts are unchanged. D-06 and D-07 stay pending. No Parquet variant selected.
+### Docs
+- TESTING (status, §7, §8); PHASE_STATUS (M3f complete; M4, tuning and the pilot not started); DECISION_LOG; EXPERIMENTAL_PROTOCOL
+  §1.1, §1.2, §8; SOFTWARE_ARCHITECTURE §3, §4, §5; ADR-019 note; DATA_SCHEMA §9.1, §9.12; README. The specification stays v1.23:
+  only its status line changes, because no decision was added.
+
 ## [Phase 3 M3f: clarifications of the design decisions; documentation only] — 2026-12-27
 - Dated clarifications, original decision texts unchanged: A-93 (`W_NO_NEW_LABELS` does not clear a pending alarm), A-94 (descriptor
   bytes from `canonical_json_bytes`, hashed exactly as emitted), A-96 (evidence kept, checked and not reported for the 32 INFY runs).

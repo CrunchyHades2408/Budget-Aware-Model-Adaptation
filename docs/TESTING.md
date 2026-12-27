@@ -9,7 +9,62 @@ implementation and occasional cross-platform verification; Linux-specific checks
 important (notably the PyArrow read-exit regression check, DATA_SCHEMA §9.6). Differences between platforms are
 reported, not hidden.
 
-**Phase 3 status (2026-12-27, M3e accepted):** 1,605 tests. Official acceptance run on Windows (`.venv-p3`),
+**Phase 3 status (2026-12-27, M3f accepted):** 1,952 tests. Official acceptance run on Windows (`.venv-p3`),
+2026-12-27 14:48–16:45 IST, result `ALL CHECKS PASSED`, script exit code 0, at commit
+`8fe8b732253c66850c36ec8999633b58fa7dfccd`:
+
+| | |
+|---|---|
+| Log | `windows_validation_m3f_8fe8b73_20261227T144846.log`, SHA-256 `199c417cff8dd78a7df12268be5eb09a1a9f0c8631bdc76609225085c01832fc` |
+| Script | `phase3_m3f_windows_validate.ps1`, SHA-256 `5a145cd26e81517c20f37af235a919a8f6e58a0368ef94cccb3700c351e3223a` |
+| INFY check | `phase3_m3f_infy_check.py`, SHA-256 `f0c0ce27257caab85caac3d99a1c4fd109e2d96523566566d17790da6443baec` |
+| Deliberate breaks | `phase3_m3f_deliberate_breaks.py`, SHA-256 `5e76ec927add14b44e02f1788a208e959dc285f5c32c2fba15db5766428c5de0` |
+| Bundle | `budget-aware-model-adaptation_phase3_M3f_8fe8b73.bundle`, SHA-256 `9b7d3a17e556fc66b349733748624873fb6d6e85e45281098c993cdfe33e4165` |
+| Location | log and scripts in `C:\Users\ASUS\OneDrive\Desktop\Major\phase3_validation\` (outside the repository) |
+| Platform | Windows 11 (10.0.26300), Python 3.12.10, AMD Ryzen 5 4600H, 12 logical cores; every lock pin installed at its exact version; NumPy 2.5.5 with OpenBLAS 0.3.34.237.2, SciPy 1.18.1, scikit-learn 1.10.0, River 0.27.0, PyArrow 26.0.1; the full environment record is in the log |
+
+| Check | Result |
+|---|---|
+| P3 unit tests (detector, descriptor, policy) | 89 passed |
+| P3 integration and leakage tests | 258 passed |
+| Regression: the unchanged M3d and M3e tests and the River interface tests (11 files) | 508 passed |
+| Full suite | 1,949 passed, 3 skipped, 0 failed, 0 errors |
+| Deliberate breaks, one at a time in a scratch copy | 53 of 53 caught; the 372 focused tests pass on the unmodified copy before and after |
+| Accepted M3e INFY script (P0, P1, P2) | 48 of 48 runs: fingerprints, forecasts and tables identical to the accepted M3e log |
+| INFY mechanism validation of P3 | 32 of 32 runs, all internal checks passed; identical in a second process |
+
+Same 3 skips as below. No existing test file was changed or removed. The build of record, the preserved evidence, the lock
+file, the Phase 1 and Phase 2 worktrees and every other branch, tag and remote reference were unchanged; the working tree was
+clean (`dirty False`).
+
+**Policy descriptors (A-94).** The log holds the full bytes. Their SHA-256 is the `config_ref` of P3:
+
+| Detector | SHA-256 of the descriptor |
+|---|---|
+| `adwin` | `d0625ca83bde82e51190a009473c9425606734fb9333af81e587d4a1b738bd69` |
+| `page_hinkley` | `e0978ca9f1b333f5c5b6e4c2217bf716196b22aafc09c0e586edaa993576cef7` |
+
+**M3f check on the build of record (INFY, validation stage): behaviour and reproducibility only.** Two detector configurations
+(preliminary settings), four families and four delays (0, 1, 5, 20) make 32 runs. Checked in every run:
+* 739 decisions, 718 forecasts, 21 sessions without a forecast;
+* every answer of P3's detector equal to that of a separate River detector fed the same released errors, and `n_errors` equal
+  to the count recomputed from the finished prediction table;
+* requests, deployments and model versions as A-93 gives them; counters, events and charged time in agreement;
+* forecasts and training fingerprints bit-identical to the M3c test driver with the same refit sessions;
+* no label released by `finish()` shown to the policy;
+* identical deterministic content when repeated in the process and in a second process, in both Parquet variants.
+
+**Critical limitation.** *None of the 32 real INFY runs had a successful deployment.* The real-data runs therefore verified
+behaviour and reproducibility, not the P3 update path. The alarm, the pending request and the model-update lifecycle were
+exercised by the unit and integration tests with invented errors only. This says nothing about the usefulness of P3 or of a
+detector. No forecasting accuracy or other performance figure was calculated and no performance claim is made. Detector
+calibration and selection remain reserved for the validation pilot and Phase 5 (A-95). The P3 check ran no other stock.
+
+*Supplementary Linux runs* (cloud container, not acceptance evidence, logs not kept in the folder above): full suite 1,950
+passed, 2 skipped at `8fe8b73` (log SHA-256 `e5c38975702a983b94fb82fbdb16d5dc13bfadb8d98a55bcf1def0137952f804`); 53 of 53 deliberate
+breaks caught (log SHA-256 `ae365af5227e00cc3f0989df101ba8a36f017de31122ed01655eabd2324ad9eb`).
+
+**Earlier Phase 3 status (2026-12-27, M3e accepted):** 1,605 tests. Official acceptance run on Windows (`.venv-p3`),
 2026-12-27 00:59–02:52 IST, result `ALL CHECKS PASSED`, script exit code 0:
 
 | | |
@@ -245,10 +300,14 @@ Mechanics tests use a 100,000-step calibration sample for speed; the R² accurac
 (500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
 | `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |
 
-## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d, M3e)
+## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d, M3e, M3f)
 
 | File | Tests | Covers |
 |---|---|---|
+| `tests/unit/test_drift_detector.py` | 54 | M3f wrapper and descriptor: every River constructor parameter explicit, with its exact type; alarm and no alarm at the preliminary settings, rising and falling errors; the same answers as a bare River detector; River loaded with the first detector only; exact descriptor bytes, hashes, equivalent and different descriptors, separate process |
+| `tests/unit/test_policy_drift_detector.py` | 35 | M3f P3: asks from the alarm on; the answer is read after every error; the request outlives River's own reset; further errors still processed; a new model version brings a new detector, no request and a count of 0; old-model and missing feedback ignored; duplicate or reordered feedback refused |
+| `tests/integration/test_drift_updates.py` | 198 | M3f P3 in the run loop, invented returns: both detectors, four families, four delays, against a rule written out separately with bare River detectors and the M3c test driver; refused admission, failed fits and `W_NO_NEW_LABELS` (forced through the gate) leave the alarm pending; last session; `n_errors`; without an alarm the forecasts of P0; repeats, both variants and separate processes |
+| `tests/leakage/test_drift_no_future.py` | 60 | M3f isolation: later data, unreleased labels, labels of `finish()` and final-test content have no influence; the detector gets exactly the released errors of the current model; training rows of every model, the initial one included, are released; nothing the policy holds leads to the gate or to labels |
 | `tests/unit/test_policy_periodic.py` | 16 | M3e P1: approved period; waits at 62 elapsed sessions, asks at 63; only a deployment resets the clock; asks again until then; a skipped session or a second run refused |
 | `tests/unit/test_policy_error_threshold.py` | 29 | M3e P2: approved parameters; 79 and 80 errors; strict threshold to the last bit; hand-calculated windows; exact summation; several items in one session; missing labels; late feedback of an old model; new history per model; duplicate or reordered feedback refused |
 | `tests/integration/test_model_updates.py` | 152 | M3e updates: P1 and P2 for four families, four delays, real-like and synthetic streams, against rules written out separately and the M3c test driver; approved settings at full synthetic size; order of calls; first use of a new model; last session; no newer label; refused admission; failed fits; errors that stop a run; accounting; `DECISIONS` version 2; P0 never reaches the lifecycle; repeats, both variants and separate processes |
@@ -283,7 +342,10 @@ tests only) and, because pytest's temporary folders on the Windows laptop lie in
 home-folder repository `C:\Users\ASUS\.git`, restrict the probe's Git guard to pytest's temporary tree through
 `monkeypatch` (undone after each use; `test_production_guard_is_never_left_patched` checks the production guard).
 
-## 8. M3f acceptance plan (approved 2026-12-27, A-94, A-96 and their clarifications; nothing implemented or run)
+## 8. M3f acceptance plan (approved 2026-12-27, A-94, A-96 and their clarifications; carried out 2026-12-27)
+
+The plan is kept as approved. The results are at the top of this document. The case named under *Limit* occurred: no real INFY
+run had a successful deployment, and the log says so for both detectors.
 
 * **Tests:** unit, integration, leakage, regression and reproducibility tests of P3 with both detector configurations. Invented
   errors large enough to alarm exercise the update path.

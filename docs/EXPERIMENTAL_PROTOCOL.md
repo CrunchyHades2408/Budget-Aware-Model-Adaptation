@@ -67,10 +67,10 @@ the training window must contain a labelled row newer than the current model's w
 admission. A candidate is fitted on the latest W = 750 released labelled origins. The steps after a request are in
 SOFTWARE_ARCHITECTURE §5.
 
-P, n_e and τ_e remain preliminary pilot settings (A-50, A-53), not selected final values. The tuning-grid runner and P3 are
-not implemented.
+P, n_e and τ_e remain preliminary pilot settings (A-50, A-53), not selected final values. The tuning-grid runner is not
+implemented.
 
-### 1.2 P3 as approved for M3f (2026-12-27; A-92 amendment, A-93–A-96) [APPROVED, NOT IMPLEMENTED]
+### 1.2 P3 as approved and implemented (M3f, 2026-12-27; A-92 amendment, A-93–A-96)
 
 **One policy, two detector configurations.** P3 runs with either ADWIN or Page–Hinkley (`mode="up"`), using the preliminary
 settings of `configs/policies.yaml` (A-50, A-53) unchanged. M3f does not choose between them; the selection stays in Phase 5
@@ -99,6 +99,10 @@ error newer than the current model's training window. The check stays as a guard
 and a known bounded input interval; neither has been established for the project's forecast errors, so no guarantee is
 claimed. ADWIN may alarm when the error rises or falls, Page–Hinkley with `mode="up"` when it rises. P3 with ADWIN can
 therefore ask for an update after an improvement.
+
+**Evidence so far (M3f acceptance, TESTING).** None of the 32 real INFY runs had a successful deployment. They verified behaviour
+and reproducibility; the update path was exercised with invented errors only. The detector settings remain preliminary pilot
+settings, and no accuracy was evaluated.
 
 ## 2. Delayed-feedback mechanics (Workstream I) [D-08 APPROVED A-37; implemented in Phase 2: `feedback/tracker.py`]
 
@@ -284,9 +288,9 @@ number of labels released at that session and the measured policy time. It does 
 none.
 
 *Decision log, version 2 (2026-12-27, A-92):* P1 and P2 use schema version 2 (DATA_SCHEMA §9.12): version 1 plus the
-supporting values of the decision. P0 keeps version 1. P3 will use version 2 with `n_errors` (A-92 amendment; not implemented).
+supporting values of the decision. P0 keeps version 1. P3 uses version 2 with `n_errors` (A-92 amendment, M3f).
 
-*Implementation status (2026-12-27, after M3e):* the runner returns both tables, the deployed models, the budget state and
+*Implementation status (2026-12-27, after M3f):* the runner returns both tables, the deployed models, the budget state and
 the budget events in memory. No run ID, run directory or file of the table above is produced yet.
 
 Experiment-level outputs, all written by the engine (`reporting` module; spec §10.4):
