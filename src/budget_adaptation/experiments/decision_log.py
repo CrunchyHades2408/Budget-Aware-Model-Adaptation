@@ -88,15 +88,15 @@ def decision_table_columns(stream: StreamData, rows: Sequence[DecisionRow], pred
     }
 
 
-# ------------------------------------------------------------------ version 2 (P1, P2; M3e)
+# ------------------------------------------------------------------ version 2 (P1, P2: M3e; P3: M3f)
 def _check_diagnostics(r: DecisionRow, d: Diagnostics, policy: str, elapsed: int, n_errors: int) -> None:
     """``elapsed`` and ``n_errors`` are recomputed from the rows and the prediction table."""
-    p1, p2 = policy == "p1_periodic", policy == "p2_error_threshold"
+    p1, p2, p3 = policy == "p1_periodic", policy == "p2_error_threshold", policy == "p3_drift_detector"
     maes = d.mae_reference, d.mae_recent
     compared = p2 and r.reason_code != "W_INSUFFICIENT_FEEDBACK"
     rules = {
         "elapsed_sessions": d.elapsed_sessions == (elapsed if p1 else None),
-        "n_errors": d.n_errors == (n_errors if p2 else None),
+        "n_errors": d.n_errors == (n_errors if p2 or p3 else None),
         "mae": all(type(m) is float and math.isfinite(m) and m >= 0 for m in maes) if compared
         else maes == (None, None),
     }

@@ -4,7 +4,7 @@ A policy looks at a ``PolicyContext`` and returns a ``PolicyDecision``. It never
 manager and never sees the gate, the stream or a label that has not been released: the runner owns all of that.
 
 The vocabulary holds every approved baseline code. Only P0 is implemented here; P1 is in ``periodic`` and P2 in
-``error_threshold`` (M3e).
+``error_threshold`` (M3e), P3 in ``drift_detector`` (M3f).
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ class PolicyError(ValueError):
 class Diagnostics:
     """Supporting values of one decision (M3e). None where a value does not apply."""
     elapsed_sessions: int | None = None                     # P1: sessions since the deployment
-    n_errors: int | None = None                             # P2: revealed errors of the current model
+    n_errors: int | None = None                             # P2, P3: revealed errors of the current model
     mae_reference: float | None = None                      # P2: both windows, once they can be compared
     mae_recent: float | None = None
 
