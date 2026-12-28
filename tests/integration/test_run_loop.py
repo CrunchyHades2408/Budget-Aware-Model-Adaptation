@@ -20,7 +20,7 @@ from budget_adaptation.experiments.runner import RunError, run_stream
 from budget_adaptation.models import FittedModel, ModelError, fit_model
 from budget_adaptation.persistence import tables as T
 from budget_adaptation.persistence.compare import Outcome, compare_tables
-from budget_adaptation.persistence.schemas import DECISIONS, PREDICTIONS
+from budget_adaptation.persistence.schemas import DECISIONS, PREDICTIONS, PREDICTIONS_V2
 from budget_adaptation.policies import NoRetraining, PolicyDecision
 from budget_adaptation.streams import WITHHELD_FINAL_TEST, LabelGate, load_real_streams, synthetic_stream
 from tests.fixtures.streams import SYMBOLS, small_synthetic
@@ -71,6 +71,11 @@ def synth():
     return synthetic()
 
 
+def version_1(predictions) -> dict:
+    """The columns of prediction schema version 1. A run returns version 2, which adds the reference forecasts (M3g)."""
+    return {name: predictions[name] for name in PREDICTIONS.names()}
+
+
 def stream_of(kind, real, synth):
     return real["AAA"] if kind == "real" else synth
 
@@ -104,7 +109,7 @@ def test_p0_run(real, synth, family, kind, delay, monkeypatch):
     # a forecast at every forecastable session, a row at the others too
     eligible = stream.forecastable[stream.stage_start:]
     assert d["forecast_made"].tolist() == eligible.tolist()
-    assert T.validate_columns(PREDICTIONS, p) == int(eligible.sum())
+    assert T.validate_columns(PREDICTIONS_V2, p) == int(eligible.sum())
     assert eligible.all() if kind == "synthetic" else (~eligible).sum() == 2
 
     # feedback of each session, counted independently from the private labels
@@ -128,8 +133,8 @@ def test_p0_run(real, synth, family, kind, delay, monkeypatch):
     driver = run(stream, family, delay)
     assert out.model.training_sha256 == driver["models"][0][1].training_sha256
     assert p["y_hat"].tobytes() == driver["table"]["y_hat"].tobytes()
-    assert T.table_bytes(PREDICTIONS, p, variant=VARIANTS[1]) == T.table_bytes(PREDICTIONS, driver["table"],
-                                                                               variant=VARIANTS[1])
+    assert T.table_bytes(PREDICTIONS, version_1(p), variant=VARIANTS[1]) == T.table_bytes(
+        PREDICTIONS, driver["table"], variant=VARIANTS[1])
 
 
 @each_family
@@ -326,7 +331,7 @@ def test_forecast_that_is_not_finite_stops_the_run(synth, monkeypatch, value):
     ("policy", "budget_adaptation.policies.base.NoRetraining.decide", 150),
     ("advance", "budget_adaptation.streams.gate.LabelGate.advance", 150),
     ("finish", "budget_adaptation.streams.gate.LabelGate.finish", 194),
-    ("tables", "budget_adaptation.experiments.runner.prediction_table_columns", 215),
+    ("tables", "budget_adaptation.experiments.runner.prediction_table_columns_v2", 215),
     ("tables", "budget_adaptation.experiments.runner.decision_table_columns", 215)])
 def test_a_failure_at_any_step_stops_the_run(synth, monkeypatch, step, target, session):
     def broken(*a, **k):
@@ -349,7 +354,7 @@ def same(a, b) -> bool:
     """Deterministic content of both tables, and the fingerprint, are identical."""
     return a.model.training_sha256 == b.model.training_sha256 and all(
         T.deterministic_projection_bytes(s, x, variant=v) == T.deterministic_projection_bytes(s, y, variant=v)
-        for v in VARIANTS for s, x, y in ((PREDICTIONS, a.predictions, b.predictions),
+        for v in VARIANTS for s, x, y in ((PREDICTIONS_V2, a.predictions, b.predictions),
                                           (DECISIONS, a.decisions, b.decisions)))
 
 
@@ -359,7 +364,7 @@ def test_repeat_and_round_trip(real, tmp_path, family, variant):
     a, b = p0(real["AAA"], family), p0(real["AAA"], family)
     assert same(a, b)
     b.decisions["policy_us"][:] += 1.0                        # timings always differ; make it certain
-    for schema, x, y in ((PREDICTIONS, a.predictions, b.predictions), (DECISIONS, a.decisions, b.decisions)):
+    for schema, x, y in ((PREDICTIONS_V2, a.predictions, b.predictions), (DECISIONS, a.decisions, b.decisions)):
         path = T.write_table(tmp_path / f"{schema.name}.parquet", schema, x, variant=variant)
         r = compare_tables(schema, T.read_table(path, schema), y)
         assert (r.outcome, r.deterministic_content_identical) == (Outcome.EQUIVALENT, True)
@@ -376,7 +381,7 @@ CHILD = """
 import sys
 from pathlib import Path
 from budget_adaptation.persistence import tables as T
-from budget_adaptation.persistence.schemas import DECISIONS, PREDICTIONS
+from budget_adaptation.persistence.schemas import DECISIONS, PREDICTIONS_V2
 from budget_adaptation.streams import load_real_streams
 from tests.fixtures.streams import SYMBOLS
 from tests.integration.test_model_prequential import FAMILIES, small_build, synthetic
@@ -388,7 +393,7 @@ for k, stream in enumerate(streams):
     for f in FAMILIES:
         r = p0(stream, f)
         for v in T.ParquetVariant:
-            lines += [T.deterministic_digest(s, c, variant=v) for s, c in ((PREDICTIONS, r.predictions),
+            lines += [T.deterministic_digest(s, c, variant=v) for s, c in ((PREDICTIONS_V2, r.predictions),
                                                                            (DECISIONS, r.decisions))]
         lines.append(r.model.training_sha256)
 (out / "digests.txt").write_text(" ".join(lines))

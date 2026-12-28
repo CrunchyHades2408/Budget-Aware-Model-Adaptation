@@ -25,13 +25,13 @@ from budget_adaptation.experiments.runner import RunError, run_stream
 from budget_adaptation.experiments.updates import UpdateError, check_accounting
 from budget_adaptation.persistence import tables as T
 from budget_adaptation.persistence.compare import Outcome, compare_tables
-from budget_adaptation.persistence.schemas import DECISIONS, DECISIONS_V2, PREDICTIONS
+from budget_adaptation.persistence.schemas import DECISIONS, DECISIONS_V2, PREDICTIONS, PREDICTIONS_V2
 from budget_adaptation.policies import Diagnostics, ErrorThreshold, PeriodicRetraining, PolicyDecision
 from budget_adaptation.streams import LabelGate, load_real_streams, synthetic_stream
 from tests.fixtures.streams import SYMBOLS, small_synthetic
 from tests.integration.test_model_prequential import (CONFIG, DELAYS, FAMILIES, REPO, VARIANTS, W, run, small_build,
                                                       spec, synthetic)
-from tests.integration.test_run_loop import p0
+from tests.integration.test_run_loop import p0, version_1
 
 each_family = pytest.mark.parametrize("family", FAMILIES)
 each_delay = pytest.mark.parametrize("delay", DELAYS)
@@ -95,7 +95,7 @@ def same(a, b) -> bool:
     return [(s, m.model_version, m.training_sha256) for s, m in a.models] == [
         (s, m.model_version, m.training_sha256) for s, m in b.models] and all(
         T.deterministic_projection_bytes(schema, x, variant=v) == T.deterministic_projection_bytes(schema, y, variant=v)
-        for v in VARIANTS for schema, x, y in ((PREDICTIONS, a.predictions, b.predictions),
+        for v in VARIANTS for schema, x, y in ((PREDICTIONS_V2, a.predictions, b.predictions),
                                                (a.decisions_schema, a.decisions, b.decisions)))
 
 
@@ -105,7 +105,7 @@ def check_against_driver(stream, out, family, delay, deployed):
     assert [(s, m.model_version, m.training_sha256) for s, m in out.models] == [
         (s, m.model_version, m.training_sha256) for s, m in driver["models"]]
     assert [s for s, _ in out.models] == [stream.stage_start, *deployed]
-    assert T.table_bytes(PREDICTIONS, out.predictions, variant=VARIANTS[1]) == T.table_bytes(
+    assert T.table_bytes(PREDICTIONS, version_1(out.predictions), variant=VARIANTS[1]) == T.table_bytes(
         PREDICTIONS, driver["table"], variant=VARIANTS[1])
     p, first_use = out.predictions, {}
     for t, v in zip(p["origin_idx"].tolist(), p["model_version"]):
@@ -600,7 +600,7 @@ def test_repeat_and_round_trip(real, tmp_path, family, make, variant):
     a, b = go(real["AAA"], make(), family, 1), go(real["AAA"], make(), family, 1)
     assert same(a, b)
     b.decisions["policy_us"][:] += 1.0                        # timings always differ; make it certain
-    for schema, x, y in ((PREDICTIONS, a.predictions, b.predictions), (DECISIONS_V2, a.decisions, b.decisions)):
+    for schema, x, y in ((PREDICTIONS_V2, a.predictions, b.predictions), (DECISIONS_V2, a.decisions, b.decisions)):
         path = T.write_table(tmp_path / f"{schema.name}.parquet", schema, x, variant=variant)
         r = compare_tables(schema, T.read_table(path, schema), y)
         assert (r.outcome, r.deterministic_content_identical) == (Outcome.EQUIVALENT, True)
@@ -627,7 +627,7 @@ CHILD = """
 import sys
 from pathlib import Path
 from budget_adaptation.persistence import tables as T
-from budget_adaptation.persistence.schemas import PREDICTIONS
+from budget_adaptation.persistence.schemas import PREDICTIONS_V2
 from budget_adaptation.streams import load_real_streams
 from tests.fixtures.streams import SYMBOLS
 from tests.integration.test_model_prequential import FAMILIES, small_build, synthetic
@@ -640,7 +640,7 @@ for stream in streams:
         for make in (p1, p2):
             r = go(stream, make(), f, 1)
             for v in T.ParquetVariant:
-                lines += [T.deterministic_digest(s, c, variant=v) for s, c in ((PREDICTIONS, r.predictions),
+                lines += [T.deterministic_digest(s, c, variant=v) for s, c in ((PREDICTIONS_V2, r.predictions),
                                                                                (r.decisions_schema, r.decisions))]
             lines.append("-".join(m.training_sha256 for _, m in r.models))
 (out / "digests.txt").write_text(" ".join(lines))

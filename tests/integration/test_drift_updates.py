@@ -23,7 +23,7 @@ from budget_adaptation.experiments.decision_log import DecisionLogError, decisio
 from budget_adaptation.experiments.descriptor import descriptor_ref, p3_policy
 from budget_adaptation.persistence import tables as T
 from budget_adaptation.persistence.compare import Outcome, compare_tables
-from budget_adaptation.persistence.schemas import DECISIONS_V2, PREDICTIONS
+from budget_adaptation.persistence.schemas import DECISIONS_V2, PREDICTIONS_V2
 from budget_adaptation.policies import DriftRetraining
 from budget_adaptation.streams import LabelGate, load_real_streams, synthetic_stream
 from tests.fixtures.streams import SYMBOLS, small_synthetic
@@ -379,7 +379,7 @@ def test_repeat_and_round_trip(real, tmp_path, kind, family, variant):
     a, b = (go(real["AAA"], quick(kind), family, 1, config_ref=ref) for _ in range(2))
     assert same(a, b)
     b.decisions["policy_us"][:] += 1.0
-    for schema, x, y in ((PREDICTIONS, a.predictions, b.predictions), (DECISIONS_V2, a.decisions, b.decisions)):
+    for schema, x, y in ((PREDICTIONS_V2, a.predictions, b.predictions), (DECISIONS_V2, a.decisions, b.decisions)):
         path = T.write_table(tmp_path / f"{schema.name}.parquet", schema, x, variant=variant)
         r = compare_tables(schema, T.read_table(path, schema), y)
         assert (r.outcome, r.deterministic_content_identical) == (Outcome.EQUIVALENT, True)
@@ -390,7 +390,7 @@ def test_digests_of_two_detectors_differ_by_config_ref_alone(real):
     """Without any alarm both configurations decide alike; only config_ref differs, and so do the digests."""
     stream = quiet(real["CCC"])
     a, b = (go(stream, quick(k), config_ref=descriptor_ref(quick(k))) for k in sorted(QUICK))
-    for schema, x, y in ((PREDICTIONS, a.predictions, b.predictions), (DECISIONS_V2, a.decisions, b.decisions)):
+    for schema, x, y in ((PREDICTIONS_V2, a.predictions, b.predictions), (DECISIONS_V2, a.decisions, b.decisions)):
         da, db = (T.deterministic_digest(schema, t, variant=VARIANTS[0]) for t in (x, y))
         assert da != db
         assert [n for n in schema.projection().names() if x[n].tolist() != y[n].tolist()] == ["config_ref"]
@@ -401,7 +401,7 @@ import sys
 from pathlib import Path
 from budget_adaptation.experiments.descriptor import descriptor_ref
 from budget_adaptation.persistence import tables as T
-from budget_adaptation.persistence.schemas import PREDICTIONS
+from budget_adaptation.persistence.schemas import PREDICTIONS_V2
 from budget_adaptation.streams import load_real_streams
 from tests.fixtures.streams import SYMBOLS
 from tests.integration.test_drift_updates import QUICK, go, loud, quick
@@ -415,7 +415,7 @@ for kind in sorted(QUICK):
             ref = descriptor_ref(quick(kind))
             r = go(stream, quick(kind), f, 1, config_ref=ref)
             for v in T.ParquetVariant:
-                lines += [T.deterministic_digest(s, c, variant=v) for s, c in ((PREDICTIONS, r.predictions),
+                lines += [T.deterministic_digest(s, c, variant=v) for s, c in ((PREDICTIONS_V2, r.predictions),
                                                                                (r.decisions_schema, r.decisions))]
             lines += ["-".join(m.training_sha256 for _, m in r.models), ref]
 (out / "digests.txt").write_text(" ".join(lines))

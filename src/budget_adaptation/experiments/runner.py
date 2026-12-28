@@ -1,8 +1,8 @@
-"""Run one stream with one model family, delay and policy (Phase 3 M3d, M3e).
+"""Run one stream with one model family, delay and policy (Phase 3 M3d, M3e, M3g).
 
 ``run_stream`` is one pass over the validation stage. ``LabelGate`` owns the clock. At every session:
 
-1. forecast and record it, if all 18 features exist;
+1. forecast and record it, if all 18 features exist; note its two reference forecasts (A-45);
 2. take the feedback released at this session;
 3. show it to the policy; if it asks for an update, carry it out (``updates.update_model``); log one decision;
 4. advance. A new model makes its first forecast after this step.
@@ -12,6 +12,9 @@ labels for scoring only; no policy sees them.
 
 P0 can never update its model: under its name, any answer but WAIT stops the run. The other policies may answer WAIT or
 RETRAIN, which is a request. The budget manager is called only by this module and by ``updates``.
+
+The reference forecasts are 0.0 and ``train_mean`` of the model that made the forecast. They go into the prediction
+table (version 2) and nowhere else: no policy, update or budget call receives them.
 
 The decision table has version 1 for P0 and version 2, with the supporting values, for the other policies.
 
@@ -34,7 +37,7 @@ from ..persistence.tables import TableSchema
 from ..policies.base import RETRAIN, WAIT, NoRetraining, Policy, PolicyContext, PolicyDecision
 from ..streams.data import StreamData
 from ..streams.gate import LabelGate
-from ..streams.predictions import prediction_table_columns
+from ..streams.predictions import ReferenceRow, prediction_table_columns_v2
 from .decision_log import DecisionRow, decision_table_columns, decision_table_columns_v2
 from .updates import check_accounting, update_model
 
@@ -60,7 +63,7 @@ class RunResult:
     spec: ModelSpec
     model: FittedModel                                      # the initial model
     models: tuple[tuple[int, FittedModel], ...]             # (session of deployment, model), the initial one first
-    predictions: dict[str, np.ndarray | np.ma.MaskedArray] = field(repr=False)      # columns of PREDICTIONS
+    predictions: dict[str, np.ndarray | np.ma.MaskedArray] = field(repr=False)      # columns of PREDICTIONS_V2
     decisions: dict[str, np.ndarray | np.ma.MaskedArray] = field(repr=False)        # columns of decisions_schema
     decisions_schema: TableSchema = field(repr=False)       # DECISIONS (P0) or DECISIONS_V2
     budget_state: BudgetState = field(repr=False)
@@ -89,12 +92,13 @@ def run_stream(stream: StreamData, *, spec: ModelSpec, delay: int, window: int, 
         initial = budget.run_initial_fit(sid, gate.clock, FitJob(spec, rows, delay, version=1))
         if initial.model is None:
             raise stopped(initial.error) from initial.error
-        model, models, log, diagnostics = initial.model, [(gate.clock, initial.model)], [], []
+        model, models, log, diagnostics, references = initial.model, [(gate.clock, initial.model)], [], [], []
         while True:
             step = "forecast"
             s, x = gate.clock, gate.features()
             if x is not None:
                 gate.record(model.predict(x), model.model_version)
+                references.append(ReferenceRow(s, model.model_version, model.train_mean))
             step = "feedback"
             released = tuple(gate.take_feedback())
             step = "policy"
@@ -128,7 +132,7 @@ def run_stream(stream: StreamData, *, spec: ModelSpec, delay: int, window: int, 
         step = "finish"
         gate.finish()                                       # scoring only: goes into the prediction table, nowhere else
         step = "tables"
-        predictions = prediction_table_columns(gate)
+        predictions = prediction_table_columns_v2(gate, references)
         about = {"delay": delay, "policy": policy.name, "config_ref": config_ref}
         if never_updates:
             schema, decisions = DECISIONS, decision_table_columns(stream, log, predictions, **about)

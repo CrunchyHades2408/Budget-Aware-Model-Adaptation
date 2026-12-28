@@ -10,8 +10,13 @@ forecast and its outcome.
   is a provenance column because synthetic features may differ in their last bits across platforms (A-40): a
   difference is reported by the comparator and never decides equivalence.
 
+``PREDICTIONS_V2`` is version 2 of the same table (M3g; A-45, A-85, A-99): every column of version 1, unchanged, and
+then the two reference forecasts. ``y_hat_zero`` is 0.0. ``y_hat_train_mean`` is the mean target of the training rows of
+the model named in ``model_version``, fixed at its fit. Both are for evaluation only; no policy sees them. A run
+returns version 2.
+
 ``TableSchema`` checks types and nulls per column. Rules between columns are checked where the table is built
-(``streams.predictions``). Reference forecasts (P-14) are not part of version 1.
+(``streams.predictions``).
 
 ``DECISIONS`` is the decision log of one finished run: one row per stage session, with or without a forecast.
 
@@ -53,6 +58,12 @@ PREDICTIONS = TableSchema("predictions", 1, TableKind.MEASUREMENT, (
     ColumnSpec("error", _FLOAT, True, _DET),                    # y_true - y_hat
     ColumnSpec("revealed_at_idx", _INT, False, _DET),
     ColumnSpec("features_sha256", _STR, False, _PROV),
+))
+
+PREDICTIONS_V2 = TableSchema("predictions", 2, TableKind.MEASUREMENT, (
+    *PREDICTIONS.columns,
+    ColumnSpec("y_hat_zero", _FLOAT, False, _DET),              # 0.0
+    ColumnSpec("y_hat_train_mean", _FLOAT, False, _DET),        # mean training target of model_version
 ))
 
 DECISIONS = TableSchema("decisions", 1, TableKind.MEASUREMENT, (

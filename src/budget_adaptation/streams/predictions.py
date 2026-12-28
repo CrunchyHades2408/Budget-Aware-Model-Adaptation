@@ -4,6 +4,9 @@
 plain arrays for non-nullable columns, ``numpy.ma.MaskedArray`` with a full mask for nullable ones. It writes nothing
 and chooses no compression variant; callers pass the columns to ``persistence.tables.write_table``.
 
+``prediction_table_columns_v2`` adds the two reference forecasts of A-45 (M3g), which the runner notes at each origin in
+``ReferenceRow``s. They are kept apart from the tracker because its release records are what a policy receives.
+
 Access to the gate's internals is read-only and limited to ``_open_history`` below:
 
 * ``_finished``: the table exists only once every label has been released;
@@ -16,12 +19,26 @@ Labels come only from the release records. The stream's private label store is n
 from __future__ import annotations
 
 import hashlib
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
 
 import numpy as np
 
 from ..feedback.tracker import REVEALED, UNAVAILABLE, Feedback
 from .data import VALIDATION, StreamData
 from .gate import FEATURE_SET, MISSING_LABEL, WITHHELD_FINAL_TEST, LabelGate
+
+ZERO_FORECAST = 0.0
+
+
+@dataclass(frozen=True)
+class ReferenceRow:
+    """The reference forecasts of one origin, noted when the model forecast is made (A-45). Never shown to a policy."""
+    origin_idx: int
+    model_version: str                                      # the model that made the forecast at this origin
+    train_mean: float                                       # its ``train_mean``
+    zero: float = ZERO_FORECAST
 
 
 class PredictionTableError(RuntimeError):
@@ -113,3 +130,23 @@ def prediction_table_columns(gate: LabelGate) -> dict[str, np.ndarray | np.ma.Ma
         "features_sha256": _plain([hashlib.sha256(X[r.origin_idx].astype("<f8").tobytes()).hexdigest() for r in rec],
                                   object),
     }
+
+
+def prediction_table_columns_v2(gate: LabelGate, references: Sequence[ReferenceRow]
+                                ) -> dict[str, np.ndarray | np.ma.MaskedArray]:
+    """Columns of ``PREDICTIONS_V2``: version 1 and its checks, then the reference forecasts, one entry per row."""
+    out = prediction_table_columns(gate)
+    if [(r.origin_idx, r.model_version) for r in references] != list(zip(out["origin_idx"].tolist(),
+                                                                         out["model_version"])):
+        raise PredictionTableError("the reference forecasts do not match the model forecasts in origin and version")
+    means: dict[str, float] = {}
+    for r in references:
+        if type(r.zero) is not float or r.zero != 0.0 or math.copysign(1.0, r.zero) < 0:
+            raise PredictionTableError(f"origin {r.origin_idx}: the zero forecast is {r.zero!r}, not 0.0")
+        if type(r.train_mean) is not float or not math.isfinite(r.train_mean):
+            raise PredictionTableError(f"origin {r.origin_idx}: the training mean is not finite: {r.train_mean!r}")
+        if means.setdefault(r.model_version, r.train_mean) != r.train_mean:
+            raise PredictionTableError(f"origin {r.origin_idx}: the training-window mean of {r.model_version} changed")
+    out["y_hat_zero"] = _plain([r.zero for r in references], np.float64)
+    out["y_hat_train_mean"] = _plain([r.train_mean for r in references], np.float64)
+    return out
