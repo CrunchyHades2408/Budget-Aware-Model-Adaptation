@@ -136,12 +136,13 @@ rows in their future release order.
 | `y_true`, `error` | actual and y_true − y_hat; empty unless revealed |
 | `revealed_at_idx`, `release_seq` | session of release (= reveal_idx) and global release order; empty while pending |
 
-## 9. Phase 3 table format, canonical JSON and run tables (M2.3–M3b, M3d–M3f; A-47, A-57, A-58, A-59–A-63, A-65–A-84, A-88, A-92)
+## 9. Phase 3 table format, canonical JSON and run tables (M2.3–M3b, M3d–M3f; A-47, A-57, A-58, A-59–A-63, A-65–A-84, A-88, A-92, A-98, A-99)
 
 Code: `src/budget_adaptation/persistence/tables.py` (typed Parquet tables) and `persistence/jsonio.py` (canonical
 JSON); the M2.4 determinism probe is `persistence/determinism.py` (§9.8) and the general table comparator is
 `persistence/compare.py` (§9.9). Two run-table schemas are in `persistence/schemas.py`: `predictions` (§9.10) and
-`decisions` (version 1 §9.11, version 2 §9.12); run directories and the other run schemas come later. No Parquet variant is selected yet (§9.5, A-72).
+`decisions` (version 1 §9.11, version 2 §9.12); run directories and the other run
+schemas are specified in §9.13 (A-99) and not implemented. The approved Parquet variant is `zstd3` (§9.5, A-98).
 
 ### 9.1 Canonical JSON (`jsonio`)
 
@@ -216,9 +217,11 @@ digest depends on the compression variant.
 * Row groups: one for a non-empty table; a zero-row table is written by pyarrow 26.0.1 as one row group with zero
   rows, and the reader accepts zero or one row group when there are no rows.
 * Variants: `zstd3` (`compression "zstd"`, level 3) and `none` (uncompressed), both fully supported and tested.
-  **No variant is selected** (`SELECTED_PARQUET_VARIANT = None`): a call without an explicit `variant` raises
-  `VariantSelectionPending` until the M2.4 Linux and Windows determinism evidence has been reviewed (A-57 selection
-  rule: zstd3 if it passes on both platforms, else uncompressed, CSV only if neither passes).
+  **Approved for run tables: `zstd3`** (A-98, 2026-12-28), by the A-57 rule: zstd3 if it passes on both platforms, else
+  uncompressed, CSV only if neither passes. It passed on both, so no CSV fallback exists. *State of the code:*
+  `SELECTED_PARQUET_VARIANT` is still `None`, and a call without an explicit `variant` raises `VariantSelectionPending`; both
+  change in M3h. The approval covers PyArrow 26.0.1 with the options above. Another version or option needs a new probe run
+  and approval.
 * Footer facts for audits: `footer_summary()` (`created_by`, key-value metadata, rows, row groups, per-column
   compression, encodings, statistics).
 
@@ -412,8 +415,9 @@ The reason is decided by position (`target_idx` ≥ `stage_end`), never by looki
   return value of `finish()`. Every forecast and its release are checked against the stream and the timing rule, and
   the set of origins against the forecastable origins. Private labels are not reread and the tracker is not changed.
 * **Rules between columns** are checked when the table is built. A reader checks types and nulls only (§9.6).
-* **Writing** uses `tables.write_table` with an explicit variant; no variant is selected.
-* **Not in version 1:** the reference forecasts of A-45 (version 2, M4; A-85) and model-training metadata (A-86).
+* **Writing** uses `tables.write_table` with an explicit variant until M3h sets the approved one (A-98).
+* **Not in version 1:** the reference forecasts of A-45 (version 2, M3g, §9.13.1) and model-training metadata (A-86; `models`,
+  §9.13.3).
 
 **Input to these tables (M3a, A-81).** `streams.load_real_streams(build_dir, symbols)` hashes `features.csv` and
 `partitions.json` against the build manifest and then requests exactly sessions × stocks data lines; `symbols` must be
@@ -452,7 +456,7 @@ the stage in session order, also for sessions without a forecast. `PREDICTIONS` 
 * **Checks.** The builder runs after `finish()`. It refuses rows that miss, repeat or reorder a session, that contradict
   the stream or the finished prediction table, that use an unknown code or a code with the wrong decision, or that change
   the model version without a `RETRAIN` decision. A reader checks types and nulls only (§9.6).
-* **Writing** uses `tables.write_table` with an explicit variant; no variant is selected. The M3d runner returns the
+* **Writing** uses `tables.write_table` with an explicit variant until M3h sets the approved one (A-98). The M3d runner returns the
   columns in memory and writes nothing.
 * **Not in version 1:** the supporting values of a decision (ADAPTATION_POLICY_DESIGN §4). P0 has none; P1 and P2 use
   version 2 (§9.12).
@@ -491,3 +495,208 @@ Version 2 has the 15 columns of version 1, identical and in the same order, foll
 * **Reproducibility.** The four columns are deterministic: byte-identical in an equivalent environment, the averages within
   A-40 between different ones, the two counts exact (A-49).
 * **Writing** needs an explicit Parquet variant. A run writes nothing.
+
+### 9.13 Files of one run [APPROVED A-99, 2026-12-28; **not implemented**: §9.13.1 in M3g, §9.13.10 and §9.13.13 in M3i, the rest in M3h]
+
+One finished run is one write-once folder `results/<run_id>/`, outside Git. Run ID: EXPERIMENTAL_PROTOCOL §8.
+
+| File | Purpose | Kind |
+|---|---|---|
+| `manifest.json` | what was run, with what, where and when; hashes of all other files | provenance |
+| `config.json` | the resolved configuration of this run | deterministic |
+| `predictions.parquet` | every forecast with its outcome and both reference forecasts | measurement (§9.4) |
+| `decisions.parquet` | every decision with its reason | measurement |
+| `models.parquet` | every deployed model and its training window | measurement |
+| `budget_events.parquet` | the accounting record of the budget manager | measurement |
+| `timings.parquet` | measured compute times | measurement |
+| `events.parquet` | derived timeline of drift alarms, requests, fits and deployments | deterministic |
+| `metrics.json` | metrics of EXPERIMENTAL_PROTOCOL §3.1 | mixed, separated by block |
+| `ground_truth_ref.json` | synthetic runs only: which ground truth belongs to the stream | deterministic |
+
+**Common rules**
+* **Kinds and classes** are those of §9.4. "det", "meas" and "prov" below mean deterministic, measured and provenance. Only
+  deterministic columns take part in identity and equivalence (A-49, A-57). A table is of kind *measurement* as soon as it has one measured or
+  provenance column.
+* **Linking.** The tables hold no run ID, because it contains the time and would break byte identity (A-49). The folder and the
+  manifest identify the run. Within a run the tables join on `stream_id` and `origin_idx`, and on `model_version`.
+* **Dates** are null for synthetic streams. JSON files are canonical JSON (§9.1); an unlimited value is `null`, never infinity.
+* **Writing.** All files are written into a temporary folder on the same drive, the manifest last. The folder is then renamed to
+  its final name. An existing folder is never changed or replaced.
+* **Failed runs.** A run that stops with an error keeps no tables and no metrics (A-88). Its folder holds only `config.json` and a
+  manifest with `status = failed` and the error. A leftover temporary folder is never a run.
+
+#### 9.13.1 `predictions.parquet`, schema version 2
+
+The 19 columns of version 1 (§9.10), unchanged and in the same order, followed by:
+
+| Column | Type | Nullable | Class | Content |
+|---|---|---|---|---|
+| `y_hat_zero` | float64 | no | det | zero forecast: 0.0 at every forecast origin |
+| `y_hat_train_mean` | float64 | no | det | mean target of the training rows of the model named in `model_version`: `math.fsum(y) / n`, fixed at its fit |
+
+Both exist for exactly the origins with a model forecast, also where the label is unavailable. The mean changes only when a new model
+makes its first forecast. It uses the released training rows of that model and nothing else. No policy sees either column
+(A-45). Their errors follow from `y_true` and are not stored.
+
+#### 9.13.2 `decisions.parquet`
+
+Version 1 for P0 (§9.11), version 2 for P1, P2 and P3 (§9.12). Unchanged.
+
+#### 9.13.3 `models.parquet`, schema version 1
+
+One row per deployed model, the initial one first.
+
+| Column | Type | Nullable | Class | Content |
+|---|---|---|---|---|
+| `stream_id` | string | no | det | as in `predictions` |
+| `model_version` | string | no | det | `<family>-v<number>` (A-86) |
+| `version` | int64 | no | det | the number |
+| `family` | string | no | det | model family |
+| `seed` | int64 | no | det | model seed of the run |
+| `fit_kind` | string | no | det | `initial` or `candidate` |
+| `deployed_at_idx` | int64 | no | det | session of the deployment; stage start for the initial model. Used from the next session on, the initial model from this one on |
+| `deployed_at_date` | date32 | yes | det | its date |
+| `n_rows` | int64 | no | det | number of training rows |
+| `first_origin_idx`, `last_origin_idx` | int64 | no | det | first and last training origin |
+| `y_train_mean` | float64 | no | det | mean training target, equal to `y_hat_train_mean` of its forecasts |
+| `training_sha256` | string | no | prov | training fingerprint (A-86). Provenance for the reason of A-83: synthetic features may differ in their last bits across platforms |
+
+The fitted model itself is not stored. It can be refitted from the data, `config.json` and this table, and checked by the fingerprint.
+
+#### 9.13.4 `budget_events.parquet`, schema version 1
+
+One row per event of the budget manager, in the order of the log (`BudgetEvent`, BUDGET_MANAGER_DESIGN §10).
+
+| Column | Type | Nullable | Class | Content |
+|---|---|---|---|---|
+| `event_idx` | int64 | no | det | 0, 1, 2, … |
+| `stream_id` | string | no | det | |
+| `origin_idx` | int64 | no | det | session |
+| `event` | string | no | det | event name of the budget manager |
+| `fit_kind` | string | yes | det | `initial` or `candidate`, for fits |
+| `version` | int64 | yes | det | model number being fitted or deployed |
+| `n_deployed_after` | int64 | no | det | deployments after the event |
+| `est_cost_s` | float64 | yes | meas | cost estimate; null if none exists (A-91) |
+| `deadline_s` | float64 | yes | meas | deadline; null if there is none or it is unlimited |
+| `deadline_unlimited` | bool | yes | det | true if the deadline is unlimited; null if the event has no deadline |
+| `pipeline_fit_s`, `wall_s`, `charged_s` | float64 | yes | meas | times of a finished or failed fit |
+| `charged_after_s` | float64 | no | meas | charged time in total after the event |
+| `since_first_event_s` | float64 | no | meas | `at_s` minus `at_s` of the first event; only differences of that clock have a meaning |
+
+Columns that only enforcement needs (BUDGET_MANAGER_DESIGN §8) come with a later version in Phase 4.
+
+#### 9.13.5 `timings.parquet`, schema version 1
+
+The separate record of measured compute times (A-49, A-99).
+
+| Column | Type | Nullable | Class | Content |
+|---|---|---|---|---|
+| `timing_idx` | int64 | no | det | 0, 1, 2, … |
+| `stream_id` | string | no | det | |
+| `item` | string | no | det | `initial_fit`, `candidate_fit` or `run_stream` |
+| `origin_idx` | int64 | yes | det | session of the fit; null for `run_stream` |
+| `model_version` | string | yes | det | version that was fitted, also if the fit failed |
+| `status` | string | no | det | `completed` or `failed` |
+| `pipeline_fit_s` | float64 | yes | meas | time inside `Pipeline.fit` |
+| `charged_s` | float64 | yes | meas | charged time; 0 for the initial fit (A-87) |
+| `wall_s` | float64 | no | meas | time of the whole call |
+
+One row per fit, attempted or initial, and one last row for the whole `run_stream` call. The fit times must equal those of
+`budget_events`, which is checked when the folder is written. The policy time per session is `policy_us` in `decisions`. Time for
+loading data and writing files is not part of the run and is not recorded here.
+
+#### 9.13.6 `events.parquet`, schema version 1
+
+A timeline derived from `decisions` and `budget_events`. It adds no information of its own and can be regenerated from them.
+
+| Column | Type | Nullable | Class | Content |
+|---|---|---|---|---|
+| `event_idx` | int64 | no | det | 0, 1, 2, … |
+| `stream_id` | string | no | det | |
+| `origin_idx` | int64 | no | det | session |
+| `origin_date` | date32 | yes | det | its date |
+| `kind` | string | no | det | `detected`, `request` or `budget` |
+| `event` | string | no | det | `DRIFT_ALARM`, `UPDATE_REQUEST`, or the event name from `budget_events` |
+| `reason_code` | string | yes | det | reason code of the decision, for `UPDATE_REQUEST` |
+| `model_version` | string | yes | det | model in use, or the version being fitted or deployed |
+| `fit_kind` | string | yes | det | as in `budget_events` |
+| `source` | string | no | det | `decisions` or `budget_events` |
+
+* `DRIFT_ALARM` (P3 only) marks the first session at which a request of the current model is pending, which is the session of its
+  alarm (A-93). On real data it is a detector event, never a ground truth.
+* `UPDATE_REQUEST` marks every session at which a policy asked for an update, whatever came of it.
+* Within a session the order is alarm, request, budget events.
+
+#### 9.13.7 `config.json`
+
+`schema_version`; `experiment_id`; `stage`; `stream` (id, kind, for real data build ID and symbol, for synthetic data scenario,
+generation seed and generator configuration hash); `feature_set`; `model` (family, all parameters, seed); `window`; `delay`; `policy`
+(name and all parameters; for P3 the descriptor of A-94 and its hash); `budget` (profile and limits, `null` = unlimited). The SHA-256 of
+the exact bytes of this file is the configuration hash; its first 8 characters end the run ID.
+
+#### 9.13.8 `manifest.json`
+
+| Block | Content |
+|---|---|
+| `schema_version`, `run_id`, `experiment_id`, `status` | `completed` or `failed` |
+| `started_at`, `finished_at` | UTC |
+| `code` | commit, state of the working tree (`dirty`), package version |
+| `config_sha256`, `config_ref` | hash of `config.json`; the reference used in the tables |
+| `data` | real: build ID, SHA-256 of `features.csv` and `partitions.json`; synthetic: generator configuration hash; both: `source_sha256` of the stream and the covered period |
+| `key` | stream, data kind, family, policy, detector (P3 only), delay, profile, model seed: the entry in the run matrix |
+| `environment` | `experiment_environment()`: numerical environment (A-40), package versions, threads, CPU |
+| `load` | number of concurrent experiment processes, at start and end |
+| `files` | for every other file: name, bytes, SHA-256, and for tables schema name, version, rows, Parquet variant and deterministic digest |
+| `error` | failed runs only: session, step and message |
+
+#### 9.13.9 Where every event is kept
+
+| Event | Stored in | If not stored directly |
+|---|---|---|
+| **Experiment:** start, end, failure | `manifest.json` | |
+| **Feedback:** release of each label, its session, status and reason | `predictions` (`revealed_at_idx`, `label_status`, `unavailable_reason`); counts per session in `decisions` | |
+| **Drift:** alarm that starts a request | `events` (`DRIFT_ALARM`); request and result per session in `decisions` | |
+| **Drift:** a further alarm while a request is pending | not stored: it changes no decision (A-93) | reproducible: the stored errors of the model, in release order, given to the detector described in `config.json` |
+| **Drift:** true change points (synthetic only) | `ground_truth_ref.json` | |
+| **Policy:** every decision, also WAIT | `decisions` | |
+| **Budget:** admission, refusal, fit start and end, deployment | `budget_events`; also in `events` | |
+| **Model:** deployment and first use | `models`; `predictions` (`model_version`) | |
+
+#### 9.13.10 `metrics.json`
+
+Definitions: EXPERIMENTAL_PROTOCOL §3.1. Blocks:
+
+| Block | Class | Content |
+|---|---|---|
+| `schema_version` | det | |
+| `observations` | det | `n_sessions`, `n_forecasts`, `n_sessions_without_forecast`, `n_scored`, `n_missing_label`, `n_withheld` |
+| `errors` | det | `mae` and `rmse` for `model`, `zero` and `train_mean` |
+| `relative` | det | `mae_vs_zero`, `rmse_vs_zero`, `mae_vs_train_mean`, `rmse_vs_train_mean` |
+| `updates` | det | `n_requests`, `n_attempts`, `n_completed`, `n_failed`, `n_deployed`, `n_blocked` by reason code |
+| `null_reasons` | det | for every `null` value above its reason |
+| `compute` | meas | `charged_s`, `initial_pipeline_fit_s`, `initial_wall_s`, `candidate_pipeline_fit_s`, `candidate_wall_s`, `run_wall_s`, `policy_us_median`, `policy_us_p99` |
+
+#### 9.13.11 `ground_truth_ref.json` (synthetic runs only)
+
+`schema_version`; `stream_id`; `scenario`; `generation_seed`; `generator_config_sha256`; `ground_truth_sha256` (SHA-256 of the canonical
+JSON of the drift metadata); `change_points` (session indices, an empty list without drift). It is written after the run has
+finished. Neither the runner nor a policy reads ground truth. Real runs do not have this file.
+
+#### 9.13.12 `results/index.csv`
+
+One row per run folder, sorted by `run_id`: `run_id, experiment_id, stream_id, data_kind, scenario, generation_seed, family, policy,
+detector, delay, profile, model_seed, status, started_at, config_sha256, manifest_sha256, path`. Fields that do not apply are empty; `path` is relative
+with `/` (A-28). The index is regenerated from the manifests and replaced as a whole. It is a convenience: the run folders are the
+record.
+
+#### 9.13.13 Comparison tables, `results/aggregates/<experiment_id>/`
+
+Calculated only from stored runs, by the rules of EXPERIMENTAL_PROTOCOL §3.1. In Phase 3 both are descriptive, for validation data and
+untuned settings.
+
+| File | One row per | Columns |
+|---|---|---|
+| `model_comparison.csv` | data kind, stream or scenario, family, delay; P0 only | keys; observation counts; `errors` and `relative` values |
+| `policy_comparison.csv` | data kind, scenario, family, policy, detector, delay | keys; `n_runs_expected`, `n_runs_used`, `n_failed`; mean, standard deviation and number of values for every `errors` and `relative` value; sum and mean of the `updates` and `compute` values |
+
+`statistical_tests.csv` and confidence intervals belong to Phase 5.

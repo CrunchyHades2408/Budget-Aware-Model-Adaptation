@@ -1,11 +1,11 @@
 # Budget-Aware Model Adaptation for Financial Time-Series Forecasting
 
 **Single Source of Truth (SSOT) — Project Specification**  
-**Version:** 1.23  
-**Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). **Phase 2 COMPLETED** (signed off by the user 20 Dec 2026, A-41; merged into `main` by PR #1, merge `b59dedd`). **Phase 3 IN PROGRESS** (authorized 20 Dec 2026, A-42; entry decisions A-43–A-53; branch `phase-3-forecasting-baselines`; M2.4 Parquet determinism probe complete, A-65–A-72; M2.5 general table comparator complete, A-73–A-78; M3a streams and label gate and M3b prediction table accepted, A-79–A-84; M3c forecasting models accepted, A-86; M3d run loop, permissive budget manager and P0 complete, A-87–A-88; M3e periodic and error-threshold baselines complete, A-89–A-92; M3f drift-detector baseline complete, A-92 amendment and A-93–A-96, no detector selected; M4 and the validation pilot not started; no Parquet variant selected). Phase 4+ decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
+**Version:** 1.24  
+**Status:** Phase 0 COMPLETED. **Phase 1 COMPLETED** (signed off by the user 19 Dec 2026, 19:29 IST, A-33; final build of record `build-20261219T135331Z-b39f2445`; accepted data-quality limitations in §13). **Phase 2 COMPLETED** (signed off by the user 20 Dec 2026, A-41; merged into `main` by PR #1, merge `b59dedd`). **Phase 3 IN PROGRESS** (authorized 20 Dec 2026, A-42; entry decisions A-43–A-53; branch `phase-3-forecasting-baselines`; M2.4 Parquet determinism probe complete, A-65–A-72; M2.5 general table comparator complete, A-73–A-78; M3a streams and label gate and M3b prediction table accepted, A-79–A-84; M3c forecasting models accepted, A-86; M3d run loop, permissive budget manager and P0 complete, A-87–A-88; M3e periodic and error-threshold baselines complete, A-89–A-92; M3f drift-detector baseline complete, A-92 amendment and A-93–A-96, no detector selected; close-out decisions A-97–A-102 and the A-44 amendment recorded, not implemented; M3g reference forecasts, M3h run storage, M3i metrics, M3j validation pilot and M3k report not started). Phase 4+ decisions stay PENDING. Statuses: `docs/DECISION_LOG.md`  
 **Primary market:** India — National Stock Exchange (NSE)  
 **Forecast target:** Next-trading-day stock returns  
-**Last updated:** 27 December 2026 (v1.23)
+**Last updated:** 28 December 2026 (v1.24)
 
 ### Change history
 
@@ -35,6 +35,7 @@
 | 1.21 | 24 Dec 2026 | Phase 3 M3 decisions recorded: **A-79** (initial fit at the stage start, initial-pool origins only), **A-80** (label of the last validation origin withheld; `finish()` for scoring only), **A-81** (bounded loading; no test row parsed), **A-82** (private eligibility, release ledger, one clock), **A-83** (`features_ref` logical, `features_sha256` provenance; protocol wording corrected), **A-84** (one `predictions` table, schema version 1), **A-85** (reference forecasts of A-45 and schema version 2 in M4), **A-86** (model version and training fingerprint; approved, not implemented). M3a and M3b accepted on Windows and Linux. All Phase 3 deliverables of §13 stay approved; those without a milestone are listed in `docs/PHASE_STATUS.md`. No Parquet variant selected | User (2026-12-24 15:56–20:41 IST) |
 | 1.22 | 27 Dec 2026 | Phase 3 M3d and M3e decisions recorded. M3d: **A-87** (budget interface and accounting: `run_initial_fit`, no `estimate_cost`, only `Pipeline.fit` of candidates charged), **A-88** (run loop, P0, decision table version 1); this row was missed at the M3d close-out of 25 Dec. M3e: **A-89** (rules of P1 and P2), **A-90** (shared model-update lifecycle), **A-91** (an unknown cost estimate is passed as `None`), **A-92** (decision table version 2 for P1 and P2; P0 keeps version 1). M3c (A-86), M3d and M3e accepted on Windows. D-06 and D-07 stay pending; M3f, M4 and the validation pilot not started. No methodology change; no Parquet variant selected | User (2026-12-25 12:40 IST – 2026-12-27 03:05 IST) |
 | 1.23 | 27 Dec 2026 | Phase 3 M3f design decisions recorded, approved and **not implemented**: **A-92 amendment** (P3 uses decision table version 2 with `n_errors`), **A-93** (a P3 alarm stays pending until a new model version is deployed), **A-94** (immutable policy descriptor with a SHA-256 `config_ref`), **A-95** (raw absolute errors kept; ADWIN as an empirical heuristic without formal guarantees; alarm directions), **A-96** (M3f boundary and the 32-run INFY mechanism validation). A-23, A-50, A-53 and ADR-019 unchanged; D-06 and D-07 stay pending; M4 and the validation pilot not started. No change to the forecast target, models, baselines or detector settings; no Parquet variant selected | User (2026-12-27 03:39 IST) |
+| 1.24 | 28 Dec 2026 | Phase 3 close-out decisions recorded, **not implemented**: **A-97** (reference forecasts confirmed for Phase 3; the internal milestone "M4" renamed M3g; milestones M3g–M3k), **A-98** (Parquet variant `zstd3` under the A-57 rule; no CSV fallback), **A-99** (run storage with `timings.parquet`, `events.parquet` and run index; schemas), **A-100** (Phase 3 metrics and their rules), **A-101** (both P3 settings kept as separate pilot configurations), **A-102** (720-run pilot matrix). **A-44 amendment:** the tuning-grid runner moves from Phase 3 to Phase 5, with execution and selection. No change to the research question, target, models, baselines, detector settings, partitions, phase order or acceptance gates. Phase 3 stays in progress | User (2026-12-28 23:50 IST) |
 
 Previous versions are archived unchanged: `docs/archive/PROJECT_SPECIFICATION_v1.0.md` … `_v1.10.md` (local research record; not in the GitHub repository, A-35). From v1.11 on, earlier versions are kept in the GitHub repository's Git history (v1.11 = commit `5db419d`). The GitHub repository is private (A-35 correction, 2026-12-20).
 
@@ -416,7 +417,7 @@ The confirmed intermediate model set is:
 
 Use scikit-learn implementations unless Phase 0 documents a version-compatible reason to choose a close equivalent. Keep model hyperparameters configurable and record them in each run. Hyperparameter tuning must use training/validation data only and must not inspect the final test period.
 
-**Approved configurations (v1.15, A-44):** the initial configurations of `docs/FORECASTING_MODEL_DESIGN.md` §3, each in `Pipeline([("scale", StandardScaler()), ("model", estimator)])`; training window = the most recent W = 750 labelled origins for the initial fit and every retrain; one deterministic random seed per experiment run, reused for every (re)fit; hyperparameters fixed during retraining. Phase 3 pilot model seeds: 42 for real and synthetic streams (A-53), independent of the synthetic data-generation seeds. The validation tuning grids are implemented in Phase 3; the frozen selection is made in Phase 5. Zero-return and training-window-mean reference forecasts are recorded for evaluation only and never influence a policy (A-45). Values: `configs/models.yaml`.
+**Approved configurations (v1.15, A-44):** the initial configurations of `docs/FORECASTING_MODEL_DESIGN.md` §3, each in `Pipeline([("scale", StandardScaler()), ("model", estimator)])`; training window = the most recent W = 750 labelled origins for the initial fit and every retrain; one deterministic random seed per experiment run, reused for every (re)fit; hyperparameters fixed during retraining. Phase 3 pilot model seeds: 42 for real and synthetic streams (A-53), independent of the synthetic data-generation seeds. The validation tuning grids are defined in `configs/`; the runner, its execution and the frozen selection belong to Phase 5 (v1.24, A-44 amendment). Phase 3 uses the fixed initial configurations only. Zero-return and training-window-mean reference forecasts are recorded for evaluation only and never influence a policy (A-45). Values: `configs/models.yaml`.
 
 ### 5.2 Fair model/policy comparisons
 
@@ -594,6 +595,8 @@ Every experiment must report:
 
 Compute these over the same forecast timestamps for fair comparisons. Also report per-asset results and aggregate summaries. Explain how missing predictions or delayed labels are handled.
 
+**Phase 3 metrics (v1.24, APPROVED A-100):** MAE and RMSE, also relative to the zero and the training-window-mean reference forecasts; update and deployment counts; fit times and compute measurements; missing-label counts. Rules for scoring, aggregation and zero denominators: `docs/EXPERIMENTAL_PROTOCOL.md` §3.1.
+
 ### 9.2 Required resource and adaptation metrics
 
 - Number of deployed model updates
@@ -764,7 +767,7 @@ Every experiment run must have a unique ID and save:
 
 Results must be append-only or immutable by run ID. Rerunning an experiment must create a new run, not silently overwrite prior output. Export machine-readable CSV/JSON summaries so all report tables and charts can be regenerated.
 
-**Formats and reproducibility (v1.15, APPROVED A-47, A-49):** Parquet for structured run tables, JSON for manifests, configurations and metrics, CSV for indexes and aggregate exports; a byte-determinism test of the Parquet writer decides whether the documented CSV fallback (`utils/serialize.py`) is needed. Deterministic run outputs are byte-identical on the same platform for equivalent inputs and environment; across platforms, discrete outcomes must match exactly and numbers agree within the A-40 tolerances. Timestamps, run IDs, environment-specific provenance and measured timings are recorded but excluded from byte-identity checks. Unexplained differences are reported, never concealed or tuned away.
+**Formats and reproducibility (v1.15, APPROVED A-47, A-49):** Parquet for structured run tables, JSON for manifests, configurations and metrics, CSV for indexes and aggregate exports; the byte-determinism test of the Parquet writer passed on Windows and Linux, so the CSV fallback is not used; run tables use Parquet with Zstandard level 3 (v1.24, A-98). Files of a run: `docs/DATA_SCHEMA.md` §9.13 (A-99). Deterministic run outputs are byte-identical on the same platform for equivalent inputs and environment; across platforms, discrete outcomes must match exactly and numbers agree within the A-40 tolerances. Timestamps, run IDs, environment-specific provenance and measured timings are recorded but excluded from byte-identity checks. Unexplained differences are reported, never concealed or tuned away.
 
 ---
 
@@ -861,6 +864,8 @@ U-06; no corporate-action event may become VERIFIED without the original officia
 
 **Status (v1.15):** authorized 20 December 2026 (A-42); entry decisions A-43–A-52 approved; work on branch `phase-3-forecasting-baselines` from `b59dedd`. Pilots use validation data only (A-50); BAAP-v1 and hard budget enforcement stay in Phase 4.
 
+**Close-out plan (v1.24, A-97–A-102):** M3a–M3f are accepted. Open, in this order: M3g reference forecasts, M3h run storage, M3i metrics, M3j validation pilot (720 runs), M3k Phase 3 report and close-out. "Model registry/factory" is delivered as the factory in `models/forecaster.py` (`FAMILIES`, `make_pipeline`). The tuning-grid runner is no longer part of Phase 3 (A-44 amendment).
+
 **Tasks:** Implement Linear Regression, Ridge, Random Forest, and Gradient Boosting pipelines; establish initial training; implement no-retraining, periodic, error-threshold, and detector-based baselines; evaluate with test-then-train chronological logic; log predictions and decisions.
 
 **Deliverables:** Model registry/factory, baseline policy implementations, baseline experiment configs, prediction/event logs, initial comparison results, tests, and Phase 3 report.
@@ -881,7 +886,7 @@ U-06; no corporate-action event may become VERIFIED without the original officia
 
 ### Phase 5 — Experiments, comparison and evaluation
 
-**Tasks:** Run matched experiments over real and synthetic datasets; evaluate across all 10 stocks and NIFTY benchmark where available; repeat synthetic experiments across seeds; vary feedback delay, drift type/severity, update/time budgets and policy parameters; perform ablations; generate metrics, statistical summaries and plots.
+**Tasks:** Implement and run the validation tuning grids and freeze the selected configurations before any test run (v1.24, A-44 amendment); run matched experiments over real and synthetic datasets; evaluate across all 10 stocks and NIFTY benchmark where available; repeat synthetic experiments across seeds; vary feedback delay, drift type/severity, update/time budgets and policy parameters; perform ablations; generate metrics, statistical summaries and plots.
 
 **Deliverables:** Reproducible experiment configs, immutable run outputs (incl. `events.parquet`), file-based run index, engine-computed aggregate tables (model and policy comparisons, synthetic vs real, statistical tests), engine-generated static figures, sensitivity/ablation analysis, and Phase 5 report. These outputs must satisfy the §10.4 contract so that Phase 7 needs no new computation.
 

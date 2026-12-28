@@ -9,6 +9,10 @@ implementation and occasional cross-platform verification; Linux-specific checks
 important (notably the PyArrow read-exit regression check, DATA_SCHEMA §9.6). Differences between platforms are
 reported, not hidden.
 
+**Documentation change (2026-12-28, A-97–A-102, A-44 amendment):** no code, test or configuration changed, so no test was run. The
+acceptance results below still describe the current code. The tests that assert `SELECTED_PARQUET_VARIANT is None` and prediction schema
+version 1 describe that code correctly and change with M3h and M3g.
+
 **Phase 3 status (2026-12-27, M3f accepted):** 1,952 tests. Official acceptance run on Windows (`.venv-p3`),
 2026-12-27 14:48–16:45 IST, result `ALL CHECKS PASSED`, script exit code 0, at commit
 `8fe8b732253c66850c36ec8999633b58fa7dfccd`:

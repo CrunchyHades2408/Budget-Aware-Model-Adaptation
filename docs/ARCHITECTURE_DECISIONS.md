@@ -63,7 +63,7 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
   all policies.
 
 ## ADR-008: Per-stream budgets with normalised time caps
-* **Status:** Proposed (D-05, D-06)
+* **Status:** Per-stream budgets **Accepted** (user, 2026-12-20; D-05, A-43). The time caps and their values stay Proposed (D-06, Phase 4).
 * **Decision:** each run has its own K and B. \(B = m \cdot K \cdot \tau_{\text{ref}}\). τ_ref is calibrated once
   per (stream, family, environment) and shared by all policies.
 * **Consequences:** portable experimental meaning across machines. Absolute seconds still recorded.
@@ -88,9 +88,10 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
   never committed.
 
 ## ADR-012: Output formats and write-once runs
-* **Status:** Proposed (I-9)
+* **Status:** **Accepted** (user; formats A-47, 2026-12-20; variant `zstd3` A-98 and run storage A-99, 2026-12-28; not implemented)
 * **Decision:** Parquet for per-step tables, JSON for manifests and metrics, CSV/JSON exports for every report
   table. `results/<run_id>/` is write-once.
+* **Details (2026-12-28):** files and schemas in DATA_SCHEMA §9.13. Measured times are kept apart in `timings.parquet`. No CSV fallback.
 
 ## ADR-014: Research engine first; dashboard as a supporting, read-only viewer
 * **Status:** Accepted (user, 2026-12-18; A-07)

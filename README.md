@@ -198,7 +198,7 @@ Phase 1 snapshot (download and build IDs, SHA-256 of every raw file and build ou
 | 0 — Research design and feasibility | **Complete** (2026-12-18) |
 | 1 — Financial data acquisition and preprocessing | **Complete and signed off** (2026-12-19, decision A-33) |
 | 2 — Synthetic drift simulation and delayed feedback | **Complete and signed off** (2026-12-20, decision A-41) — merged into `main` (PR #1, merge `b59dedd`); Windows and Linux 236 passed, 2 skipped |
-| 3 — Forecasting models and adaptation baselines | **In progress** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; milestones M3a–M3f complete; M4, tuning and the validation pilot not started ([`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md)) |
+| 3 — Forecasting models and adaptation baselines | **In progress** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; milestones M3a–M3f complete; reference forecasts (M3g), run storage (M3h), metrics (M3i), validation pilot (M3j) and report (M3k) not started ([`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md)) |
 | 4 — BAAP-v1 algorithm and budget enforcement | Not started |
 | 5 — Experiments, comparison and evaluation | Not started |
 | 6 — Research-engine integration, validation and reproducibility audit | Not started |
@@ -232,9 +232,9 @@ partitions with an evaluation mask; reports and diagnostics; a standalone NSE va
   OS-independent build IDs (A-38).
 * **Phase 3** (in progress, A-42): forecasting models (linear, Ridge, random forest, gradient boosting) and the four
   adaptation baselines under test-then-train evaluation, with the budget-manager interface (permissive) and a
-  validation-only pilot (A-50).
+  validation-only pilot (A-50). Open: reference forecasts, run storage, metrics, pilot, report (M3g–M3k, A-97).
 * **Phase 4:** BAAP-v1 and hard budget enforcement (update count and cumulative retraining time).
-* **Phase 5:** experiments on synthetic and real streams; accuracy, cost and compliance comparison.
+* **Phase 5:** tuning-grid runner and selection on validation data (A-44 amendment); experiments on synthetic and real streams; accuracy, cost and compliance comparison.
 * **Phase 6:** integration, validation and reproducibility audit.
 * **Phase 7:** local read-only Streamlit viewer and final documentation.
 
@@ -245,14 +245,16 @@ sign-off). Phase 3 entry decisions: A-43 (per-stream budgets), A-44 (W = 750 and
 (experiment reproducibility), A-50 (validation-only pilot), A-51 (forecast eligibility), A-52 (baseline reason
 codes). Phase 3 M2 decisions: A-53 (model seeds), A-54–A-58 (environment and table persistence plan), A-59–A-64
 (canonical JSON and typed Parquet tables; Windows-first workflow), A-65–A-72 (Parquet determinism probe; report
-`docs/PHASE_3_M24_DETERMINISM_REPORT.md`; no Parquet variant selected yet), A-73–A-78 (general table comparator).
+`docs/PHASE_3_M24_DETERMINISM_REPORT.md`), A-73–A-78 (general table comparator).
 Phase 3 M3 decisions: A-79–A-82 (streams, bounded loading and label gate), A-83–A-84 (feature reference, prediction
 table), A-85 (timing of the reference forecasts), A-86 (model version and training fingerprint; implemented in M3c),
 A-87–A-88 (budget interface and accounting; run loop, no-retraining baseline and decision log; implemented in M3d),
 A-89–A-92 (periodic and error-threshold baselines, model-update lifecycle, unknown cost estimate, decision table version 2;
 implemented in M3e), A-93–A-96 with an amendment of A-92 (drift-detector baseline with
 ADWIN or Page–Hinkley; implemented in M3f; no detector selected, and no model update occurred in its real-data check).
-The reference forecasts and the validation pilot have not started.
+Phase 3 close-out decisions (2026-12-28, not implemented): A-97 (reference forecasts in Phase 3; milestone names M3g–M3k), A-98
+(Parquet variant `zstd3`), A-99 (run storage), A-100 (metrics), A-101 (both P3 settings in the pilot), A-102 (720-run pilot) and
+an amendment of A-44 (tuning-grid runner in Phase 5).
 
 ## 13. Known data limitations and reproducibility notes
 

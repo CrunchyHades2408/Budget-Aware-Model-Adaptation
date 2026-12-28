@@ -185,6 +185,9 @@ n_blocked_count, n_blocked_time, C_charged, last_q_times[], exhausted_count_at, 
 `DEPLOYMENT_REGISTERED`, `DEPLOYMENT_REFUSED`}, plus `est_cost_s, deadline_s, charged_s, parent_wall_s,
 kill_overshoot_s, N_after, C_after, U_rem_after, T_rem_after, model_version_before, model_version_after`.
 
+*Phase 3 (2026-12-28, A-99):* the persisted table of the permissive manager is `budget_events` version 1, DATA_SCHEMA §9.13.4. It holds
+no `run_id` (A-49) and only the columns that exist without enforcement. The rest of this proposal stays open for Phase 4.
+
 ## 9. Compliance report (per run; spec §8.5)
 
 Configured K and B (and m, τ_ref); deployed updates; attempted / completed / failed / timed-out / rejected-candidate
@@ -275,7 +278,8 @@ Phase 4 question.
   completed candidate that is still waiting can be deployed. Sessions never go backwards.
 * Events carry `at_s`, a `perf_counter` reading, for the start and end times that spec §8.2 asks for. Only differences
   between readings have a meaning.
-* Events stay in memory. The remaining columns of §8 and a persisted event table are not implemented.
+* Events stay in memory. The persisted event table is specified (A-99, DATA_SCHEMA §9.13.4) and not implemented; the remaining
+  columns of §8 belong to Phase 4.
 
 ### 10.5 Who calls the manager
 

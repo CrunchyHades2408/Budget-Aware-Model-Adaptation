@@ -2,6 +2,20 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 close-out decisions; documentation only] — 2026-12-28
+### Decisions
+- A-97 (reference forecasts confirmed for Phase 3; the internal milestone "M4" is now M3g; milestones M3g–M3k), A-98 (Parquet variant
+  `zstd3`; no CSV fallback), A-99 (run storage), A-100 (Phase 3 metrics), A-101 (both P3 settings in the pilot), A-102 (720-run pilot).
+- A-44: dated amendment, the tuning-grid runner moves to Phase 5. All earlier decision texts are unchanged.
+- Approved, not implemented. No code, test, configuration or dependency change. Phase 3 stays in progress; Phase 4 not started.
+### Docs
+- Specification v1.24; DECISION_LOG; PHASE_STATUS (milestones, resolved questions); EXPERIMENTAL_PROTOCOL §3.1 (metrics) and §4.1 (pilot
+  run matrix), both new, §6, §8; DATA_SCHEMA §9.5 and §9.13 (files of a run, new); SOFTWARE_ARCHITECTURE; ADR-008, ADR-012 (status);
+  FORECASTING_MODEL_DESIGN (status, §3, §8); BUDGET_MANAGER_DESIGN §8, §10.4; TESTING; README.
+- Left for the next code change, because this commit touches documentation only: the comment on `tuning_grids` in `configs/models.yaml`
+  ("machinery built in Phase 3"; a change alters the recorded configuration hash) and the docstring of `experiments/__init__.py` ("the
+  runner comes later").
+
 ## [Phase 3 M3f: P3 drift-detector retraining with ADWIN or Page–Hinkley; documentation close-out] — 2026-12-27
 ### Code
 - `8fe8b73`: `drift/detector.py` (small River wrapper, River loaded with the first detector); `policies/drift_detector.py` (P3, one

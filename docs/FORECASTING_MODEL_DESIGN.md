@@ -1,7 +1,8 @@
 # Forecasting Model Design (Phase 0, Workstream F: decisions D-10, D-11)
 
-**Status:** Phase 0 proposal. The model families are **[CONFIRMED]** (spec §5.1). Features, hyperparameter defaults,
-windows and partitions are **[PROPOSED]**.
+**Status:** Phase 0 design, since approved in its main parts: model families (spec §5.1), features (A-48), hyperparameter defaults and
+training window (A-44), partitions (A-21), total returns (A-20), reference forecasts (A-45). Sections still marked
+**[PROPOSED]** have no separate approval.
 **Notation:** RESEARCH_FORMULATION.md §3.
 
 ---
@@ -222,7 +223,7 @@ produces ex-dividend drops that are artefacts of the payout. (C) Yahoo `adjclose
 construction is undocumented, levels depend on retrieval date, and the formula cannot be applied to NSE data in the
 same way. Either could be reported as a robustness check if approved.
 
-## 3. Model configurations (D-11) [**APPROVED** as the Phase 3 configuration, A-44, 2026-12-20; tuning grids implemented in Phase 3, frozen selection in Phase 5; one random seed per run reused for every refit]
+## 3. Model configurations (D-11) [**APPROVED** as the Phase 3 configuration, A-44, 2026-12-20; tuning-grid runner and frozen selection in Phase 5 (A-44 amendment, 2026-12-28); one random seed per run reused for every refit]
 
 | Family | Estimator (scikit-learn) | Initial defaults | Notes |
 |---|---|---|---|
@@ -339,8 +340,11 @@ model set:
 Reason: with weak daily return predictability, readers need to see whether any model beats a zero forecast.
 Without that reference, the RMSE values cannot be interpreted.
 
-*Timing (2026-12-24, A-85):* both stay required and unchanged. They are added in M4 with prediction schema version 2;
+*Timing (2026-12-24, A-85):* both stay required and unchanged. They are added in M3g (formerly "M4", A-97) with prediction schema version 2;
 version 1 (DATA_SCHEMA §9.10) does not contain them.
+
+*Exact definition (2026-12-28, A-99, A-100):* the mean is `math.fsum(y) / n` over the training rows of the deployed model, fixed at its
+fit; it is first used with that model's first forecast. Columns: DATA_SCHEMA §9.13.1. Evaluation: EXPERIMENTAL_PROTOCOL §3.1.
 
 ## 9. Model-selection safeguards
 
