@@ -17,7 +17,7 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 ## Status categories (A-19)
 
 * **Phase completion:** Phases 0, 1 and 2 completed; Phase 3 in progress; Phases 4–7 not started.
-* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-102, plus the dated A-35 correction, A-44 amendment, A-49 clarification, A-86 implementation note, A-92 amendment, the clarifications of A-93, A-94 and A-96 the A-99 clarification and the implementation notes to A-93–A-96, to A-45, A-85, A-97 and A-99, and to A-97, A-98 and A-99). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
+* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-102, plus the dated A-35 correction, A-44 amendment, A-49 clarification, A-86 implementation note, A-92 amendment, the clarifications of A-93, A-94 and A-96, the two A-99 clarifications, the A-100 clarification and the implementation notes to A-93–A-96, to A-45, A-85, A-97 and A-99, and to A-97, A-98 and A-99). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
 * **Pending decisions:** DECISION_LOG §4 (later-phase items: D-06, D-07, D-09, D-12, P-13, P-15, P-17–P-19, P-21, P-22, P-24). Phase 3 entry items D-05, D-11, P-14, P-16, P-20, P-32, P-42–P-44 decided (A-43–A-51). Evidence backlog: §5B (U-01, U-02a–c, U-03, U-06; optional U-04).
 * **Blocked or open verification tasks:** DECISION_LOG §5 (V-01–V-04 NSE validation, corporate actions, holiday
   list; V-05 Yahoo on Windows; V-10 Windows install; …).
@@ -27,7 +27,8 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 M3a (streams and label gate), M3b (prediction table), M3c (four forecasting models), M3d (run loop, permissive budget
 manager, decision log, P0), M3e (P1, P2 and model updates), M3f (P3), M3g (reference forecasts) and M3h (run storage) are
 accepted on Windows and documented (A-45, A-79–A-99). The close-out decisions A-97–A-102 and the A-44 amendment were recorded on
-2026-12-28; of them, the M3g and M3h parts are implemented. **Next: M3i.** Every milestone needs its own authorization. Hyperparameter
+2026-12-28; of them, the M3g and M3h parts are implemented. **Next: M3i;** its
+specification is approved (EXPERIMENTAL_PROTOCOL §3.2, DATA_SCHEMA §9.13.10, §9.13.13–§9.13.15). Every milestone needs its own authorization. Hyperparameter
 tuning, detector calibration and selection, and any test-period evaluation belong to Phase 5. **Phase 3 is not complete.**
 
 **Milestone names (A-97).** The internal milestone formerly called "M4" is now **M3g**. It never meant project Phase 4. Earlier
@@ -70,7 +71,7 @@ only. M3d itself contains no model update, run folder, manifest, metrics or pers
 | M3f | One drift-detector baseline (P3) supporting ADWIN and Page–Hinkley, without selection (A-92 amendment, A-93–A-96); **COMPLETE** (implementation and Windows acceptance), accepted 2026-12-27, `8fe8b73`; no deployment in the real INFY runs |
 | M3g | Zero and training-window-mean reference forecasts with prediction schema version 2 (A-45, A-85, A-97; formerly "M4"); **COMPLETE** (implementation and Windows acceptance), accepted 2026-12-29, `e52a206` |
 | M3h | Run storage: run folders, manifest, run index, the remaining table schemas, Parquet variant `zstd3` in the code (A-98, A-99); **COMPLETE** (implementation and Windows acceptance), accepted 2026-12-30, `31f1177` |
-| M3i | Metrics and first comparison tables, calculated from stored runs (A-100); not implemented; next |
+| M3i | Metrics and first comparison tables, calculated from stored runs (A-100, A-99 and their clarifications of 2026-12-30); specification approved, not implemented; next |
 | M3j | Validation-only pilot, 720 runs (A-50, A-53, A-101, A-102); not started; after M3i |
 | M3k | Phase 3 report, acceptance gate and status change; not started; last |
 

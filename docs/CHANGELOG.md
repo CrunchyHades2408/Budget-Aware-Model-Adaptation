@@ -2,6 +2,15 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3i: clarification of metrics and comparison tables; documentation only] — 2026-12-30
+- A-100 clarification: exact meaning of requests, sources and formulas of every metric, matching of runs, environment rules, aggregation,
+  cohorts, and what a policy comparison may say. No metric added or removed.
+- A-99 clarification on comparison tables: `run_metrics.csv`, exact columns, `n_runs_failed`, immutable generation folders with a complete
+  generation ID, `CURRENT.json`, publishing under the M3h lock, repeated builds, experiment records.
+- The approved texts are unchanged; dated notes point to the new sections. EXPERIMENTAL_PROTOCOL §3.1 (note), §3.2 (new), §8 (note);
+  DATA_SCHEMA §9.13.10 (exact schema), §9.13.13 (exact columns), §9.13.14 and §9.13.15 (new); DECISION_LOG; PHASE_STATUS. No code, test or
+  configuration change. M3i is not implemented.
+
 ## [Phase 3 M3h: run storage and manifest; documentation close-out] — 2026-12-30
 ### Code
 - `31f1177`: `persistence/runs.py` (new: results folder with an exclusive lock, run ID, write-once files, manifest, verified reader, run
