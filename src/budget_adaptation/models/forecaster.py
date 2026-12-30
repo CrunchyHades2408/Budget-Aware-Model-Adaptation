@@ -10,6 +10,8 @@ given, so the scaler never sees anything outside the training window.
 * **Versions.** ``model_version`` is ``<family>-v<version>``. The caller passes 1 for the first fit and the current
   version + 1 for a refit. A failed fit raises ``ModelError`` and returns no model, so no version is assigned. What to
   do then (for example keep the old model) is the caller's decision, not made here.
+* **Training-window mean (M3g, A-45).** ``train_mean`` is ``math.fsum(y) / n`` over the same rows, taken before the fit.
+  It is a reference value for evaluation: it does not enter the pipeline, the fingerprint or any forecast of the model.
 * **One row per prediction.** Batch and one-row predictions of the linear families can differ in the last bits.
 
 Training fingerprint (``training_sha256``), SHA-256 over these bytes in this order:
@@ -28,6 +30,7 @@ import hashlib
 import json
 import math
 from collections.abc import Mapping
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
@@ -104,6 +107,7 @@ class FittedModel:
     first_origin: int
     last_origin: int
     training_sha256: str
+    train_mean: float                                       # mean target of the training rows (A-45); evaluation only
     _pipeline: Pipeline = field(repr=False)
 
     @property
@@ -138,6 +142,14 @@ def _check_rows(rows: TrainingRows) -> None:
         raise ModelError("training rows must be finite")
 
 
+def _train_mean(y: np.ndarray) -> float:
+    """Mean of the checked training targets, summed exactly. Never replaced by another value."""
+    try:
+        return math.fsum(y.tolist()) / len(y)
+    except OverflowError as e:
+        raise ModelError("the mean of the training targets is not finite") from e
+
+
 def _fingerprint(spec: ModelSpec, pipeline: Pipeline, rows: TrainingRows, stream_id: str, delay: int) -> str:
     """See the module docstring. ``pipeline`` is the unfitted pipeline, read for its complete parameters."""
     arrays = [("origin_idx", rows.origin_idx, "<i8"), ("X", rows.X, "<f8"), ("y", rows.y, "<f8")]
@@ -154,20 +166,23 @@ def _fingerprint(spec: ModelSpec, pipeline: Pipeline, rows: TrainingRows, stream
     return digest.hexdigest()
 
 
-def fit_model(spec: ModelSpec, rows: TrainingRows, *, stream_id: str, delay: int, version: int) -> FittedModel:
-    """Fit a new pipeline on exactly ``rows``. Raises ``ModelError`` and returns nothing if the fit fails."""
+def fit_model(spec: ModelSpec, rows: TrainingRows, *, stream_id: str, delay: int, version: int,
+              fit_timer: AbstractContextManager | None = None) -> FittedModel:
+    """Fit a new pipeline on exactly ``rows``. Raises ``ModelError`` and returns nothing if the fit fails.
+
+    ``fit_timer`` is entered immediately around ``Pipeline.fit`` and nothing else (the ``pipeline_fit`` interval)."""
     _require_int("version", version, 1)
     _require_int("delay", delay, 0)
     if not isinstance(stream_id, str) or not stream_id:
         raise ModelError("stream_id must be a non-empty string")
     _check_rows(rows)
     pipeline = make_pipeline(spec)
-    fingerprint = _fingerprint(spec, pipeline, rows, stream_id, delay)
+    fingerprint, train_mean = _fingerprint(spec, pipeline, rows, stream_id, delay), _train_mean(rows.y)
     try:
-        with single_thread():
+        with single_thread(), nullcontext() if fit_timer is None else fit_timer:
             pipeline.fit(rows.X, rows.y)
     except Exception as e:
         raise ModelError(f"the {spec.family} fit failed: {e}") from e
     return FittedModel(spec=spec, stream_id=stream_id, delay=delay, version=version, n_rows=len(rows.y),
                        first_origin=int(rows.origin_idx[0]), last_origin=int(rows.origin_idx[-1]),
-                       training_sha256=fingerprint, _pipeline=pipeline)
+                       training_sha256=fingerprint, train_mean=train_mean, _pipeline=pipeline)

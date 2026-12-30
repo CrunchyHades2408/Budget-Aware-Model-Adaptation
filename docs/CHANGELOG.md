@@ -2,6 +2,120 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3g: zero and training-window-mean reference forecasts; documentation close-out] — 2026-12-29
+### Code
+- `e52a206`: `models/forecaster.py` (`FittedModel.train_mean`, the exact mean of the training targets, fixed at the fit and not part of
+  the fingerprint); `experiments/runner.py` (both references noted right after each model forecast, before any feedback);
+  `streams/predictions.py` (`prediction_table_columns_v2` and its checks); `persistence/schemas.py` (`PREDICTIONS_V2`). A run now
+  returns prediction table version 2.
+- Unchanged: policies, budget manager, model-update lifecycle, label gate, version 1 of the table, configuration, dependencies.
+### Tests
+- 136 tests (43 unit, 93 integration); full suite 2,088. Three existing test files read version 2, or compare its version 1 columns
+  with the M3c driver; no test was removed. Windows acceptance: 2,085 passed, 3 skipped, 0 failed; the accepted M3e and M3f INFY
+  scripts, unchanged, gave the accepted digests (48 configurations, 96 runs; 32 configurations, 64 runs); both references correct at
+  all 718 forecast origins and the same 717 scored origins in 80 configurations, identical in a second process; 43 of 43
+  deliberate breaks caught. Log and hashes: PHASE_3_M3G_ACCEPTANCE_REPORT.
+- **Limitation:** no P3 run on real data had a successful deployment, so a change of the mean under P3 is verified with invented data
+  only. No performance was evaluated.
+### Decisions
+- None new. Implementation note to A-45, A-85, A-97 and A-99; their texts are unchanged. No Parquet variant selected in the code.
+### Docs
+- PHASE_3_M3G_ACCEPTANCE_REPORT (new); TESTING (status, §7); PHASE_STATUS (M3g complete; M3h–M3k not started); DECISION_LOG;
+  FORECASTING_MODEL_DESIGN §8; EXPERIMENTAL_PROTOCOL §8; DATA_SCHEMA §9.10, §9.13; SOFTWARE_ARCHITECTURE §4, §5, §10; README. The
+  specification stays v1.24: only its status and the close-out plan change, because no decision was added.
+
+## [Phase 3 close-out decisions; documentation only] — 2026-12-28
+### Decisions
+- A-97 (reference forecasts confirmed for Phase 3; the internal milestone "M4" is now M3g; milestones M3g–M3k), A-98 (Parquet variant
+  `zstd3`; no CSV fallback), A-99 (run storage), A-100 (Phase 3 metrics), A-101 (both P3 settings in the pilot), A-102 (720-run pilot).
+- A-44: dated amendment, the tuning-grid runner moves to Phase 5. All earlier decision texts are unchanged.
+- Approved, not implemented. No code, test, configuration or dependency change. Phase 3 stays in progress; Phase 4 not started.
+### Docs
+- Specification v1.24; DECISION_LOG; PHASE_STATUS (milestones, resolved questions); EXPERIMENTAL_PROTOCOL §3.1 (metrics) and §4.1 (pilot
+  run matrix), both new, §6, §8; DATA_SCHEMA §9.5 and §9.13 (files of a run, new); SOFTWARE_ARCHITECTURE; ADR-008, ADR-012 (status);
+  FORECASTING_MODEL_DESIGN (status, §3, §8); BUDGET_MANAGER_DESIGN §8, §10.4; TESTING; README.
+- Left for the next code change, because this commit touches documentation only: the comment on `tuning_grids` in `configs/models.yaml`
+  ("machinery built in Phase 3"; a change alters the recorded configuration hash) and the docstring of `experiments/__init__.py` ("the
+  runner comes later").
+
+## [Phase 3 M3f: P3 drift-detector retraining with ADWIN or Page–Hinkley; documentation close-out] — 2026-12-27
+### Code
+- `8fe8b73`: `drift/detector.py` (small River wrapper, River loaded with the first detector); `policies/drift_detector.py` (P3, one
+  policy for both detector configurations; an alarm stays pending until a new model version is deployed, which also brings a new
+  detector); `experiments/descriptor.py` (immutable descriptor, its SHA-256 as `config_ref`); `experiments/decision_log.py`
+  expects `n_errors` for P3 too.
+- Unchanged: the model-update lifecycle, the runner, the budget manager, the schema columns, P0, P1, P2, the configuration and
+  the dependencies (River 0.27.0 was already pinned).
+### Tests
+- 347 tests (89 unit, 258 integration and leakage); full suite 1,952. Windows acceptance: 1,949 passed, 3 skipped, 0 failed; 508
+  regression tests passed; the 48 M3e runs of P0, P1 and P2 identical to the accepted log; INFY 32 of 32 P3 runs, identical in a
+  second process; 53 of 53 deliberate breaks caught. Log, script and descriptor hashes: TESTING.
+- **Limitation:** none of the 32 real INFY runs had a successful deployment. They verified behaviour and reproducibility only; the
+  update path was exercised with invented errors. No performance was evaluated and no detector selected.
+### Decisions
+- None new. Implementation note to A-93–A-96; their texts are unchanged. D-06 and D-07 stay pending. No Parquet variant selected.
+### Docs
+- TESTING (status, §7, §8); PHASE_STATUS (M3f complete; M4, tuning and the pilot not started); DECISION_LOG; EXPERIMENTAL_PROTOCOL
+  §1.1, §1.2, §8; SOFTWARE_ARCHITECTURE §3, §4, §5; ADR-019 note; DATA_SCHEMA §9.1, §9.12; README. The specification stays v1.23:
+  only its status line changes, because no decision was added.
+
+## [Phase 3 M3f: clarifications of the design decisions; documentation only] — 2026-12-27
+- Dated clarifications, original decision texts unchanged: A-93 (`W_NO_NEW_LABELS` does not clear a pending alarm), A-94 (descriptor
+  bytes from `canonical_json_bytes`, hashed exactly as emitted), A-96 (evidence kept, checked and not reported for the 32 INFY runs).
+- EXPERIMENTAL_PROTOCOL §1.2; DATA_SCHEMA §9.1; TESTING §8; PHASE_STATUS (one open question resolved). Specification stays v1.23:
+  no new decision, as with the clarifications recorded on 2026-12-25. M3f is not implemented; no code, test or configuration change.
+
+## [Phase 3 M3f: design decisions for the drift-detector baseline P3; documentation only] — 2026-12-27
+### Decisions
+- A-93 (an alarm stays pending until a new model version is deployed), A-94 (immutable policy descriptor and `config_ref`), A-95
+  (raw absolute errors; ADWIN as an empirical heuristic; alarm directions), A-96 (M3f boundary). A-92: dated amendment, P3 uses
+  decision table version 2 with `n_errors`. The original texts of A-01–A-92 are unchanged. D-06 and D-07 stay pending.
+- Approved, not implemented. No code, test, configuration or dependency change; M4 and the validation pilot not started.
+### Docs
+- Specification v1.23; DECISION_LOG; EXPERIMENTAL_PROTOCOL §1.2 (new) and §8; DATA_SCHEMA §9.12; SOFTWARE_ARCHITECTURE §3, §5;
+  ADR-019 (dated note); PHASE_STATUS (M3f design approved; one open question resolved, three recorded); TESTING §8 (new);
+  README.
+
+## [Phase 3 M3e: P1 periodic and P2 error-threshold retraining, model updates; documentation close-out] — 2026-12-27
+### Code
+- Policies `ea0b335`: `policies/periodic.py` (P1), `policies/error_threshold.py` (P2); optional `Diagnostics` on
+  `PolicyDecision`. P0 and the reason codes unchanged.
+- Update lifecycle `e41a6b3`: `experiments/updates.py` (`update_model`, `check_accounting`), used by the runner for every
+  request; `est_cost_s` may be `None`; `DECISIONS_V2` added to `persistence/schemas.py`. `PREDICTIONS` and `DECISIONS`
+  version 1 unchanged. No configuration or dependency change.
+### Tests
+- 249 tests (45 policies, 204 updates, leakage and budget); full suite 1,605. One M3d budget test changed: `None` is no longer
+  refused as an estimate. Windows acceptance: 1,602 passed, 3 skipped, 0 failed; the 32 P0 digest lines of M3d identical;
+  INFY 48 of 48 runs, identical in a second process; 54 of 54 deliberate breaks caught. A software and reproducibility check;
+  no performance was evaluated. Log and script hashes: TESTING.
+### Decisions
+- A-89 (P1 and P2 rules), A-90 (update lifecycle), A-91 (unknown cost estimate), A-92 (decision table version 2). A-01–A-88
+  unchanged. D-06 and D-07 stay pending. No Parquet variant selected.
+### Docs
+- Specification v1.22 (also adds A-87 and A-88, whose version row was missed at the M3d close-out); BUDGET_MANAGER_DESIGN
+  status and §10; ADR-004 (dated note); SOFTWARE_ARCHITECTURE §3, §4, §5, §11; DATA_SCHEMA §9 introduction, §9.11 and §9.12
+  (new); EXPERIMENTAL_PROTOCOL §1.1 (new) and §8; TESTING (status, §7); PHASE_STATUS (M3e complete; M3f, M4 and the pilot not
+  started); DECISION_LOG; README.
+
+## [Phase 3 M3d: run loop, permissive budget manager, decision log, P0; documentation close-out] — 2026-12-25
+### Code
+- Fit timer `d33c82a`: optional `fit_timer` argument of `fit_model`, around `Pipeline.fit` only. Models, training
+  fingerprints and forecasts unchanged.
+- M3d `012c0fc`: `src/budget_adaptation/policies/` (vocabulary, interface, P0), `budget/` (protocol,
+  `PermissiveBudgetManager`), `experiments/runner.py` (`run_stream`) and `experiments/decision_log.py`; `DECISIONS`
+  schema version 1 added to `persistence/schemas.py`. `PREDICTIONS` version 1 unchanged.
+### Tests
+- 225 tests (14 timer, 211 M3d); full suite 1,356. Windows acceptance: 1,142 passed / 3 skipped at `d33c82a`, 1,353 / 3 at
+  `012c0fc`, 0 failed; INFY 16 of 16 runs, identical in a second process; 46 of 46 deliberate breaks caught. Log and script
+  hashes: TESTING.
+### Decisions
+- A-87 (budget interface and accounting) and A-88 (run loop, P0, decision log). A-01–A-86 unchanged. D-06 and D-07 stay
+  pending. No Parquet variant selected.
+### Docs
+- BUDGET_MANAGER_DESIGN §10 (formal amendment; the Phase 0 interface is kept in §10.6) and status; ADR-004 (dated note);
+  SOFTWARE_ARCHITECTURE §3, §4, §5, §11; DATA_SCHEMA §9 introduction and §9.11 (new); EXPERIMENTAL_PROTOCOL §8; TESTING
+  (status, §7); PHASE_STATUS (M3d complete; M3e, M3f, M4 and the pilot not started); DECISION_LOG; README decision list.
+
 ## [Phase 3 M3c: four forecasting models; follow-up documentation] — 2026-12-25
 ### Code
 - M3c `77135a4`: `src/budget_adaptation/models/` (`ModelSpec`, `make_pipeline`, `fit_model`, `FittedModel`,

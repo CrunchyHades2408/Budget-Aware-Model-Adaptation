@@ -2,7 +2,8 @@
 
 **Status:** Phase 0 proposal **[PROPOSED]**, built on confirmed requirements (spec §5–§6, §9, §11). The five-strategy
 core comparison is **APPROVED** (DECISION_LOG A-18). The detector instantiation is **APPROVED** (A-23). Periods follow
-the approved 2015+ range (A-12) and the approved D-10 partitions (A-21).
+the approved 2015+ range (A-12) and the approved D-10 partitions (A-21). Phase 3 metrics (§3.1), the pilot run matrix (§4.1) and run storage (§8) are **APPROVED**
+(A-99, A-100, A-102; 2026-12-28), not implemented.
 **Notation:** RESEARCH_FORMULATION.md §3. Policy details: ADAPTATION_POLICY_DESIGN.md. Budgets:
 BUDGET_MANAGER_DESIGN.md.
 
@@ -41,6 +42,68 @@ Notes:
 * Optional, **not proposed for the core:** reporting the non-selected detector as a supplementary sensitivity
   result. Only if the user approves it.
 * A request that the budget manager blocks is logged as REJECT (`R_BUDGET_*`) for **every** policy.
+
+### 1.1 P1 and P2 as approved and implemented (M3e, 2026-12-27; A-89, A-90)
+
+**P1, periodic.** Request at session s if `s − s_k ≥ P`, with P = 63.
+* The unit is sessions of the stage. Sessions without a forecast count; calendar days and labelled origins do not matter.
+* `s_k` is the session in which the current model was deployed. For the initial model it is the first session of the stage.
+  This settles the wording "deployed since" above for P1; the definition of `s_k` for BAAP-v1 (ADAPTATION_POLICY_DESIGN §2)
+  is not changed.
+* Only a successful deployment restarts the clock. After a failed fit or a refused request P1 asks again at the next session.
+
+**P2, error threshold.** Request if the current model has at least 2 n_e = 80 revealed errors and
+`MAE(latest 40) > (1 + 0.3) · MAE(first 40)`, with n_e = 40 and τ_e = 0.3.
+* The comparison is strict: equality does not trigger. Nothing is rounded; both averages use `math.fsum`.
+* Errors are absolute errors on explicit total log returns (A-20), in release order. All feedback of a session is taken in
+  before the rule is evaluated once.
+* Only errors of the current model count. Late feedback of an earlier model and missing labels are ignored.
+* A deployment starts an empty history, so the new model needs its own 80 errors. After a failed fit the history stays, and
+  P2 asks again at the next session while the condition holds.
+
+**Both.** Reason codes are those of A-52: `W_PERIOD_NOT_ELAPSED` and `T_PERIODIC` (P1); `W_INSUFFICIENT_FEEDBACK`,
+`W_NO_EVIDENCE` and `T_ERROR_THRESHOLD` (P2); `W_NO_NEW_LABELS`, `R_FIT_FAILED`, `R_BUDGET_COUNT_EXHAUSTED` and
+`R_BUDGET_TIME_INSUFFICIENT` (both). The condition "at least one newly revealed label" above is applied as A-52 states it:
+the training window must contain a labelled row newer than the current model's window. The runner checks this before
+admission. A candidate is fitted on the latest W = 750 released labelled origins. The steps after a request are in
+SOFTWARE_ARCHITECTURE §5.
+
+P, n_e and τ_e remain preliminary pilot settings (A-50, A-53), not selected final values. The tuning-grid runner belongs to
+Phase 5 (A-44 amendment).
+
+### 1.2 P3 as approved and implemented (M3f, 2026-12-27; A-92 amendment, A-93–A-96)
+
+**One policy, two detector configurations.** P3 runs with either ADWIN or Page–Hinkley (`mode="up"`), using the preliminary
+settings of `configs/policies.yaml` (A-50, A-53) unchanged. M3f does not choose between them; the selection stays in Phase 5
+(A-23).
+
+**Observations.** The detector receives the raw absolute error of the current model's revealed forecasts (ADR-019), in release
+order, one update per error, and its answer is read after every update. Late feedback of an earlier model and missing labels
+are ignored. Labels released by `finish()` are never policy observations (A-88).
+
+**Alarm and request.** An alarm starts a pending request. `drift_detected` of River describes the latest update only, so the
+policy itself keeps the request.
+* While a request is pending, P3 asks for an update at every session. Only the successful deployment of a new model version
+  clears it. A budget rejection, a failed fit or an outcome `W_NO_NEW_LABELS` does not.
+* If the shared lifecycle returns WAIT, `W_NO_NEW_LABELS` (A-93 clarification), the pending alarm remains set, no budget
+  admission and no candidate fit occurs, and the lifecycle checks again in a subsequent session.
+* Further eligible errors are still processed. Another alarm during a pending request adds no second request.
+* After a deployment the new model version starts with a fresh detector and no pending request.
+* A fit that keeps failing is attempted and charged again at every session, as for P1 and P2 (A-90).
+
+**Reason codes** (A-52, unchanged): `W_NO_ALARM` without a pending request, also while the detector is still too short of
+observations to alarm; `T_DRIFT_ALARM`; `W_NO_NEW_LABELS`, `R_FIT_FAILED`, `R_BUDGET_COUNT_EXHAUSTED` and
+`R_BUDGET_TIME_INSUFFICIENT` from the shared lifecycle. A correct P3 cannot reach `W_NO_NEW_LABELS`, because its alarm needs an
+error newer than the current model's training window. The check stays as a guard of the shared lifecycle.
+
+**Limitations (A-95).** ADWIN is an empirical heuristic on this signal. Its formal guarantees assume independent observations
+and a known bounded input interval; neither has been established for the project's forecast errors, so no guarantee is
+claimed. ADWIN may alarm when the error rises or falls, Page–Hinkley with `mode="up"` when it rises. P3 with ADWIN can
+therefore ask for an update after an improvement.
+
+**Evidence so far (M3f acceptance, TESTING).** None of the 32 real INFY runs had a successful deployment. They verified behaviour
+and reproducibility; the update path was exercised with invented errors only. The detector settings remain preliminary pilot
+settings, and no accuracy was evaluated.
 
 ## 2. Delayed-feedback mechanics (Workstream I) [D-08 APPROVED A-37; implemented in Phase 2: `feedback/tracker.py`]
 
@@ -113,6 +176,52 @@ evaluation set. This holds for every policy, family, D and profile.
 | End-to-end update overhead | parent wall − charged, per attempt | all |
 | Directional accuracy | share of origins with \(\operatorname{sign}(\hat y)=\operatorname{sign}(y)\), excluding \(y=0\). **Reported separately, never used for ranking, never interpreted as profitability** | all |
 
+### 3.1 Metrics in Phase 3 [APPROVED A-100, 2026-12-28; not implemented (M3i)]
+
+Metrics are calculated from the stored files of a finished run, never from memory. Only the metrics listed here are calculated.
+
+**Scored origins.** All rows of `predictions` with `label_status = revealed`. The set is the same for every policy, family and
+delay of a stream. A fit, a deployment or a reference forecast never changes it.
+
+**Per run.** With \(e_t = y_t - \hat y_t\) over the n scored origins, and sums by `math.fsum`:
+
+| Name | Definition |
+|---|---|
+| `mae`, `rmse` | \(\frac1n\sum\lvert e_t\rvert\); \(\sqrt{\frac1n\sum e_t^2}\). Calculated in the same way for the model, the zero forecast and the training-window-mean forecast |
+| `mae_vs_zero`, `rmse_vs_zero` | value of the model divided by the value of the zero forecast |
+| `mae_vs_train_mean`, `rmse_vs_train_mean` | value of the model divided by the value of the training-window-mean forecast |
+| Update counts | requests, attempts, completed fits, failed fits, deployments, and blocked requests by reason code. The initial fit is in none of them |
+| Compute measurements | charged time in total; `pipeline_fit` and wall time of the initial fit and of all candidates; wall time of the run; median and 99th percentile of the policy time per session |
+| Observation counts | sessions, forecasts, sessions without a forecast, scored origins, `MISSING_LABEL`, `WITHHELD_FINAL_TEST` |
+
+**Relative skill** keeps the ratio of §3: below 1 the model has the smaller error, 1 is equal, above 1 it is worse. The
+training-window mean belongs to the **deployed** model and therefore depends on the policy. The ratio against it is read within one
+run; policies are compared through MAE, RMSE and the ratio against the zero forecast, whose reference is the same for all of them.
+
+**Missing observations.** A forecast with an unavailable label is not scored and is counted under its reason. A session without
+complete features has no forecast and is counted. Nothing is filled in, estimated or replaced by zero.
+
+**Zero denominators and empty sets.** A ratio whose reference value is exactly 0 is `null` with the reason `zero_denominator`, also
+if the model's value is 0. No small constant is added and no threshold for "nearly zero" is applied. Without a scored origin all error
+metrics are `null` with the reason `no_scored_origins`. A result that is not finite is `null` with the reason `not_finite`.
+
+**Aggregation.** First per run, then over runs. Errors of different streams are never pooled.
+
+| Over | Rule |
+|---|---|
+| Stocks | unweighted mean and sample standard deviation (n − 1) of the per-stock values, for one family, policy configuration and delay; every per-stock value is reported too |
+| Synthetic seeds | the same over seeds, within one scenario, family, policy configuration and delay |
+| Relative skill | mean of the per-run ratios, not the ratio of means |
+| Counts and times | sum and mean over the runs |
+| Model families, policies, detector configurations, delays, scenarios | **never averaged**; one row each |
+| Real and synthetic data | never combined |
+
+Every aggregate states the number of runs expected and used. A `null` value is left out and counted; the standard deviation of a
+single value is `null`. Runs that failed are listed. Policies are compared only on streams for which all of them finished.
+
+**Not in Phase 3:** directional accuracy, detection and adaptation delay, post-drift excess error, false requests, confidence
+intervals and tests. Budget compliance needs limits and starts in Phase 4.
+
 ## 4. Experimental design [PROPOSED; to be re-sized after Phase 3]
 
 Factors: stream (10 stocks; NIFTY 50 is not a target in Phase 3, A-46; see §9), model family (4), policy (5: the core
@@ -137,6 +246,52 @@ cost: run tree families on 20 seeds, use fewer synthetic scenarios for GB, or us
 once, each pinned to one thread, and record machine load at run start and end. Timing-sensitive runs (budget
 sweeps) run alone.
 
+### 4.1 Run matrix of the Phase 3 pilot [APPROVED A-50, A-53, A-101, A-102; not executed (M3j)]
+
+Source: `configs/experiments/phase3_pilot.yaml`, unchanged. One run is one stream, one model family, one policy configuration, one delay
+and one model seed.
+
+**Policy configurations: 5.** There are four policies; P3 runs with each of its two detector configurations.
+
+| # | Policy | Setting (preliminary, not selected) |
+|---|---|---|
+| 1 | P0 no retraining | none |
+| 2 | P1 periodic | 63 sessions |
+| 3 | P2 error threshold | τ_e = 0.3, n_e = 40 |
+| 4 | P3 with ADWIN | delta = 0.002, grace_period = 30, clock = 32, max_buckets = 5, min_window_length = 5 |
+| 5 | P3 with Page–Hinkley | threshold = 50, delta = 0.005, mode = "up", min_instances = 30, alpha = 0.9999 |
+
+**Calculation**
+
+| Part | Streams | Families | Policy configurations | Delays | Model seeds | Runs |
+|---|---|---|---|---|---|---|
+| Real | 10 stocks | 4 (linear, Ridge, random forest, gradient boosting) | 5 | 2 (D = 0, 5) | 1 | 10 × 4 × 5 × 2 = **400** |
+| Synthetic | 3 scenarios × 5 generation seeds = 15 | 2 (Ridge, random forest) | 5 | 2 | 1 | 15 × 2 × 5 × 2 = **300** |
+| Synthetic smoke check | scenario `none`, generation seed 1000 = 1 | 2 (linear, gradient boosting) | 5 | 2 | 1 | 1 × 2 × 5 × 2 = **20** |
+| **Total** | | | | | | **720** |
+
+The parts do not overlap: the smoke check uses the two families that the synthetic part leaves out. Cross-check: 144 runs per policy
+configuration and 360 per delay.
+
+* **Stocks:** ICICIBANK, INFY, RELIANCE, MARUTI, SUNPHARMA, HINDUNILVR, BHARTIARTL, TATASTEEL, LT, TITAN (A-10).
+* **Scenarios:** `none`; `concept_abrupt_medium`; `volatility_abrupt_medium` (A-50).
+* **Data:** validation stage only. Real 2019-01-01 to 2021-12-31; synthetic validation seeds. The final test period and the test seeds
+  2000–2029 are refused.
+* **Seeds:** generation seeds 1000–1004 define the synthetic streams. The model seed is 42 in every run and is reused for every fit
+  of a run (A-44, A-53). The two kinds are independent. Linear and Ridge do not use the model seed.
+* **Common to all runs:** W = 750, `core18_v1`, fixed hyperparameters (A-44), permissive budget. The five policy configurations of one
+  stream, family and delay start from the same initial model, which is checked by its training fingerprint.
+* **Reproducibility (A-49):** repeating a run in an equivalent environment gives byte-identical deterministic content; measured times
+  differ. Repeats serve verification only, are stored as runs of their own and are **not** part of the 720. Which runs are
+  repeated is fixed in the authorization of M3j, before any result is seen.
+* **Completeness:** before execution the generated run list must have exactly 720 different entries with the partial sums above. After it, every
+  entry is accounted for as completed or failed.
+* **Duration:** about 1.5 to 2 hours for one pass in one process. This is an **estimate** extrapolated from the INFY runs of the M3f
+  acceptance log, without storage time. The pilot measures the real cost per run, which P-24 needs.
+* **Interpretation (A-101):** no setting is changed or selected because of pilot results. A P3 configuration without a deployment is
+  reported as such. It then gives the forecasts of P0 in that run; that is no general equivalence and no statement about a
+  detector.
+
 ## 5. Fairness controls (checked by tests and by the run manifest)
 
 1. Same stream and evaluation set; same initial model, verified by an identical model hash across policies for a
@@ -151,6 +306,9 @@ sweeps) run alone.
    §5). This disadvantages BAAP.
 
 ## 6. Tuning and selection protocol (pre-registered)
+
+*Phase (2026-12-28, A-44 amendment):* the grid runner, its execution and the selection belong to Phase 5. The protocol below is
+unchanged.
 
 * Validation data: real validation stream 2019-01-01 → 2021-12-31 (all 10 stocks; D-10 approved, A-21), and synthetic
   validation seeds 1000–1019 (all core scenarios). The test period and test seeds are never touched during tuning.
@@ -179,11 +337,11 @@ sweeps) run alone.
 * With n = 10 stocks, real-data tests have low power. Non-significant results are reported as inconclusive, not as
   "no difference".
 
-## 8. Result logging and experiment schema [PROPOSED; formats APPROVED A-47, reproducibility A-49]
+## 8. Result logging and experiment schema [formats APPROVED A-47, reproducibility A-49, run storage A-99]
 
 **Formats (A-47):** Parquet for structured run tables, JSON for manifests, configurations and metrics, CSV for
-`results/index.csv` and aggregate exports; if the Parquet writer fails the byte-determinism test, run tables use the
-CSV serializer `utils/serialize.py` instead (documented fallback). **Reproducibility (A-49):** deterministic run
+`results/index.csv` and aggregate exports. The Parquet writer passed the byte-determinism test, so run tables use Parquet with
+Zstandard level 3 (`zstd3`, A-98) and there is no CSV fallback. **Reproducibility (A-49):** deterministic run
 outputs are byte-identical on one platform for equivalent inputs and environment; across platforms discrete outcomes
 match exactly and numbers agree within the A-40 tolerances; timestamps, run IDs, environment provenance and measured
 timings are recorded but excluded from byte-identity checks; differences are reported, never tuned away. Phase 3
@@ -204,27 +362,42 @@ metadata, next to the stream ids and their `config_sha256`. Results from differe
 A-40 tolerances, not by bytes.
 
 **Run ID:** `YYYYMMDDTHHMMSSZ_<stream>_<family>_<policy>_D<d>_<profile>_s<seed>_<8-char config hash>`. Results go to
-`results/<run_id>/`, which is write-once: the run aborts if the directory exists.
+`results/<run_id>/`, which is write-once: the run aborts if the directory exists. Purpose and exact schema of every file:
+**DATA_SCHEMA §9.13** (A-99). The table below is the overview.
 
 | File | Content |
 |---|---|
 | `manifest.json` | run_id, timestamps, git commit and dirty flag, frozen-config hash and full config snapshot, data manifest hash (source, retrieval timestamp, coverage), stream_id, seed, family + hyperparameters, policy + parameters, D, profile, K, B, m, τ_ref, environment (OS, CPU, cores, Python, package versions, thread env), concurrency at start and end |
+| `config.json` | the resolved configuration of this run, including the P3 descriptor |
 | `predictions.parquet` | the prediction store (§2) plus reference forecasts (zero, train-mean) |
 | `decisions.parquet` | one row per origin: decision, reason code, supporting values (ADAPTATION_POLICY_DESIGN §4), monitoring overhead in µs |
 | `budget_events.parquet` | audit log (BUDGET_MANAGER_DESIGN §8) |
-| `models.parquet` | version, deployed_at, training-window start/end, hash, fit time |
-| `metrics.json` | primary and secondary metrics, compliance block |
+| `models.parquet` | version, deployed_at, training-window start/end, hash; the fit time is in `timings.parquet` (A-99) |
+| `timings.parquet` | measured times of every fit and of the run |
+| `metrics.json` | the metrics of §3.1; a compliance block from Phase 4 on |
 | `ground_truth_ref.json` | synthetic only: generator config hash and change points |
 | `events.parquet` | derived by the engine from decisions and budget events: drift alarms (`kind = detected`), triggers, fit attempts, deployments, rejections, blocks. One row per event, for timelines |
 
 *Reference forecasts (2026-12-24, A-85):* `predictions` schema version 1 does not contain them. They stay required
-(A-45) and are added with schema version 2 in M4.
+(A-45) and are added with schema version 2 in M3g (formerly "M4", A-97). *Implemented 2026-12-29 (`e52a206`):* a run returns
+version 2 in memory; the file itself belongs to M3h.
+
+*Decision log (2026-12-25, A-88):* `decisions` schema version 1 (DATA_SCHEMA §9.11) has one row per session of the stage,
+also for sessions without a forecast. It holds the decision, the reason code, the model version before and after, the
+number of labels released at that session and the measured policy time. It does not hold supporting values yet; P0 has
+none.
+
+*Decision log, version 2 (2026-12-27, A-92):* P1 and P2 use schema version 2 (DATA_SCHEMA §9.12): version 1 plus the
+supporting values of the decision. P0 keeps version 1. P3 uses version 2 with `n_errors` (A-92 amendment, M3f).
+
+*Implementation status (2026-12-27, after M3f):* the runner returns both tables, the deployed models, the budget state and
+the budget events in memory. No run ID, run directory or file of the table above is produced yet.
 
 Experiment-level outputs, all written by the engine (`reporting` module; spec §10.4):
 
 | Path | Content |
 |---|---|
-| `results/index.csv` | file-based run registry: run_id, experiment_id, stream, data_kind (real/synthetic), family, policy, D, profile, seed, status, path |
+| `results/index.csv` | file-based run registry; columns in DATA_SCHEMA §9.13.12 |
 | `results/aggregates/<experiment_id>/model_comparison.csv` | metrics by model family × stream (× data_kind) |
 | `results/aggregates/<experiment_id>/policy_comparison.csv` | metrics and costs by policy × family × D × profile × data_kind (means, sd, bootstrap CIs) |
 | `results/aggregates/<experiment_id>/statistical_tests.csv` | paired tests, effect sizes, Holm-adjusted p-values |

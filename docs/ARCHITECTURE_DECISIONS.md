@@ -36,6 +36,11 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
   **not** postponed to Phase 4.
 * **Consequences:** Phase 3 baseline results under the permissive manager are explicitly "uncapped". Capped
   comparisons start after Phase 4. Policy code does not change between phases.
+* **Note (2026-12-25, M3d; the decision above is unchanged):** the protocol and `PermissiveBudgetManager` are implemented
+  (`012c0fc`). The interface has the approved additions of A-87 (BUDGET_MANAGER_DESIGN §10). The runner, not the policy,
+  calls the manager (A-88).
+* **Note (2026-12-27, M3e; the decision above is unchanged):** P1 and P2 go through the interface for every candidate fit
+  (`e41a6b3`, A-90). `est_cost_s` may be `None` (A-91). The permissive manager is still the only one: nothing is capped.
 
 ## ADR-005: Python 3.12, venv + pip, committed lock file
 * **Status:** **Accepted** (user): Python 3.12 (A-13); venv + pip + `pyproject.toml` + fully pinned Windows lock
@@ -58,7 +63,7 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
   all policies.
 
 ## ADR-008: Per-stream budgets with normalised time caps
-* **Status:** Proposed (D-05, D-06)
+* **Status:** Per-stream budgets **Accepted** (user, 2026-12-20; D-05, A-43). The time caps and their values stay Proposed (D-06, Phase 4).
 * **Decision:** each run has its own K and B. \(B = m \cdot K \cdot \tau_{\text{ref}}\). τ_ref is calibrated once
   per (stream, family, environment) and shared by all policies.
 * **Consequences:** portable experimental meaning across machines. Absolute seconds still recorded.
@@ -83,9 +88,10 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
   never committed.
 
 ## ADR-012: Output formats and write-once runs
-* **Status:** Proposed (I-9)
+* **Status:** **Accepted** (user; formats A-47, 2026-12-20; variant `zstd3` A-98 and run storage A-99, 2026-12-28; not implemented)
 * **Decision:** Parquet for per-step tables, JSON for manifests and metrics, CSV/JSON exports for every report
   table. `results/<run_id>/` is write-once.
+* **Details (2026-12-28):** files and schemas in DATA_SCHEMA §9.13. Measured times are kept apart in `timings.parquet`. No CSV fallback.
 
 ## ADR-014: Research engine first; dashboard as a supporting, read-only viewer
 * **Status:** Accepted (user, 2026-12-18; A-07)
@@ -135,6 +141,10 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
 * **Decision:** strategy 4 is one baseline whose detector (ADWIN or Page–Hinkley, raw absolute residuals)
   is chosen on validation from a combined 18-configuration grid; ADWIN wins ties. This keeps the approved
   five-strategy core (A-18).
+* **Note (2026-12-27, M3f design; the decision above is unchanged):** M3f implements one policy that supports both detector
+  configurations and selects neither (A-23, A-50, A-96). An alarm stays pending until a new model version is deployed (A-93).
+  ADWIN is used as an empirical heuristic on raw absolute errors, without a claim to its formal guarantees (A-95).
+  Implemented and accepted in M3f (`8fe8b73`, 2026-12-27); no detector is selected.
 
 ## ADR-013: Canonical documentation names
 * **Status:** Proposed (I-7)

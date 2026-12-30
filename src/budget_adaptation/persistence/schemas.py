@@ -10,8 +10,26 @@ forecast and its outcome.
   is a provenance column because synthetic features may differ in their last bits across platforms (A-40): a
   difference is reported by the comparator and never decides equivalence.
 
+``PREDICTIONS_V2`` is version 2 of the same table (M3g; A-45, A-85, A-99): every column of version 1, unchanged, and
+then the two reference forecasts. ``y_hat_zero`` is 0.0. ``y_hat_train_mean`` is the mean target of the training rows of
+the model named in ``model_version``, fixed at its fit. Both are for evaluation only; no policy sees them. A run
+returns version 2.
+
 ``TableSchema`` checks types and nulls per column. Rules between columns are checked where the table is built
-(``streams.predictions``). Reference forecasts (P-14) are not part of version 1.
+(``streams.predictions``).
+
+``DECISIONS`` is the decision log of one finished run: one row per stage session, with or without a forecast.
+
+* ``origin_idx`` is the session. ``n_revealed`` and ``n_unavailable`` count the labels newly released at that session;
+  labels released after the last session are in neither.
+* ``fit_attempted`` refers to a candidate fit, never to the initial fit. ``model_version_before`` is the model in use at
+  the session, ``model_version_after`` the model for the next forecast.
+* ``policy_us`` is a measured time: recorded, and outside byte identity and equivalence (A-49).
+* Actual values and errors are only in ``PREDICTIONS``. Rules between columns: ``experiments.decision_log``.
+
+``DECISIONS_V2`` is version 2 of the same table, for policies that can update the model (P1, P2; M3e). It has every
+column of version 1, unchanged, and then the supporting values of the decision, null where they do not apply. P0 keeps
+version 1.
 """
 from __future__ import annotations
 
@@ -40,4 +58,36 @@ PREDICTIONS = TableSchema("predictions", 1, TableKind.MEASUREMENT, (
     ColumnSpec("error", _FLOAT, True, _DET),                    # y_true - y_hat
     ColumnSpec("revealed_at_idx", _INT, False, _DET),
     ColumnSpec("features_sha256", _STR, False, _PROV),
+))
+
+PREDICTIONS_V2 = TableSchema("predictions", 2, TableKind.MEASUREMENT, (
+    *PREDICTIONS.columns,
+    ColumnSpec("y_hat_zero", _FLOAT, False, _DET),              # 0.0
+    ColumnSpec("y_hat_train_mean", _FLOAT, False, _DET),        # mean training target of model_version
+))
+
+DECISIONS = TableSchema("decisions", 1, TableKind.MEASUREMENT, (
+    ColumnSpec("stream_id", _STR, False, _DET),
+    ColumnSpec("origin_idx", _INT, False, _DET),
+    ColumnSpec("origin_date", _DATE, True, _DET),
+    ColumnSpec("delay", _INT, False, _DET),
+    ColumnSpec("policy", _STR, False, _DET),
+    ColumnSpec("config_ref", _STR, True, _DET),
+    ColumnSpec("forecast_made", ColumnType.BOOL, False, _DET),
+    ColumnSpec("model_version_before", _STR, False, _DET),
+    ColumnSpec("n_revealed", _INT, False, _DET),
+    ColumnSpec("n_unavailable", _INT, False, _DET),
+    ColumnSpec("decision", _STR, False, _DET),                  # WAIT | RETRAIN | REJECT
+    ColumnSpec("reason_code", _STR, False, _DET),               # approved codes only (A-52)
+    ColumnSpec("fit_attempted", ColumnType.BOOL, False, _DET),
+    ColumnSpec("model_version_after", _STR, False, _DET),
+    ColumnSpec("policy_us", _FLOAT, False, ColumnClass.MEASURED),
+))
+
+DECISIONS_V2 = TableSchema("decisions", 2, TableKind.MEASUREMENT, (
+    *DECISIONS.columns,
+    ColumnSpec("elapsed_sessions", _INT, True, _DET),           # P1: sessions since the deployment
+    ColumnSpec("n_errors", _INT, True, _DET),                   # P2: revealed errors of the current model
+    ColumnSpec("mae_reference", _FLOAT, True, _DET),            # P2: MAE of its first n_e errors
+    ColumnSpec("mae_recent", _FLOAT, True, _DET),               # P2: MAE of its last n_e errors
 ))
