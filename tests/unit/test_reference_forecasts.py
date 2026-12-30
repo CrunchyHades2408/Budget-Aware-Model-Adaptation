@@ -87,8 +87,7 @@ def test_round_trip_and_tolerance(streams, tmp_path, variant):
     for name in ("y_hat_zero", "y_hat_train_mean"):
         far = {**a, name: a[name] + 0.001}
         assert compare_tables(PREDICTIONS_V2, a, far).outcome is Outcome.NOT_EQUIVALENT
-    with pytest.raises(T.VariantSelectionPending):
-        T.table_bytes(PREDICTIONS_V2, a)
+    assert T.table_bytes(PREDICTIONS_V2, a) == T.table_bytes(PREDICTIONS_V2, a, variant=T.ParquetVariant.ZSTD3)
 
 
 # ------------------------------------------------------------------ the mean

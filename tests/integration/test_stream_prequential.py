@@ -108,9 +108,10 @@ def test_empty_table(tmp_path, variant):
     assert len(cols["y_hat"]) == 0
 
 
-# ------------------------------------------------------------------ no default variant, write once
-def test_no_variant_is_selected_and_none_is_assumed(real, tmp_path):
-    assert T.SELECTED_PARQUET_VARIANT is None
+# ------------------------------------------------------------------ selected variant, write once
+def test_without_a_selected_variant_none_is_assumed(real, tmp_path, monkeypatch):
+    assert T.SELECTED_PARQUET_VARIANT is T.ParquetVariant.ZSTD3
+    monkeypatch.setattr(T, "SELECTED_PARQUET_VARIANT", None)
     cols = table(real["AAA"], 0)
     for call in (lambda: T.write_table(tmp_path / "t.parquet", PREDICTIONS, cols),
                  lambda: T.table_bytes(PREDICTIONS, cols),

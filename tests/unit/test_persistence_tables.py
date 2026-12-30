@@ -247,9 +247,14 @@ def test_writer_options_cover_both_pyarrow_writer_apis():
     assert T.PARQUET_WRITER_OPTIONS["store_schema"] is False and T.ROW_GROUP_SIZE == 1_048_576
 
 
-def test_no_variant_selected_in_m23():
-    assert T.SELECTED_PARQUET_VARIANT is None
+def test_the_approved_variant_is_the_default(monkeypatch):
+    """zstd level 3 (A-98). Without a selection no variant is assumed."""
+    assert T.SELECTED_PARQUET_VARIANT is T.ParquetVariant.ZSTD3
     s = schema(("a", I, False, D))
+    x = {"a": np.array([1], np.int64)}
+    assert T.table_bytes(s, x) == T.table_bytes(s, x, variant=T.ParquetVariant.ZSTD3)
+    assert T.deterministic_digest(s, x) == T.deterministic_digest(s, x, variant=T.ParquetVariant.ZSTD3)
+    monkeypatch.setattr(T, "SELECTED_PARQUET_VARIANT", None)
     with pytest.raises(T.VariantSelectionPending):
         T.table_bytes(s, {"a": np.array([1], np.int64)})
     with pytest.raises(T.VariantSelectionPending):

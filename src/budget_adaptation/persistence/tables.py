@@ -18,8 +18,8 @@ column, and only its deterministic columns take part in identity, through ``dete
 
 Writing uses ``pyarrow.parquet.ParquetWriter`` with every writer option set explicitly (``PARQUET_WRITER_OPTIONS``),
 ``store_schema=False`` and exactly four footer keys added with ``add_key_value_metadata`` (M2 D-4, D-7). Two
-compression variants exist, zstd level 3 and uncompressed; ``SELECTED_PARQUET_VARIANT`` stays ``None`` until the M2.4
-determinism evidence from Linux and Windows has been reviewed, and a call without an explicit variant raises
+compression variants exist, zstd level 3 and uncompressed. ``SELECTED_PARQUET_VARIANT`` is zstd level 3 (A-98, on the
+M2.4 evidence) and is used when a call names no variant; without a selection such a call raises
 ``VariantSelectionPending``. Reads go only through ``ParquetFile.read(use_threads=False)`` (M2 D-5): on Linux with
 pyarrow 26.0.1, ``pq.read_table(..., use_threads=True)`` (the dataset reader) was observed to abort the interpreter
 intermittently at exit, while ``ParquetFile.read`` and unthreaded reads did not (observed behaviour in this
@@ -77,7 +77,7 @@ class SchemaMismatchError(TableError):
 
 
 class VariantSelectionPending(RuntimeError):
-    """No Parquet variant was given and none has been selected yet (selection follows the M2.4 evidence)."""
+    """No Parquet variant was given and none is selected."""
 
 
 _ARROW_TYPES = {ColumnType.INT64: pa.int64(), ColumnType.FLOAT64: pa.float64(), ColumnType.BOOL: pa.bool_(),
@@ -110,8 +110,8 @@ PARQUET_VARIANT_OPTIONS = MappingProxyType({
 })
 ROW_GROUP_SIZE = 1_048_576
 FOOTER_KEYS = ("bama.schema_name", "bama.schema_version", "bama.table_kind", "bama.column_classes")
-# Stays None throughout M2.3; set only after the M2.4 Linux and Windows determinism evidence (A-57).
-SELECTED_PARQUET_VARIANT: ParquetVariant | None = None
+# Approved for run tables (A-98); set in M3h. A change needs a new determinism probe and approval.
+SELECTED_PARQUET_VARIANT: ParquetVariant | None = ParquetVariant.ZSTD3
 
 _NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -246,8 +246,7 @@ def validate_columns(schema: TableSchema, columns: Columns) -> int:
 def _variant(variant: ParquetVariant | None) -> ParquetVariant:
     chosen = variant if variant is not None else SELECTED_PARQUET_VARIANT
     if chosen is None:
-        raise VariantSelectionPending("no Parquet variant selected yet (M2.4 evidence pending); pass variant= "
-                                      "explicitly")
+        raise VariantSelectionPending("no Parquet variant selected; pass variant= explicitly")
     if not isinstance(chosen, ParquetVariant):
         raise TableError(f"variant must be a ParquetVariant, got {chosen!r}")
     return chosen

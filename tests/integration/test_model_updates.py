@@ -606,9 +606,6 @@ def test_repeat_and_round_trip(real, tmp_path, family, make, variant):
         assert (r.outcome, r.deterministic_content_identical) == (Outcome.EQUIVALENT, True)
         assert r.measurement_values_differ is (schema is DECISIONS_V2)
         assert T.deterministic_digest(schema, x, variant=variant) == T.deterministic_digest(schema, y, variant=variant)
-    assert T.SELECTED_PARQUET_VARIANT is None
-    with pytest.raises(T.VariantSelectionPending):
-        T.table_bytes(DECISIONS_V2, a.decisions)
 
 
 def test_last_bit_differences_of_an_mae_are_within_a40(synth):

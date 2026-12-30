@@ -336,8 +336,7 @@ def test_full_run_report_structure_and_outcomes(probe_run):
     r = probe_run["report"]
     assert probe_run["code"] == 0
     assert r["schema"] == D.REPORT_SCHEMA and r["inputs"]["sizes"] == list(SMALL)
-    assert r["writer"]["selected_variant"] is None and r["summary"]["selected_variant"] is None
-    assert T.SELECTED_PARQUET_VARIANT is None
+    assert r["writer"]["selected_variant"] == "zstd3" and r["summary"]["selected_variant"] is None
     for v in ("zstd3", "none"):
         got = outcomes(r["variants"][v]["conditions"])
         assert list(got) == CONDITION_IDS
@@ -825,5 +824,5 @@ def test_production_guard_is_never_left_patched(tmp_path):
 
 
 def test_probe_leaves_selection_and_locale_untouched(probe_run):
-    assert T.SELECTED_PARQUET_VARIANT is None
+    assert T.SELECTED_PARQUET_VARIANT is T.ParquetVariant.ZSTD3
     assert locale.setlocale(locale.LC_ALL) == probe_run["report"]["process_context"]["locale"]["LC_ALL"]

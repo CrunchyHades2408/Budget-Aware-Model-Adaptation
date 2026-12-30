@@ -167,7 +167,7 @@ def test_table_round_trip_and_repeat(real, tmp_path, family, variant):
     r = compare_tables(PREDICTIONS, T.read_table(path, PREDICTIONS), a)
     assert (r.outcome, r.deterministic_content_identical, r.measurement_values_differ) == (
         Outcome.EQUIVALENT, True, False)
-    assert T.SELECTED_PARQUET_VARIANT is None and PREDICTIONS.version == 1 and len(PREDICTIONS.columns) == 19
+    assert PREDICTIONS.version == 1 and len(PREDICTIONS.columns) == 19
 
 
 CHILD = """

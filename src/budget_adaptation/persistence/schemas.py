@@ -30,6 +30,9 @@ returns version 2.
 ``DECISIONS_V2`` is version 2 of the same table, for policies that can update the model (P1, P2; M3e). It has every
 column of version 1, unchanged, and then the supporting values of the decision, null where they do not apply. P0 keeps
 version 1.
+
+``MODELS``, ``BUDGET_EVENTS``, ``TIMINGS`` and ``EVENTS`` complete the tables of a stored run (M3h; A-99, DATA_SCHEMA
+§9.13.3 to §9.13.6). Their columns are built and cross-checked in ``experiments.storage``.
 """
 from __future__ import annotations
 
@@ -90,4 +93,66 @@ DECISIONS_V2 = TableSchema("decisions", 2, TableKind.MEASUREMENT, (
     ColumnSpec("n_errors", _INT, True, _DET),                   # P2: revealed errors of the current model
     ColumnSpec("mae_reference", _FLOAT, True, _DET),            # P2: MAE of its first n_e errors
     ColumnSpec("mae_recent", _FLOAT, True, _DET),               # P2: MAE of its last n_e errors
+))
+
+# ------------------------------------------------------------------ further tables of a stored run (M3h; A-99)
+_BOOL, _MEAS = ColumnType.BOOL, ColumnClass.MEASURED
+
+MODELS = TableSchema("models", 1, TableKind.MEASUREMENT, (      # one row per deployed model, in order
+    ColumnSpec("stream_id", _STR, False, _DET),
+    ColumnSpec("model_version", _STR, False, _DET),
+    ColumnSpec("version", _INT, False, _DET),
+    ColumnSpec("family", _STR, False, _DET),
+    ColumnSpec("seed", _INT, False, _DET),
+    ColumnSpec("fit_kind", _STR, False, _DET),                  # initial | candidate
+    ColumnSpec("deployed_at_idx", _INT, False, _DET),
+    ColumnSpec("deployed_at_date", _DATE, True, _DET),
+    ColumnSpec("n_rows", _INT, False, _DET),
+    ColumnSpec("first_origin_idx", _INT, False, _DET),
+    ColumnSpec("last_origin_idx", _INT, False, _DET),
+    ColumnSpec("y_train_mean", _FLOAT, False, _DET),
+    ColumnSpec("training_sha256", _STR, False, _PROV),
+))
+
+BUDGET_EVENTS = TableSchema("budget_events", 1, TableKind.MEASUREMENT, (       # one row per ``BudgetEvent``
+    ColumnSpec("event_idx", _INT, False, _DET),
+    ColumnSpec("stream_id", _STR, False, _DET),
+    ColumnSpec("origin_idx", _INT, False, _DET),
+    ColumnSpec("event", _STR, False, _DET),
+    ColumnSpec("fit_kind", _STR, True, _DET),
+    ColumnSpec("version", _INT, True, _DET),
+    ColumnSpec("n_deployed_after", _INT, False, _DET),
+    ColumnSpec("est_cost_s", _FLOAT, True, _MEAS),
+    ColumnSpec("deadline_s", _FLOAT, True, _MEAS),              # null if there is none or it is unlimited
+    ColumnSpec("deadline_unlimited", _BOOL, True, _DET),        # null if the event has no deadline
+    ColumnSpec("pipeline_fit_s", _FLOAT, True, _MEAS),
+    ColumnSpec("wall_s", _FLOAT, True, _MEAS),
+    ColumnSpec("charged_s", _FLOAT, True, _MEAS),
+    ColumnSpec("charged_after_s", _FLOAT, False, _MEAS),
+    ColumnSpec("since_first_event_s", _FLOAT, False, _MEAS),
+))
+
+TIMINGS = TableSchema("timings", 1, TableKind.MEASUREMENT, (    # one row per fit, then one for the run
+    ColumnSpec("timing_idx", _INT, False, _DET),
+    ColumnSpec("stream_id", _STR, False, _DET),
+    ColumnSpec("item", _STR, False, _DET),                      # initial_fit | candidate_fit | run_stream
+    ColumnSpec("origin_idx", _INT, True, _DET),
+    ColumnSpec("model_version", _STR, True, _DET),
+    ColumnSpec("status", _STR, False, _DET),                    # completed | failed
+    ColumnSpec("pipeline_fit_s", _FLOAT, True, _MEAS),
+    ColumnSpec("charged_s", _FLOAT, True, _MEAS),
+    ColumnSpec("wall_s", _FLOAT, False, _MEAS),
+))
+
+EVENTS = TableSchema("events", 1, TableKind.DETERMINISTIC, (    # derived from decisions and budget_events only
+    ColumnSpec("event_idx", _INT, False, _DET),
+    ColumnSpec("stream_id", _STR, False, _DET),
+    ColumnSpec("origin_idx", _INT, False, _DET),
+    ColumnSpec("origin_date", _DATE, True, _DET),
+    ColumnSpec("kind", _STR, False, _DET),                      # detected | request | budget
+    ColumnSpec("event", _STR, False, _DET),                     # DRIFT_ALARM | UPDATE_REQUEST | event of budget_events
+    ColumnSpec("reason_code", _STR, True, _DET),
+    ColumnSpec("model_version", _STR, True, _DET),
+    ColumnSpec("fit_kind", _STR, True, _DET),
+    ColumnSpec("source", _STR, False, _DET),                    # decisions | budget_events
 ))
