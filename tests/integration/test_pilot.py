@@ -113,6 +113,27 @@ def test_a_complete_experiment(results, streams):
         S.main([str(results.root), "pilot", "--output", str(out)])
 
 
+def test_every_column_of_the_report_shows_its_own_value():
+    """Every value is a different number, so a wrong column is visible."""
+    key = {"data_kind": "synthetic", "scenario": "none", "family": "ridge", "delay": 5, "policy": "p3_drift_detector",
+           "detector": "adwin"}
+    metrics = ("mae_model", "rmse_model", "mae_vs_zero", "rmse_vs_zero")
+    names = [f"{n}_{part}" for n in metrics for part in ("mean", "sd")]
+    row = {**key, **{n: k / 8 for k, n in enumerate(names, 1)}, "mae_vs_zero_n": 4}
+    assert S._errors([row]).split("\n")[2] == (
+        "| synthetic, none | Ridge | 5 | P3 with ADWIN | 4 | 0.125000 (0.250000) | 0.375000 (0.500000) | "
+        "0.6250 (0.7500) | 0.8750 (1.0000) |")
+    counts = ["n_runs_used", "n_runs_expected", "n_requests_sum", "n_blocked_W_NO_NEW_LABELS_sum", "n_attempts_sum",
+              "n_failed_sum", "n_deployed_sum"]
+    row = {**key, **{n: k for k, n in enumerate(counts, 11)}, "charged_s_mean_per_run": 0.5}
+    assert S._updates([row]).split("\n")[2] == (
+        "| synthetic, none | Ridge | 5 | P3 with ADWIN | 11 / 12 | 13 | 14 | 15 | 16 | 17 | 0.500 |")
+    runs = [{**key, "status": "completed", "n_deployed": d, "n_requests": r, "run_wall_s": w}
+            for d, r, w in ((0, 0, 60.0), (0, 2, 90.0), (3, 4, 30.0))]
+    assert "| P3 with ADWIN | 3 | 2 | 1 |" in S._without_deployment([*runs, {**key, "status": "failed"}])
+    assert S._costs(runs).split("\n")[2] == "| synthetic | Ridge | 3 | 30.00 | 60.00 | 90.00 | 3.0 |"
+
+
 class Stop(BaseException):
     """The process ends here."""
 
