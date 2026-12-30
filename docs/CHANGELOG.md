@@ -2,6 +2,11 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3h: clarification of the run storage design; documentation only] — 2026-12-30
+- A-99 clarification, original text unchanged: metrics are added through one pre-finalization extension point, so that a finished folder
+  is never changed; one experiment process per results folder, by an operating-system lock; `ground_truth_sha256` covers the exact
+  `ground_truth.json` bytes and is provenance. DECISION_LOG; DATA_SCHEMA §9.13. No code, test or configuration change.
+
 ## [Phase 3 M3g: zero and training-window-mean reference forecasts; documentation close-out] — 2026-12-29
 ### Code
 - `e52a206`: `models/forecaster.py` (`FittedModel.train_mean`, the exact mean of the training targets, fixed at the fit and not part of

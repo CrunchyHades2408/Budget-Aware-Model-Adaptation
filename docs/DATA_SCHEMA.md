@@ -524,6 +524,13 @@ One finished run is one write-once folder `results/<run_id>/`, outside Git. Run 
   its final name. An existing folder is never changed or replaced.
 * **Failed runs.** A run that stops with an error keeps no tables and no metrics (A-88). Its folder holds only `config.json` and a
   manifest with `status = failed` and the error. A leftover temporary folder is never a run.
+* **Order of writing (A-99 clarification, 2026-12-30).** (1) `config.json`; (2) the run itself; (3) all tables, and `ground_truth_ref.json`
+  for a synthetic run; (4) every file is read back and compared with its hash, and the tables are checked against each other; (5) the
+  extension point; (6) every file is read back again; (7) `manifest.json`; (8) the rename to the final name.
+* **Extension point (A-99 clarification).** Step 5 is the only way to add a file after the tables. It is called once, for completed runs
+  only. It receives a read-only view of the stored tables and of `config.json`, no path and no ground truth, and returns JSON objects by
+  file name. Only `metrics.json` is permitted. The storage code writes it, never over an existing file. If step 5 or 6 fails, there is no
+  final folder. M3h leaves the point unused; M3i uses it for §9.13.10. A finished folder is never changed.
 
 #### 9.13.1 `predictions.parquet`, schema version 2
 
@@ -650,7 +657,7 @@ the exact bytes of this file is the configuration hash; its first 8 characters e
 | `data` | real: build ID, SHA-256 of `features.csv` and `partitions.json`; synthetic: generator configuration hash; both: `source_sha256` of the stream and the covered period |
 | `key` | stream, data kind, family, policy, detector (P3 only), delay, profile, model seed: the entry in the run matrix |
 | `environment` | `experiment_environment()`: numerical environment (A-40), package versions, threads, CPU |
-| `load` | number of concurrent experiment processes, at start and end |
+| `load` | number of concurrent experiment processes, at start and end, and how it is known. M3h: 1 and 1, `method = exclusive_lock`, because an operating-system lock admits one process per results folder (A-99 clarification) |
 | `files` | for every other file: name, bytes, SHA-256, and for tables schema name, version, rows, Parquet variant and deterministic digest |
 | `error` | failed runs only: session, step and message |
 
@@ -685,7 +692,8 @@ Definitions: EXPERIMENTAL_PROTOCOL §3.1. Blocks:
 
 `schema_version`; `stream_id`; `scenario`; `generation_seed`; `generator_config_sha256`; `ground_truth_sha256` (SHA-256 of the canonical
 JSON of the drift metadata); `change_points` (session indices, an empty list without drift). It is written after the run has
-finished. Neither the runner nor a policy reads ground truth. Real runs do not have this file.
+finished. *Clarified 2026-12-30 (A-99 clarification):* the hash covers the exact `ground_truth.json` bytes that `synthetic/io.py`
+`serialise` produces. It is provenance; the other fields are deterministic. Neither the runner nor a policy reads ground truth. Real runs do not have this file.
 
 #### 9.13.12 `results/index.csv`
 
