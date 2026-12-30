@@ -651,7 +651,7 @@ cost: run tree families on 20 seeds, use fewer synthetic scenarios for GB, or us
 once, each pinned to one thread, and record machine load at run start and end. Timing-sensitive runs (budget
 sweeps) run alone.
 
-### 4.1 Run matrix of the Phase 3 pilot [APPROVED A-50, A-53, A-101, A-102; not executed (M3j)]
+### 4.1 Run matrix of the Phase 3 pilot [APPROVED A-50, A-53, A-101, A-102; execution authorized 2026-12-31 (M3j)]
 
 Source: `configs/experiments/phase3_pilot.yaml`, unchanged. One run is one stream, one model family, one policy configuration, one delay
 and one model seed.
@@ -689,6 +689,9 @@ configuration and 360 per delay.
 * **Reproducibility (A-49):** repeating a run in an equivalent environment gives byte-identical deterministic content; measured times
   differ. Repeats serve verification only, are stored as runs of their own and are **not** part of the 720. Which runs are
   repeated is fixed in the authorization of M3j, before any result is seen.
+  *(2026-12-31, before the first run; execution note to A-49 and A-102:)* 80 runs, `phase3_pilot_repeat`: every family, policy
+  configuration and delay once per data kind, on ICICIBANK (40), on `concept_abrupt_medium` with seed 1000 (20) and on the smoke-check
+  stream (20). Compared are status, all deterministic table contents and all metrics except times. A difference is reported, not hidden.
 * **Completeness:** before execution the generated run list must have exactly 720 different entries with the partial sums above. After it, every
   entry is accounted for as completed or failed.
 * **Duration:** about 1.5 to 2 hours for one pass in one process. This is an **estimate** extrapolated from the INFY runs of the M3f

@@ -22,7 +22,14 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 * **Blocked or open verification tasks:** DECISION_LOG §5 (V-01–V-04 NSE validation, corporate actions, holiday
   list; V-05 Yahoo on Windows; V-10 Windows install; …).
 
-## Next gate (2026-12-30, M3h accepted)
+## Next gate (2026-12-31, M3i accepted)
+
+M3i (metrics and comparison tables, `05bfcd8`) passed the Windows acceptance on 2026-12-31: log
+`windows_validation_m3i_05bfcd8_20261231T005114.log`, SHA-256 `05979411c82736a29dcc0419d72e5ccf43b863b23846904abdda1998e96e7e4c`
+(`ALL CHECKS PASSED`; 2,586 tests collected, 2,583 passed, 3 skipped, 0 failed). The user authorized the rest of Phase 3, M3j and M3k, as
+one continuous phase with one review at the end. **Phase 3 is not complete.**
+
+## Earlier next gate (2026-12-30, M3h accepted)
 
 M3a (streams and label gate), M3b (prediction table), M3c (four forecasting models), M3d (run loop, permissive budget
 manager, decision log, P0), M3e (P1, P2 and model updates), M3f (P3), M3g (reference forecasts) and M3h (run storage) are
@@ -71,8 +78,8 @@ only. M3d itself contains no model update, run folder, manifest, metrics or pers
 | M3f | One drift-detector baseline (P3) supporting ADWIN and Page–Hinkley, without selection (A-92 amendment, A-93–A-96); **COMPLETE** (implementation and Windows acceptance), accepted 2026-12-27, `8fe8b73`; no deployment in the real INFY runs |
 | M3g | Zero and training-window-mean reference forecasts with prediction schema version 2 (A-45, A-85, A-97; formerly "M4"); **COMPLETE** (implementation and Windows acceptance), accepted 2026-12-29, `e52a206` |
 | M3h | Run storage: run folders, manifest, run index, the remaining table schemas, Parquet variant `zstd3` in the code (A-98, A-99); **COMPLETE** (implementation and Windows acceptance), accepted 2026-12-30, `31f1177` |
-| M3i | Metrics and first comparison tables, calculated from stored runs (A-100, A-99 and their clarifications of 2026-12-30); specification approved, not implemented; next |
-| M3j | Validation-only pilot, 720 runs (A-50, A-53, A-101, A-102); not started; after M3i |
+| M3i | Metrics and first comparison tables, calculated from stored runs (A-100, A-99 and their clarifications of 2026-12-30); **COMPLETE** (implementation and Windows acceptance 2026-12-31), `05bfcd8` |
+| M3j | Validation-only pilot, 720 runs (A-50, A-53, A-101, A-102); authorized 2026-12-31; in progress |
 | M3k | Phase 3 report, acceptance gate and status change; not started; last |
 
 **Approved Phase 3 deliverables and their milestones.** None is dropped. One is moved out of Phase 3 by a dated amendment.

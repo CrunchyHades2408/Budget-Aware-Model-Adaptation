@@ -798,17 +798,20 @@ stays in the run manifest, because it may contain commas.
 The last two say that they are means of per-run values. They have no sum, and no pooled median or percentile over sessions is
 calculated. `n_failed_sum` means failed fits; `n_runs_failed` means failed runs. Sums cover the runs used, not excluded or failed ones.
 
-#### 9.13.14 Generations of comparison tables [APPROVED, A-99 clarification on comparison tables, 2026-12-30; not implemented (M3i)]
+#### 9.13.14 Generations of comparison tables [APPROVED, A-99 clarification on comparison tables, 2026-12-30; implemented (M3i, `05bfcd8`)]
 
 **Layout**
 
     results/aggregates/<experiment_id>/
         CURRENT.json                      the active generation; the only file that is ever replaced
+        planned_runs.json                 pilot only (M3j): the expected matrix, written once before the first run
         records/                          write-once experiment records (§9.13.15)
         <complete generation ID, 64 characters>/       one immutable folder per generation
             expected_matrix.json   environment.json
             run_metrics.csv   model_comparison.csv   policy_comparison.csv
             manifest.json
+
+`planned_runs.json` has the form of `expected_matrix.json`. A pilot can only be continued with exactly the same plan, commit included.
 
 `environment.json` is the ordered list of the experiment records used. The run index already ignores `aggregates/`.
 
@@ -959,7 +962,7 @@ this was done with the same code and builder environment or with others, naming 
 
 No function deletes, changes or renames a finished generation.
 
-#### 9.13.15 Experiment records [APPROVED, A-99 clarification on comparison tables, 2026-12-30; not implemented (M3i)]
+#### 9.13.15 Experiment records [APPROVED, A-99 clarification on comparison tables, 2026-12-30; implemented (M3i, `05bfcd8`)]
 
 One record at the beginning and one at the end of every session of an experiment, write-once, canonical JSON:
 `aggregates/<experiment_id>/records/<number>_<start or end>.json`. They are added next to the run manifests, which do not change. Which differences are material:

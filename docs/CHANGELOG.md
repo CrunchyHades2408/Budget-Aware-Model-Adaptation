@@ -2,6 +2,14 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3i accepted; M3j authorized; documentation before the pilot] — 2026-12-31
+- `05bfcd8` (M3i): `evaluation/metrics.py`, `reporting/environment.py`, `reporting/aggregates.py`, `reporting/generations.py`; 331 new
+  tests; no existing file changed. Windows acceptance: 2,586 collected, 2,583 passed, 3 skipped, 0 failed; all accepted digests
+  reproduced; 94 runs, 3,069 metric values and 11,966 table cells agree with an independent recalculation; 109 of 109 deliberate breaks
+  caught. The first run of the acceptance failed because of an error in the check script; both logs are kept.
+- Written before the first pilot run: which 80 runs are repeated (EXPERIMENTAL_PROTOCOL §4.1); `planned_runs.json` (DATA_SCHEMA §9.13.14).
+- DECISION_LOG: implementation note to A-97, A-99 and A-100; execution note to A-49 and A-102. No decision text changed. PHASE_STATUS.
+
 ## [Phase 3 M3i: clarification of metrics and comparison tables; documentation only] — 2026-12-30
 - A-100 clarification: exact meaning of requests, sources and formulas of every metric, matching of runs, environment rules, aggregation,
   cohorts, and what a policy comparison may say. No metric added or removed.
