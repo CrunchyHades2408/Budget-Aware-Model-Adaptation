@@ -198,7 +198,7 @@ Phase 1 snapshot (download and build IDs, SHA-256 of every raw file and build ou
 | 0 — Research design and feasibility | **Complete** (2026-12-18) |
 | 1 — Financial data acquisition and preprocessing | **Complete and signed off** (2026-12-19, decision A-33) |
 | 2 — Synthetic drift simulation and delayed feedback | **Complete and signed off** (2026-12-20, decision A-41) — merged into `main` (PR #1, merge `b59dedd`); Windows and Linux 236 passed, 2 skipped |
-| 3 — Forecasting models and adaptation baselines | **In progress** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; milestones M3a–M3g complete; run storage (M3h), metrics (M3i), validation pilot (M3j) and report (M3k) not started ([`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md)) |
+| 3 — Forecasting models and adaptation baselines | **In progress** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; milestones M3a–M3h complete; metrics (M3i), validation pilot (M3j) and report (M3k) not implemented ([`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md)) |
 | 4 — BAAP-v1 algorithm and budget enforcement | Not started |
 | 5 — Experiments, comparison and evaluation | Not started |
 | 6 — Research-engine integration, validation and reproducibility audit | Not started |
@@ -232,7 +232,7 @@ partitions with an evaluation mask; reports and diagnostics; a standalone NSE va
   OS-independent build IDs (A-38).
 * **Phase 3** (in progress, A-42): forecasting models (linear, Ridge, random forest, gradient boosting) and the four
   adaptation baselines under test-then-train evaluation, with the budget-manager interface (permissive) and a
-  validation-only pilot (A-50). Open: run storage, metrics, pilot, report (M3h–M3k, A-97).
+  validation-only pilot (A-50). Open: metrics, pilot, report (M3i–M3k, A-97).
 * **Phase 4:** BAAP-v1 and hard budget enforcement (update count and cumulative retraining time).
 * **Phase 5:** tuning-grid runner and selection on validation data (A-44 amendment); experiments on synthetic and real streams; accuracy, cost and compliance comparison.
 * **Phase 6:** integration, validation and reproducibility audit.
@@ -253,8 +253,8 @@ A-89–A-92 (periodic and error-threshold baselines, model-update lifecycle, unk
 implemented in M3e), A-93–A-96 with an amendment of A-92 (drift-detector baseline with
 ADWIN or Page–Hinkley; implemented in M3f; no detector selected, and no model update occurred in its real-data check).
 Phase 3 close-out decisions (2026-12-28): A-97 (reference forecasts in Phase 3, implemented in M3g, report
-`docs/PHASE_3_M3G_ACCEPTANCE_REPORT.md`; milestone names M3g–M3k); not implemented: A-98
-(Parquet variant `zstd3`), A-99 (run storage), A-100 (metrics), A-101 (both P3 settings in the pilot), A-102 (720-run pilot) and
+`docs/PHASE_3_M3G_ACCEPTANCE_REPORT.md`; milestone names M3g–M3k), A-98 (Parquet variant `zstd3`) and A-99
+(run storage), both implemented in M3h, report `docs/PHASE_3_M3H_ACCEPTANCE_REPORT.md`; not implemented: A-100 (metrics; also `metrics.json` of A-99), A-101 (both P3 settings in the pilot), A-102 (720-run pilot) and
 an amendment of A-44 (tuning-grid runner in Phase 5).
 
 ## 13. Known data limitations and reproducibility notes

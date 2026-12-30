@@ -140,9 +140,9 @@ rows in their future release order.
 
 Code: `src/budget_adaptation/persistence/tables.py` (typed Parquet tables) and `persistence/jsonio.py` (canonical
 JSON); the M2.4 determinism probe is `persistence/determinism.py` (§9.8) and the general table comparator is
-`persistence/compare.py` (§9.9). Two run-table schemas are in `persistence/schemas.py`: `predictions` (§9.10) and
+`persistence/compare.py` (§9.9). The run-table schemas are in `persistence/schemas.py`: `predictions` (§9.10) and
 `decisions` (version 1 §9.11, version 2 §9.12); run directories and the other run
-schemas are specified in §9.13 (A-99) and not implemented. The approved Parquet variant is `zstd3` (§9.5, A-98).
+schemas are specified in §9.13 (A-99) and implemented in M3h, except the metrics (M3i). The approved Parquet variant is `zstd3` (§9.5, A-98).
 
 ### 9.1 Canonical JSON (`jsonio`)
 
@@ -218,9 +218,9 @@ digest depends on the compression variant.
   rows, and the reader accepts zero or one row group when there are no rows.
 * Variants: `zstd3` (`compression "zstd"`, level 3) and `none` (uncompressed), both fully supported and tested.
   **Approved for run tables: `zstd3`** (A-98, 2026-12-28), by the A-57 rule: zstd3 if it passes on both platforms, else
-  uncompressed, CSV only if neither passes. It passed on both, so no CSV fallback exists. *State of the code:*
-  `SELECTED_PARQUET_VARIANT` is still `None`, and a call without an explicit `variant` raises `VariantSelectionPending`; both
-  change in M3h. The approval covers PyArrow 26.0.1 with the options above. Another version or option needs a new probe run
+  uncompressed, CSV only if neither passes. It passed on both, so no CSV fallback exists. *State of the code
+  (since M3h, `31f1177`):* `SELECTED_PARQUET_VARIANT` is `zstd3`, and a call without an explicit `variant` uses it. Without a
+  selection such a call would raise `VariantSelectionPending`. The approval covers PyArrow 26.0.1 with the options above. Another version or option needs a new probe run
   and approval.
 * Footer facts for audits: `footer_summary()` (`created_by`, key-value metadata, rows, row groups, per-column
   compression, encodings, statistics).
@@ -243,7 +243,7 @@ unthreaded `read_table` did not abort in 20 runs each. The module therefore neve
 `write_table(path, …)` and `write_json_once(path, …)` build the bytes fully in memory and then call
 `utils.io.write_once_bytes` (exclusive create, fsync, parent folders created; `WriteOnceError` if the file exists).
 An I/O error during the write itself could leave a partial file; atomic temporary-file-plus-rename belongs to the
-run directories (M6).
+run directories (formerly "M6"; implemented in M3h, §9.13).
 
 ### 9.8 Parquet determinism probe (M2.4; A-65–A-72)
 
@@ -415,7 +415,7 @@ The reason is decided by position (`target_idx` ≥ `stage_end`), never by looki
   return value of `finish()`. Every forecast and its release are checked against the stream and the timing rule, and
   the set of origins against the forecastable origins. Private labels are not reread and the tracker is not changed.
 * **Rules between columns** are checked when the table is built. A reader checks types and nulls only (§9.6).
-* **Writing** uses `tables.write_table` with an explicit variant until M3h sets the approved one (A-98).
+* **Writing** uses the approved variant (A-98) since M3h. A stored run holds version 2 (§9.13.1).
 * **Not in version 1:** the reference forecasts of A-45 (version 2, implemented in M3g, §9.13.1; a run returns version 2) and model-training metadata (A-86; `models`,
   §9.13.3).
 
@@ -456,8 +456,8 @@ the stage in session order, also for sessions without a forecast. `PREDICTIONS` 
 * **Checks.** The builder runs after `finish()`. It refuses rows that miss, repeat or reorder a session, that contradict
   the stream or the finished prediction table, that use an unknown code or a code with the wrong decision, or that change
   the model version without a `RETRAIN` decision. A reader checks types and nulls only (§9.6).
-* **Writing** uses `tables.write_table` with an explicit variant until M3h sets the approved one (A-98). The M3d runner returns the
-  columns in memory and writes nothing.
+* **Writing** uses the approved variant (A-98) since M3h. The runner returns the columns in memory and writes nothing;
+  `experiments/storage.py` stores them (§9.13).
 * **Not in version 1:** the supporting values of a decision (ADAPTATION_POLICY_DESIGN §4). P0 has none; P1 and P2 use
   version 2 (§9.12).
 
@@ -494,11 +494,15 @@ Version 2 has the 15 columns of version 1, identical and in the same order, foll
   and the finished prediction table, and a value in a column that does not apply is refused.
 * **Reproducibility.** The four columns are deterministic: byte-identical in an equivalent environment, the averages within
   A-40 between different ones, the two counts exact (A-49).
-* **Writing** needs an explicit Parquet variant. A run writes nothing.
+* **Writing** as in version 1 (§9.11).
 
-### 9.13 Files of one run [APPROVED A-99, 2026-12-28; **no file is written yet**: columns of §9.13.1 implemented in M3g, §9.13.10 and §9.13.13 in M3i, the rest in M3h]
+### 9.13 Files of one run [APPROVED A-99, 2026-12-28; **implemented in M3h** (2026-12-30, `31f1177`), the columns of §9.13.1 in M3g; **not implemented**: §9.13.10 and §9.13.13 (M3i)]
 
 One finished run is one write-once folder `results/<run_id>/`, outside Git. Run ID: EXPERIMENTAL_PROTOCOL §8.
+
+*Implemented in M3h (2026-12-30, `31f1177`):* folder, lock, manifest, reader and index in `persistence/runs.py`; schemas in
+`persistence/schemas.py`; `run_and_store`, `config.json`, the tables and the checks between them in `experiments/storage.py`. Report:
+PHASE_3_M3H_ACCEPTANCE_REPORT.
 
 | File | Purpose | Kind |
 |---|---|---|
@@ -548,7 +552,7 @@ makes its first forecast. It uses the released training rows of that model and n
 *Implemented in M3g (2026-12-29, `e52a206`):* schema `persistence/schemas.py` `PREDICTIONS_V2`; columns built by
 `streams/predictions.py` `prediction_table_columns_v2(gate, references)`, which applies the checks of version 1 and refuses references
 that do not match the model forecasts in origin and version, a zero forecast other than 0.0, and a mean that is not finite or changes
-within one model version. The table is built in memory; writing it belongs to M3h.
+within one model version. The table is built in memory; it is written by M3h.
 
 #### 9.13.2 `decisions.parquet`
 

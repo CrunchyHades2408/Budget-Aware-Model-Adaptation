@@ -10,9 +10,31 @@ important (notably the PyArrow read-exit regression check, DATA_SCHEMA §9.6). D
 reported, not hidden.
 
 **Documentation change (2026-12-28, A-97–A-102, A-44 amendment):** no code, test or configuration changed, so no test was run. The
-M3f results below describe the code of that date. The tests that assert `SELECTED_PARQUET_VARIANT is None` change with M3h.
+M3f results below describe the code of that date. The tests that asserted `SELECTED_PARQUET_VARIANT is None` were changed with M3h.
 
-**Phase 3 status (2026-12-29, M3g accepted):** 2,088 tests. Official acceptance run on Windows (`.venv-p3`),
+**Phase 3 status (2026-12-30, M3h accepted):** 2,255 tests collected. Official acceptance run on Windows (`.venv-p3`),
+2026-12-30 17:44–19:36 IST, result `ALL CHECKS PASSED` (70 checks), exit code 0, at commit
+`31f117750d02ae5b2568e540c5d363e49d7b14a9`. Full record with commands, environment and all hashes: PHASE_3_M3H_ACCEPTANCE_REPORT.
+
+| | |
+|---|---|
+| Log | `windows_validation_m3h_31f1177_20261230T174451.log`, SHA-256 `2fcb347b4c111f7847f5f7ad3a5f731188bc220c2e0f42137d88e8ac2a84475a` |
+| Script | `phase3_m3h_windows_validate.ps1`, SHA-256 `d99c72100c5b97af60de1c04e1acaca0273728086652656a57e6345eaa5d032b` |
+
+| Check | Result |
+|---|---|
+| M3h tests | 167 collected, 167 passed |
+| Full suite | 2,255 collected: 2,252 passed, 3 skipped, 0 failed, 0 errors; same 3 skips as below |
+| Accepted M3e and M3f INFY scripts and M3g reference check, unchanged | 80 configurations, 160 runs: identical to the accepted logs |
+| Stored runs | 80 INFY, 5 synthetic (development seed) and 1 failed run; digests of all six tables equal to those of another process; all 86 intact when read by a third process |
+| Lock | a second writing process was refused |
+| Deliberate breaks, one at a time in a scratch copy | 67 of 67 caught |
+
+The build of record, the M2.4, P4-1 and P4-2 evidence, every earlier log, the lock file and every other branch, tag and remote
+reference were unchanged. **Limitation:** INFY only on real data; no P3 run on real data had a successful deployment. No metric was
+calculated and no performance claim is made.
+
+**Earlier Phase 3 status (2026-12-29, M3g accepted):** 2,088 tests. Official acceptance run on Windows (`.venv-p3`),
 2026-12-29 16:25–18:47 IST, result `ALL CHECKS PASSED`, exit code 0, at commit
 `e52a206e89038d3fff423db0740467e076378af3`. Full record with commands, environment and all hashes: PHASE_3_M3G_ACCEPTANCE_REPORT.
 
@@ -326,10 +348,13 @@ Mechanics tests use a 100,000-step calibration sample for speed; the R² accurac
 (500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
 | `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |
 
-## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d, M3e, M3f, M3g)
+## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d, M3e, M3f, M3g, M3h)
 
 | File | Tests | Covers |
 |---|---|---|
+| `tests/unit/test_run_tables.py` | 13 | M3h table schemas and values: models, budget events, timings, timeline (one alarm per model, every request), null values, configuration of every policy |
+| `tests/unit/test_run_storage.py` | 67 | M3h run folders: run ID, OneDrive and path length refused, lock between processes and after a killed process, write once, manifest last, repeated rename, every kind of damage refused by reader and index, extension point (only `metrics.json`, once, only with tables, no change of other files) |
+| `tests/integration/test_stored_runs.py` | 87 | M3h complete runs of P0–P3, four families, real-like and synthetic streams: stored equals calculated; no influence on the run; repeat in a second process; failed and interrupted runs; contradictions between tables; ground truth not read before the end; no local path, no final-test value |
 | `tests/unit/test_reference_forecasts.py` | 43 | M3g schema and values: version 2 is version 1 plus two columns; the exact mean; the mean is outside the fingerprint and the measured fit; invalid targets and too few labels refused; references with wrong origins, versions or values refused |
 | `tests/integration/test_reference_forecasts.py` | 93 | M3g in complete runs of P0–P3, four families, four delays, real-like and synthetic streams: both references recalculated from the private labels; change only at a deployment; failed and refused updates; the same scored origins in every run; no influence on any decision; errors put in on purpose (unreleased label, wrong window, wrong snapshot, shifted origin, invalid value, influence on policy or budget) are noticed |
 | `tests/unit/test_drift_detector.py` | 54 | M3f wrapper and descriptor: every River constructor parameter explicit, with its exact type; alarm and no alarm at the preliminary settings, rising and falling errors; the same answers as a bare River detector; River loaded with the first detector only; exact descriptor bytes, hashes, equivalent and different descriptors, separate process |

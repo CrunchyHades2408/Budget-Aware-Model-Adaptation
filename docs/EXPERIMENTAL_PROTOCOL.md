@@ -3,7 +3,7 @@
 **Status:** Phase 0 proposal **[PROPOSED]**, built on confirmed requirements (spec §5–§6, §9, §11). The five-strategy
 core comparison is **APPROVED** (DECISION_LOG A-18). The detector instantiation is **APPROVED** (A-23). Periods follow
 the approved 2015+ range (A-12) and the approved D-10 partitions (A-21). Phase 3 metrics (§3.1), the pilot run matrix (§4.1) and run storage (§8) are **APPROVED**
-(A-99, A-100, A-102; 2026-12-28), not implemented.
+(A-99, A-100, A-102; 2026-12-28). Run storage is implemented (M3h, 2026-12-30); metrics and pilot are not.
 **Notation:** RESEARCH_FORMULATION.md §3. Policy details: ADAPTATION_POLICY_DESIGN.md. Budgets:
 BUDGET_MANAGER_DESIGN.md.
 
@@ -380,7 +380,7 @@ A-40 tolerances, not by bytes.
 
 *Reference forecasts (2026-12-24, A-85):* `predictions` schema version 1 does not contain them. They stay required
 (A-45) and are added with schema version 2 in M3g (formerly "M4", A-97). *Implemented 2026-12-29 (`e52a206`):* a run returns
-version 2 in memory; the file itself belongs to M3h.
+version 2 in memory; the file is written since M3h.
 
 *Decision log (2026-12-25, A-88):* `decisions` schema version 1 (DATA_SCHEMA §9.11) has one row per session of the stage,
 also for sessions without a forecast. It holds the decision, the reason code, the model version before and after, the
@@ -392,6 +392,9 @@ supporting values of the decision. P0 keeps version 1. P3 uses version 2 with `n
 
 *Implementation status (2026-12-27, after M3f):* the runner returns both tables, the deployed models, the budget state and
 the budget events in memory. No run ID, run directory or file of the table above is produced yet.
+
+*Implementation status (2026-12-30, after M3h, `31f1177`):* `run_and_store` (`experiments/storage.py`) writes every file of the table above
+except `metrics.json` (M3i). `results/index.csv` is rebuilt from the manifests. Aggregates and figures do not exist yet.
 
 Experiment-level outputs, all written by the engine (`reporting` module; spec §10.4):
 

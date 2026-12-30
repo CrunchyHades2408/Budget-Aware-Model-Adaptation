@@ -2,6 +2,26 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3h: run storage and manifest; documentation close-out] — 2026-12-30
+### Code
+- `31f1177`: `persistence/runs.py` (new: results folder with an exclusive lock, run ID, write-once files, manifest, verified reader, run
+  index, extension point); `experiments/storage.py` (new: `run_and_store`, `config.json`, tables, checks between the stored tables);
+  `persistence/schemas.py` (`MODELS`, `BUDGET_EVENTS`, `TIMINGS`, `EVENTS`); `persistence/tables.py` (`SELECTED_PARQUET_VARIANT` is
+  `zstd3`, A-98).
+- Unchanged: run loop, model-update lifecycle, models, streams, policies, drift detectors, budget manager, configuration, dependencies.
+### Tests
+- 167 new tests (80 unit, 87 integration); in eight existing test files only the assertions that no variant is selected changed; no test
+  was removed. Windows acceptance: 2,255 collected, 2,252 passed, 3 skipped, 0 failed; 70 of 70 checks; the accepted M3e, M3f and M3g
+  checks, unchanged, gave the accepted digests; 80 INFY, 5 synthetic and 1 failed run stored and read again; 67 of 67 deliberate breaks
+  caught. Log and hashes: PHASE_3_M3H_ACCEPTANCE_REPORT.
+- **Limitation:** INFY only on real data; no P3 run on real data had a successful deployment. No metric was calculated.
+### Decisions
+- None new. Implementation note to A-97, A-98 and A-99; their texts are unchanged.
+### Docs
+- PHASE_3_M3H_ACCEPTANCE_REPORT (new); TESTING (status, §7); PHASE_STATUS (M3h complete; M3i–M3k not implemented); DECISION_LOG;
+  DATA_SCHEMA §9, §9.5, §9.7, §9.10–§9.13; EXPERIMENTAL_PROTOCOL (status, §8); SOFTWARE_ARCHITECTURE §3, §4, §11; README. The
+  specification stays v1.24: only its status and the close-out plan change, because no decision was added.
+
 ## [Phase 3 M3h: clarification of the run storage design; documentation only] — 2026-12-30
 - A-99 clarification, original text unchanged: metrics are added through one pre-finalization extension point, so that a finished folder
   is never changed; one experiment process per results folder, by an operating-system lock; `ground_truth_sha256` covers the exact
