@@ -379,7 +379,8 @@ A-40 tolerances, not by bytes.
 | `events.parquet` | derived by the engine from decisions and budget events: drift alarms (`kind = detected`), triggers, fit attempts, deployments, rejections, blocks. One row per event, for timelines |
 
 *Reference forecasts (2026-12-24, A-85):* `predictions` schema version 1 does not contain them. They stay required
-(A-45) and are added with schema version 2 in M3g (formerly "M4", A-97).
+(A-45) and are added with schema version 2 in M3g (formerly "M4", A-97). *Implemented 2026-12-29 (`e52a206`):* a run returns
+version 2 in memory; the file itself belongs to M3h.
 
 *Decision log (2026-12-25, A-88):* `decisions` schema version 1 (DATA_SCHEMA §9.11) has one row per session of the stage,
 also for sessions without a forecast. It holds the decision, the reason code, the model version before and after, the

@@ -346,6 +346,10 @@ version 1 (DATA_SCHEMA §9.10) does not contain them.
 *Exact definition (2026-12-28, A-99, A-100):* the mean is `math.fsum(y) / n` over the training rows of the deployed model, fixed at its
 fit; it is first used with that model's first forecast. Columns: DATA_SCHEMA §9.13.1. Evaluation: EXPERIMENTAL_PROTOCOL §3.1.
 
+*Implemented and accepted (M3g, 2026-12-29, `e52a206`):* `models/forecaster.py` `FittedModel.train_mean`; noted by `experiments/runner.py`
+right after each model forecast. The mean belongs to the deployed model of its own run, so it differs between policies after their first
+update and between delays. Report: PHASE_3_M3G_ACCEPTANCE_REPORT.
+
 ## 9. Model-selection safeguards
 
 * No choice may use test-period data, including feature choices, W and thresholds (spec §6.2–6.3).

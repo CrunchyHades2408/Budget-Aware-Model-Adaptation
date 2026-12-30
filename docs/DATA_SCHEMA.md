@@ -416,7 +416,7 @@ The reason is decided by position (`target_idx` ≥ `stage_end`), never by looki
   the set of origins against the forecastable origins. Private labels are not reread and the tracker is not changed.
 * **Rules between columns** are checked when the table is built. A reader checks types and nulls only (§9.6).
 * **Writing** uses `tables.write_table` with an explicit variant until M3h sets the approved one (A-98).
-* **Not in version 1:** the reference forecasts of A-45 (version 2, M3g, §9.13.1) and model-training metadata (A-86; `models`,
+* **Not in version 1:** the reference forecasts of A-45 (version 2, implemented in M3g, §9.13.1; a run returns version 2) and model-training metadata (A-86; `models`,
   §9.13.3).
 
 **Input to these tables (M3a, A-81).** `streams.load_real_streams(build_dir, symbols)` hashes `features.csv` and
@@ -496,7 +496,7 @@ Version 2 has the 15 columns of version 1, identical and in the same order, foll
   A-40 between different ones, the two counts exact (A-49).
 * **Writing** needs an explicit Parquet variant. A run writes nothing.
 
-### 9.13 Files of one run [APPROVED A-99, 2026-12-28; **not implemented**: §9.13.1 in M3g, §9.13.10 and §9.13.13 in M3i, the rest in M3h]
+### 9.13 Files of one run [APPROVED A-99, 2026-12-28; **no file is written yet**: columns of §9.13.1 implemented in M3g, §9.13.10 and §9.13.13 in M3i, the rest in M3h]
 
 One finished run is one write-once folder `results/<run_id>/`, outside Git. Run ID: EXPERIMENTAL_PROTOCOL §8.
 
@@ -537,6 +537,11 @@ The 19 columns of version 1 (§9.10), unchanged and in the same order, followed 
 Both exist for exactly the origins with a model forecast, also where the label is unavailable. The mean changes only when a new model
 makes its first forecast. It uses the released training rows of that model and nothing else. No policy sees either column
 (A-45). Their errors follow from `y_true` and are not stored.
+
+*Implemented in M3g (2026-12-29, `e52a206`):* schema `persistence/schemas.py` `PREDICTIONS_V2`; columns built by
+`streams/predictions.py` `prediction_table_columns_v2(gate, references)`, which applies the checks of version 1 and refuses references
+that do not match the model forecasts in origin and version, a zero forecast other than 0.0, and a mean that is not finite or changes
+within one model version. The table is built in memory; writing it belongs to M3h.
 
 #### 9.13.2 `decisions.parquet`
 

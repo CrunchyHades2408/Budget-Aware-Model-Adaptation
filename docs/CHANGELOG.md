@@ -2,6 +2,28 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3g: zero and training-window-mean reference forecasts; documentation close-out] — 2026-12-29
+### Code
+- `e52a206`: `models/forecaster.py` (`FittedModel.train_mean`, the exact mean of the training targets, fixed at the fit and not part of
+  the fingerprint); `experiments/runner.py` (both references noted right after each model forecast, before any feedback);
+  `streams/predictions.py` (`prediction_table_columns_v2` and its checks); `persistence/schemas.py` (`PREDICTIONS_V2`). A run now
+  returns prediction table version 2.
+- Unchanged: policies, budget manager, model-update lifecycle, label gate, version 1 of the table, configuration, dependencies.
+### Tests
+- 136 tests (43 unit, 93 integration); full suite 2,088. Three existing test files read version 2, or compare its version 1 columns
+  with the M3c driver; no test was removed. Windows acceptance: 2,085 passed, 3 skipped, 0 failed; the accepted M3e and M3f INFY
+  scripts, unchanged, gave the accepted digests (48 configurations, 96 runs; 32 configurations, 64 runs); both references correct at
+  all 718 forecast origins and the same 717 scored origins in 80 configurations, identical in a second process; 43 of 43
+  deliberate breaks caught. Log and hashes: PHASE_3_M3G_ACCEPTANCE_REPORT.
+- **Limitation:** no P3 run on real data had a successful deployment, so a change of the mean under P3 is verified with invented data
+  only. No performance was evaluated.
+### Decisions
+- None new. Implementation note to A-45, A-85, A-97 and A-99; their texts are unchanged. No Parquet variant selected in the code.
+### Docs
+- PHASE_3_M3G_ACCEPTANCE_REPORT (new); TESTING (status, §7); PHASE_STATUS (M3g complete; M3h–M3k not started); DECISION_LOG;
+  FORECASTING_MODEL_DESIGN §8; EXPERIMENTAL_PROTOCOL §8; DATA_SCHEMA §9.10, §9.13; SOFTWARE_ARCHITECTURE §4, §5, §10; README. The
+  specification stays v1.24: only its status and the close-out plan change, because no decision was added.
+
 ## [Phase 3 close-out decisions; documentation only] — 2026-12-28
 ### Decisions
 - A-97 (reference forecasts confirmed for Phase 3; the internal milestone "M4" is now M3g; milestones M3g–M3k), A-98 (Parquet variant

@@ -10,10 +10,32 @@ important (notably the PyArrow read-exit regression check, DATA_SCHEMA §9.6). D
 reported, not hidden.
 
 **Documentation change (2026-12-28, A-97–A-102, A-44 amendment):** no code, test or configuration changed, so no test was run. The
-acceptance results below still describe the current code. The tests that assert `SELECTED_PARQUET_VARIANT is None` and prediction schema
-version 1 describe that code correctly and change with M3h and M3g.
+M3f results below describe the code of that date. The tests that assert `SELECTED_PARQUET_VARIANT is None` change with M3h.
 
-**Phase 3 status (2026-12-27, M3f accepted):** 1,952 tests. Official acceptance run on Windows (`.venv-p3`),
+**Phase 3 status (2026-12-29, M3g accepted):** 2,088 tests. Official acceptance run on Windows (`.venv-p3`),
+2026-12-29 16:25–18:47 IST, result `ALL CHECKS PASSED`, exit code 0, at commit
+`e52a206e89038d3fff423db0740467e076378af3`. Full record with commands, environment and all hashes: PHASE_3_M3G_ACCEPTANCE_REPORT.
+
+| | |
+|---|---|
+| Log | `windows_validation_m3g_e52a206_20261229T162516.log`, SHA-256 `b7c7933b1f19c65040336813a4fc30a955e7832a80b1cff134abf9788d00d3cb` |
+| Script | `phase3_m3g_windows_validate_corrected_v2.ps1`, SHA-256 `c8baf275b58e444cec010c13f06c6f70a9c58a824b4e43d7df5ec2e5e0014b14` |
+
+| Check | Result |
+|---|---|
+| M3g tests | 136 passed |
+| Full suite | 2,085 passed, 3 skipped, 0 failed, 0 errors; same 3 skips as below |
+| Accepted M3e INFY script, unchanged (P0, P1, P2) | 48 configurations, 96 runs: models, forecasts, version 1 columns and decisions identical to the accepted log |
+| Accepted M3f INFY script, unchanged (P3, both detectors) | 32 configurations, 64 runs: the same |
+| Reference forecasts, recalculated independently | correct at all 718 forecast origins of all 80 configurations; identical in a second process |
+| Scored origins | the same 717 in every run |
+| Deliberate breaks, one at a time in a scratch copy | 43 of 43 caught |
+
+The build of record, the M2.4, P4-1 and P4-2 evidence, every earlier log, the lock file and every other branch, tag and remote
+reference were unchanged. **Limitation:** none of the P3 runs on real data had a successful deployment. No accuracy or other
+performance figure was calculated and no performance claim is made.
+
+**Earlier Phase 3 status (2026-12-27, M3f accepted):** 1,952 tests. Official acceptance run on Windows (`.venv-p3`),
 2026-12-27 14:48–16:45 IST, result `ALL CHECKS PASSED`, script exit code 0, at commit
 `8fe8b732253c66850c36ec8999633b58fa7dfccd`:
 
@@ -304,10 +326,12 @@ Mechanics tests use a 100,000-step calibration sample for speed; the R² accurac
 (500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
 | `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |
 
-## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d, M3e, M3f)
+## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d, M3e, M3f, M3g)
 
 | File | Tests | Covers |
 |---|---|---|
+| `tests/unit/test_reference_forecasts.py` | 43 | M3g schema and values: version 2 is version 1 plus two columns; the exact mean; the mean is outside the fingerprint and the measured fit; invalid targets and too few labels refused; references with wrong origins, versions or values refused |
+| `tests/integration/test_reference_forecasts.py` | 93 | M3g in complete runs of P0–P3, four families, four delays, real-like and synthetic streams: both references recalculated from the private labels; change only at a deployment; failed and refused updates; the same scored origins in every run; no influence on any decision; errors put in on purpose (unreleased label, wrong window, wrong snapshot, shifted origin, invalid value, influence on policy or budget) are noticed |
 | `tests/unit/test_drift_detector.py` | 54 | M3f wrapper and descriptor: every River constructor parameter explicit, with its exact type; alarm and no alarm at the preliminary settings, rising and falling errors; the same answers as a bare River detector; River loaded with the first detector only; exact descriptor bytes, hashes, equivalent and different descriptors, separate process |
 | `tests/unit/test_policy_drift_detector.py` | 35 | M3f P3: asks from the alarm on; the answer is read after every error; the request outlives River's own reset; further errors still processed; a new model version brings a new detector, no request and a count of 0; old-model and missing feedback ignored; duplicate or reordered feedback refused |
 | `tests/integration/test_drift_updates.py` | 198 | M3f P3 in the run loop, invented returns: both detectors, four families, four delays, against a rule written out separately with bare River detectors and the M3c test driver; refused admission, failed fits and `W_NO_NEW_LABELS` (forced through the gate) leave the alarm pending; last session; `n_errors`; without an alarm the forecasts of P0; repeats, both variants and separate processes |
