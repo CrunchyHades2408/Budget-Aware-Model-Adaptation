@@ -5,6 +5,9 @@ policy required by spec §7.3. It is called **BAAP-v1** (Budget-Aware Adaptation
 No claim of optimality or superiority is made (spec §7.4).
 **Notation:** RESEARCH_FORMULATION.md §3. All windows count *revealed* labels only.
 
+**Update 2027-01-01:** D-09 is **APPROVED** with the starting values of §8 (A-109). **§11 is authoritative for Phase 4** where it differs from
+§3–§8; their text is kept as the record.
+
 ---
 
 ## 1. Design principles
@@ -224,3 +227,25 @@ of the same size (EXPERIMENTAL_PROTOCOL §6), so tuning effort is matched.
 * It does not choose among model families or re-tune hyperparameters at retrain time.
 * It does not reuse old models for recurring concepts. Recurring-context reuse is listed as future work in the
   zeroth-review proposal.
+
+## 11. Phase 4 rules (authoritative; approved 2027-01-01, A-109)
+
+**Implementation status:** see PHASE_STATUS.
+
+| Topic | Rule | Replaces |
+|---|---|---|
+| Reference of the first model | skill ratio of its first 40 revealed observations; fixed afterwards. Its recent window is 41–80 at the first possible decision, at 80 revealed observations, and then always the latest 40 | §3 ("the initial fit uses the same holdout protocol") |
+| Reference of a later model | skill ratio on its acceptance holdout; first decision after 40 newly revealed observations | unchanged |
+| \(\delta_{\text{acc}}\) | exactly 0.01 in Phase 4. {0, 0.02} and other values are Phase 5 validation experiments | §8 grid |
+| Charged time | the fit only; holdout evaluation is measured, not charged | §7 |
+| Timeout | charged its observed time, not \(T^{\text{rem}}\) | §4, §6 |
+| Cooldown | an attempt at s blocks s+1 … s+19; s+20 is eligible. Deployment, rejection, failed fit and timeout are attempts | §5 line 4, made explicit |
+| Blocked request | no attempt: no cooldown starts, and every such session is logged | §7 ("cooldown bounds how often a block is logged") |
+| No newer training label than those of the deployed model | WAIT `W_NO_NEW_LABELS` | not in §4 |
+| Zero denominator | WAIT `W_NO_EVIDENCE` with the cause recorded | not in §3 |
+
+* Missing labels are not revealed observations.
+* Every session has exactly one decision record, also in the cooldown and without a forecast.
+* The detector input stays the standardised error of §3 (S3). P3 keeps raw absolute errors (A-95). The Page–Hinkley settings are unchanged.
+* **Limitation:** with \(n_r=h=40\) the recent window and the holdout are the same 40 labels, not only overlapping ones. This favours
+  acceptance, and the reference of an accepted model is optimistic. Separate windows are a Phase 5 experiment.

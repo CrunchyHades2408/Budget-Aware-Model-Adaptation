@@ -2,6 +2,13 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 M4a: starting state and decisions; documentation only] — 2027-01-01
+- **A-104–A-113:** Phase 4 authorized on the local branch `phase-4-budget-baap` from `42c3467`; J1–J5 and D-06, D-07, D-09 recorded as approved.
+- Corrected with dated notes: Phase 3 is published and merged (PR #2–#4); the repository is public; holdout evaluation is not charged; exact caps;
+  deadline from the start of the fit; compliance without an allowance; ADR-012 implemented.
+- New authoritative sections: BUDGET_MANAGER_DESIGN §11, ADAPTATION_POLICY_DESIGN §11, EXPERIMENTAL_PROTOCOL §3.3. Specification v1.26.
+- No code, test, configuration or evidence changed.
+
 ## [Phase 3 signed off; documentation only] — 2027-01-01
 - **A-103:** Phase 3 COMPLETED, user sign-off 2027-01-01. Accepted HEAD `0470d6c22e5596837f213232f48957596059906a`. No code, test, configuration, dependency,
   result or evidence hash changed; the accepted limitations stay in force.

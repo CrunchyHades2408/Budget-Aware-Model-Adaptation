@@ -64,12 +64,16 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
 
 ## ADR-008: Per-stream budgets with normalised time caps
 * **Status:** Per-stream budgets **Accepted** (user, 2026-12-20; D-05, A-43). The time caps and their values stay Proposed (D-06, Phase 4).
+* **Note 2027-01-01:** the time caps are **Accepted** (D-06, A-106), with exact stream lengths and optional custom budgets.
 * **Decision:** each run has its own K and B. \(B = m \cdot K \cdot \tau_{\text{ref}}\). τ_ref is calibrated once
   per (stream, family, environment) and shared by all policies.
 * **Consequences:** portable experimental meaning across machines. Absolute seconds still recorded.
 
 ## ADR-009: Hard stop via persistent spawn worker
 * **Status:** Proposed (D-07). Linux-verified; **Windows verification required in Phase 4.**
+* **Note 2027-01-01:** **Accepted** (D-07, A-107, A-108, A-111), under the condition that the Windows gate M4b passes. Changed against the
+  decision below: a stopped fit is charged its observed time, not the remaining budget; the worker is restarted only for another
+  admitted candidate. No Windows Job Object is used.
 * **Decision:** admission control (λ = 1.25 × max of last 5 charged times) plus a deadline on a persistent worker
   process; terminate on overrun, charge the remaining budget, restart the worker (overhead not charged).
 * **Alternatives:** admission-only (unbounded overshoot); staged `warm_start` (changes the training procedure);
@@ -77,6 +81,8 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
 
 ## ADR-010: Charged-time definition
 * **Status:** Proposed
+* **Note 2027-01-01:** superseded in one point by A-87 and A-108: candidate evaluation is measured and **not** charged. Charged time is
+  `Pipeline.fit` of a candidate only. In this form **Accepted**.
 * **Decision:** charged = `Pipeline.fit` + candidate-evaluation time, measured inside the worker with
   `perf_counter`. Feature computation, IPC, restarts and monitoring are recorded but not charged.
 
@@ -89,6 +95,7 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
 
 ## ADR-012: Output formats and write-once runs
 * **Status:** **Accepted** (user; formats A-47, 2026-12-20; variant `zstd3` A-98 and run storage A-99, 2026-12-28; not implemented)
+* **Note 2027-01-01:** implemented in M3h (`31f1177`) and M3i (`05bfcd8`), accepted in Phase 3.
 * **Decision:** Parquet for per-step tables, JSON for manifests and metrics, CSV/JSON exports for every report
   table. `results/<run_id>/` is write-once.
 * **Details (2026-12-28):** files and schemas in DATA_SCHEMA §9.13. Measured times are kept apart in `timings.parquet`. No CSV fallback.

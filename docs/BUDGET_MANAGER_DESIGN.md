@@ -6,6 +6,8 @@ Phase 3 and enforcement in Phase 4 (**[CONFIRMED]** sequencing, ADR-004). **Upda
 amended and implemented with the permissive manager (M3d, A-87); enforcement and the open parts of D-06 and D-07 are not.
 **Update 2026-12-27:** P1 and P2 use the interface (M3e, A-90); an unknown cost estimate is passed as `None` (A-91). There
 is still no cost estimate, no limit and no enforcement; D-06 and D-07 stay **PENDING**.
+**Update 2027-01-01:** D-06 and D-07 are **APPROVED** (A-106–A-108, A-111). **§11 is the authoritative rule for Phase 4.** Where §2–§10
+say something else, §11 applies; their text is kept as the record.
 **Evidence:** `phase0_feasibility/d06_fit_time/` and `phase0_feasibility/runtime_enforcement/`.
 
 ---
@@ -23,6 +25,9 @@ The budget manager makes **no** adaptation decisions. Policies ask it for things
 executes.
 
 ## 2. What counts as retraining time (definition) [PROPOSED]
+
+> **Dated note, 2027-01-01 (text below unchanged):** only `Pipeline.fit` of a candidate is charged (A-87, A-108). Holdout
+> evaluation and slicing are measured and **not** charged. See §11.1.
 
 | Interval | Included in charged time \(C\)? | Recorded? |
 |---|---|---|
@@ -58,6 +63,9 @@ total blocked requests.
 ## 4. Budget profiles (D-06) [PROPOSED; calibrated from Phase 0 pilot]
 
 ### 4.1 Count caps K: anchored to periodic schedules on the test stream
+
+> **Dated note, 2027-01-01 (text below unchanged):** K uses the actual length of the stream that is run (A-106). The exact values are in
+> §11.2; the numbers below are approximations of Phase 0.
 Rule: \(K=\text{round}(L_{\text{test}}/P)\), i.e. the number of updates a periodic schedule with period P would
 make on the test stream. With the approved 2015+ window and the approved D-10 partitions (A-21), the real test stream
 (2022-01-01 → 2026-12-17) has ≈ 1,230 sessions (exact count in Phase 1):
@@ -88,6 +96,8 @@ Why normalise instead of using absolute seconds: absolute fit times differ about
 measured in Phase 0 (below), and will differ again on the user's native Windows Python. A budget stated as "m × K
 reference fits" keeps the **same experimental meaning** across machines. Each run still records the absolute \(B\)
 in seconds and \(\tau_{\text{ref}}\), and custom absolute values are allowed (spec §8.4).
+
+> **Dated note, 2027-01-01:** the next formula is superseded. A validation run uses \(K=\text{round}(L_{\text{val}}/P)\) (A-106).
 
 Validation-stream budgets scale with stream length: \(K_{\text{val}} = \text{round}(K \cdot L_{\text{val}}/L_{\text{test}})\)
 (≈ 0.5 ×), with the same \(m\).
@@ -132,6 +142,10 @@ frequency is a reported metric, and \(\lambda\) is a sensitivity parameter.
 
 ## 6. Hard stop (D-07, part 2) [PROPOSED; mechanism tested in Phase 0]
 
+> **Dated note, 2027-01-01 (text below unchanged):** superseded in three points by A-108 (§11.5): the deadline starts at the start
+> of `Pipeline.fit`; a stopped fit is charged its observed time, so C can exceed B by a reported overrun; a worker is restarted only
+> when another candidate has been admitted.
+
 * Each run owns **one persistent worker process** (`multiprocessing`, start method **spawn**, the only one on
   Windows). It is started before the stream begins, so start-up cost is not charged.
 * A fit job (training slice, holdout slice, pipeline spec, seed) is sent over a pipe. The parent waits with
@@ -166,6 +180,9 @@ unreliable); (c) a new subprocess per fit, which puts roughly 0.7 s of start-up 
 
 ## 7. State, exhaustion and failed attempts
 
+> **Dated note, 2027-01-01 (text below unchanged):** every blocked request is logged, once per session (A-109). No duplicate is
+> suppressed.
+
 Per-stream state: `K, B, N_deployed, n_attempts, n_completed, n_failed, n_timeout, n_rejected_candidates,
 n_blocked_count, n_blocked_time, C_charged, last_q_times[], exhausted_count_at, exhausted_time_at`.
 
@@ -189,6 +206,9 @@ kill_overshoot_s, N_after, C_after, U_rem_after, T_rem_after, model_version_befo
 no `run_id` (A-49) and only the columns that exist without enforcement. The rest of this proposal stays open for Phase 4.
 
 ## 9. Compliance report (per run; spec §8.5)
+
+> **Dated note, 2027-01-01 (text below unchanged):** the time limit counts as respected only if no attempt has an overrun. The
+> allowance ε_kill is no longer used; the overrun is reported next to the result (§11.1).
 
 Configured K and B (and m, τ_ref); deployed updates; attempted / completed / failed / timed-out / rejected-candidate
 counts; blocked requests by constraint; cumulative charged seconds; remaining-budget time series; whether each
@@ -313,3 +333,96 @@ class BudgetManager(Protocol):
 Phase 3 ships `PermissiveBudgetManager`: K = ∞, B = ∞, admits everything, runs fits **in-process** but times and
 logs them with the same definitions. Baselines integrate against the protocol from day one. Phase 4 adds
 `EnforcingBudgetManager` (worker process, deadlines, caps), with no change to policy code.
+
+## 11. Phase 4 rules (authoritative; approved 2027-01-01, A-106–A-108, A-110, A-111)
+
+**Implementation status:** see PHASE_STATUS. This section is the specification; it is no statement that a part exists.
+
+### 11.1 Charged time and overrun
+
+| Case | Charge | Recorded basis |
+|---|---|---|
+| Candidate fit completed or failed with an exception | end − start of `Pipeline.fit`, worker clock | exact |
+| Candidate stopped during the fit | confirmed end of the process − start of the fit | upper bound |
+| Worker crashed during the fit | detected end of the process − start of the fit | upper bound |
+| Warm-up, calibration, initial fit, start, restart, transfer, holdout evaluation, monitoring | 0 | measured separately |
+
+* An attempt has three adjoining parts: before the fit, the fit (charged) and after the fit. They add up to its whole time, so no
+  period is charged as a fit and counted as overhead.
+* \(C\) is the sum of the charges. The **overrun** of an attempt is max(0, charge − allowance). It is part of the charge.
+* A run respects its time limit only if no attempt has an overrun. The remaining time is reported as max(0, B − C).
+* The exact moment at which a terminated process stops cannot be observed. The upper bound can be slightly too high, never too low.
+
+### 11.2 Profiles
+
+| Profile | P | m | L = 739 | L = 745 | L = 1,221 | L = 1,230 |
+|---|---:|---:|---:|---:|---:|---:|
+| strict | 126 | 0.8 | 6 | 6 | 10 | 10 |
+| moderate (default) | 63 | 1.0 | 12 | 12 | 19 | 20 |
+| relaxed | 21 | 1.25 | 35 | 35 | 58 | 59 |
+
+The lengths are those of the real validation, synthetic validation, real test and synthetic test streams. The caps are checks of the
+rule, not stored constants. K = 0 is refused before the run.
+
+### 11.3 Custom budgets
+
+```yaml
+budget: {profile: strict}
+budget: {custom: {label: tight, max_deployments: 8, max_charged_seconds: 4.5}}
+```
+
+Without an entry the profile is moderate. Refused before the run: both forms together, an unknown profile, a missing half, K that is
+no integer ≥ 1, B that is not finite and > 0, and a label that is not 1–12 lowercase letters. Reports keep a custom budget under its own
+label. The calibration is still needed, for the first cost estimate.
+
+### 11.4 Admission
+
+| State | Estimate |
+|---|---|
+| no candidate fit completed yet | 1.25 × max(initial model fit time, \(\tau_{\text{ref}}\)) |
+| afterwards | 1.25 × the largest of the last five charged candidate fits (fewer if fewer exist) |
+
+Admitted only if remaining deployments ≥ 1 **and** remaining time ≥ estimate. The allowance of an admitted fit is the whole remaining
+time, not the estimate. After a timeout no time is left, so no further candidate can be admitted in that run.
+
+### 11.5 Worker: times and failures
+
+One persistent process per run, start method `spawn`. The worker writes the start and the end of the fit into a small shared memory
+area, so that the parent can read them after the worker has been terminated.
+
+| Mark | Meaning | Taken by |
+|---|---|---|
+| `t_submit` | job sent | parent |
+| `t_start` | immediately before `Pipeline.fit` | worker |
+| `t_deadline` | `t_start` + allowance | calculated |
+| `t_detected` | the parent notices the deadline | parent |
+| `t_request` | termination requested | parent |
+| `t_end` | immediately after the fit or its exception, if reached | worker |
+| `t_stopped` | the end of the process is confirmed | parent |
+| `t_recorded` | outcome recorded | parent |
+
+* At the deadline the parent reads `t_end` first. A fit that has already ended is not terminated; its own time decides.
+* A fit whose own time is longer than the allowance is a timeout, also if its result arrived.
+* After a termination or a crash the worker and its channel are discarded together. A late answer therefore cannot reach the parent.
+
+| Event | Handling |
+|---|---|
+| exception in the fit | failed candidate; exact charge; the worker stays |
+| crash in the fit | failed candidate, marked as a crash; upper-bound charge |
+| timeout | discarded candidate; charge as in §11.1 |
+| crash or hang outside a fit | nothing charged; the run stops with its own error. The guard is process management, not fitting time |
+| damaged, wrong or late answer | never accepted; the worker is discarded |
+| failed restart | own error; the run stops |
+
+### 11.6 What the worker may do
+
+It receives training rows, the model family, checked parameters and a job number. It receives no holdout row, no later value, no
+results path and no budget state. It answers through one channel. The parent checks the job number, family, structure, integrity,
+training fingerprint and code fingerprint of every answer. The worker runs under the same user account and could technically write
+files; this is separation in the code, not a sandbox (A-111).
+
+### 11.7 Replay
+
+The timing trace holds the calibration, the initial fit time and, for every attempt, the session, allowance, estimate, charge, charging
+basis and outcome, with full precision and a hash. A replay manager with the same six methods takes these values from the trace. It has
+no clock and no worker (A-110).

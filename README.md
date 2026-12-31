@@ -198,8 +198,8 @@ Phase 1 snapshot (download and build IDs, SHA-256 of every raw file and build ou
 | 0 — Research design and feasibility | **Complete** (2026-12-18) |
 | 1 — Financial data acquisition and preprocessing | **Complete and signed off** (2026-12-19, decision A-33) |
 | 2 — Synthetic drift simulation and delayed feedback | **Complete and signed off** (2026-12-20, decision A-41) — merged into `main` (PR #1, merge `b59dedd`); Windows and Linux 236 passed, 2 skipped |
-| 3 — Forecasting models and adaptation baselines | **Complete and signed off** (2027-01-01, decision A-103) — not yet merged into `main`; Windows 2,612 passed, 3 skipped; entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; milestones M3a–M3k complete; validation pilot of 720 runs, report [`docs/PHASE_3_IMPLEMENTATION_REPORT.md`](docs/PHASE_3_IMPLEMENTATION_REPORT.md) ([`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md)) |
-| 4 — BAAP-v1 algorithm and budget enforcement | Not started |
+| 3 — Forecasting models and adaptation baselines | **Complete and signed off** (2027-01-01, decision A-103) — published and merged into `main` (PR #2–#4, merge `42c3467`); Windows 2,612 passed, 3 skipped; entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; milestones M3a–M3k complete; validation pilot of 720 runs, report [`docs/PHASE_3_IMPLEMENTATION_REPORT.md`](docs/PHASE_3_IMPLEMENTATION_REPORT.md) ([`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md)) |
+| 4 — BAAP-v1 algorithm and budget enforcement | **In progress** on the local branch `phase-4-budget-baap` (authorized 2027-01-01, A-104; decisions A-105–A-113); state in [`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md) |
 | 5 — Experiments, comparison and evaluation | Not started |
 | 6 — Research-engine integration, validation and reproducibility audit | Not started |
 | 7 — Streamlit dashboard and final research documentation | Not started |
@@ -282,7 +282,7 @@ Reproducibility notes:
   per-row tables (`docs/nse_validation_20261219/`), raw test logs (`docs/test_outputs/`), the P-36 per-row build
   comparison (`docs/phase1_decisions_20261219/`), archived specification versions (`docs/archive/`) and synthetic
   demo figures (`docs/figures/`). Documents that cite these paths refer to that local record.
-* This repository (currently private on GitHub; A-35 correction of 2026-12-20) starts from a single snapshot commit
+* This repository (public on GitHub; A-105) starts from a single snapshot commit
   of the signed-off Phase 1 state; the full development history is kept locally.
 
 ## 14. Licence

@@ -226,6 +226,8 @@ sequenceDiagram
 
 ## 6. Runtime-enforcement component (D-07)
 
+> **Dated note, 2027-01-01:** the rules for Phase 4 are in BUDGET_MANAGER_DESIGN §11 (A-106–A-108, A-111). Where this section differs, §11 applies.
+
 See BUDGET_MANAGER_DESIGN §6. Phase 0 evidence: the persistent spawn-worker kill path stopped over-running fits
 5–13 ms after the deadline on two Linux environments. **Windows to be verified in Phase 4.**
 
