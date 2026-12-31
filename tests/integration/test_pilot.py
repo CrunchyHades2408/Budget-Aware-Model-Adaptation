@@ -328,6 +328,19 @@ def test_real_streams_need_the_build_of_record(tmp_path):
                                                                               "p0_no_retraining", None)])
 
 
+def test_runs_of_one_stock_are_loaded_from_a_build_with_all_stocks(tmp_path):
+    """The repeats use one stock only, but the reader of the build needs the names of all its stocks."""
+    build = write_build(tmp_path / "build")
+    real = CONFIG.pilot.real.model_copy(update={"stocks": tuple(SYMBOLS), "build_id": "build-test"})
+    config = CONFIG.model_copy(update={"pilot": CONFIG.pilot.model_copy(update={"real": real})})
+    every = load_real_streams(build, SYMBOLS)
+    for symbol in SYMBOLS:
+        run = P.PlannedRun("real", ("real", symbol), "ridge", 0, "p0_no_retraining", None)
+        stream, source = P.load_streams(config, build, [run])["real", symbol]
+        assert stream.stream_id == f"real_{symbol}" and source == RealSource(build)
+        assert repr(stream) == repr(every[symbol]) and stream._X.tobytes() == every[symbol]._X.tobytes()
+
+
 def test_synthetic_streams_have_the_configured_drift(monkeypatch):
     """The generator gets seed, scenario and segment; the test uses development seed 9 and replaces the generation."""
     asked = []

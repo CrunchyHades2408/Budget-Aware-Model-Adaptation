@@ -139,8 +139,8 @@ Streams = dict[tuple, tuple[StreamData, "RealSource | SyntheticSource"]]
 def load_streams(config: Phase3Config, build_dir: str | Path, runs: Sequence[PlannedRun]) -> Streams:
     """Validation-stage streams of these runs. The real test period and test seeds are never read (A-50)."""
     out: Streams = {}
-    stocks = [s for s in config.pilot.real.stocks if any(r.stream == (REAL, s) for r in runs)]
-    if stocks:
+    if any(r.stream[0] == REAL for r in runs):
+        stocks = config.pilot.real.stocks       # the reader needs every stock of the build, also for runs of one stock
         found = json.loads((Path(build_dir) / "build_manifest.json").read_bytes()).get("build_id")
         _need(found == config.pilot.real.build_id, f"the build is {found}, approved is {config.pilot.real.build_id}")
         streams = load_real_streams(build_dir, stocks)
