@@ -6,6 +6,10 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -69,6 +73,24 @@ def go(results, streams, runs=RUNS, experiment_id="pilot", **k):
     return P.carry_out(results, CONFIG, streams, runs, experiment_id=experiment_id, **k)
 
 
+def snapshot(results) -> dict[str, bytes | int]:
+    """Every file of an open results folder with its bytes; for ``.lock`` of the folder itself its size and file time.
+
+    The fixture holds the lock of the results folder during the whole test. Windows locks a byte of ``.lock`` against
+    every other handle, this process included, so its bytes cannot be read then. Only this one path is treated
+    differently; it is not left out, and any other file that cannot be read is an error. The file is always empty, so
+    size and time describe it completely. That the lock itself works is tested separately below.
+    """
+    lock = results.root / R._LOCK
+    results.require_lock()
+    out: dict[str, bytes | int] = {
+        p.relative_to(results.root).as_posix(): p.read_bytes()
+        for p in sorted(results.root.rglob("*")) if p.is_file() and p != lock}
+    state = lock.stat()
+    assert state.st_size == 0
+    return {**out, ".lock": state.st_mtime_ns}
+
+
 def test_a_complete_experiment(results, streams):
     """Plan first, every run once, tables, repeats, report tables; a second call changes nothing."""
     said = []
@@ -85,9 +107,9 @@ def test_a_complete_experiment(results, streams):
     code = {"commit": COMMIT, "dirty": False}
     g, status = G.build_aggregates(results, plan, code=code)
     assert status == "created"
-    before = contents(results.root)
+    before = snapshot(results)
     assert go(results, streams) == {"planned": 40, "completed": 40, "failed": 0}
-    assert G.build_aggregates(results, plan, code=code) == (g, "reused") and contents(results.root) == before
+    assert G.build_aggregates(results, plan, code=code) == (g, "reused") and snapshot(results) == before
 
     again = [r for r in RUNS if r.stream in (REAL[0], SYN[0])]
     assert go(results, streams, again, "pilot_repeat")["completed"] == 20
@@ -134,6 +156,88 @@ def test_every_column_of_the_report_shows_its_own_value():
     assert S._costs(runs).split("\n")[2] == "| synthetic | Ridge | 3 | 30.00 | 60.00 | 90.00 | 3.0 |"
 
 
+# ------------------------------------------------------------------ the lock during and after a pilot
+ENTER = """
+import sys
+from budget_adaptation.persistence.runs import ResultsFolder, StorageError
+try:
+    with ResultsFolder(sys.argv[1]):
+        print("entered")
+except StorageError as e:
+    print(e)
+"""
+
+
+def enter(root) -> str:
+    """What a second process gets when it opens the results folder."""
+    source = Path(P.__file__).resolve().parents[2]
+    p = subprocess.run([sys.executable, "-B", "-c", ENTER, str(root)], capture_output=True, text=True,
+                       env={**os.environ, "PYTHONPATH": str(source)})
+    assert p.returncode == 0, p.stderr
+    return p.stdout.strip()
+
+
+def test_the_lock_is_held_during_a_pilot_and_released_after_it(streams, monkeypatch):
+    """``snapshot`` does not read ``.lock``; this test shows that nothing is hidden by that."""
+    seen, original = [], P.run_and_store
+    with short_folder() as root:
+        folder = root / "r"
+        refused = f"another process writes to {folder}"
+
+        def watched(*a, **k):
+            seen.append(enter(folder))
+            return original(*a, **k)
+        with R.ResultsFolder(folder) as results:
+            monkeypatch.setattr(P, "run_and_store", watched)
+            go(results, streams, RUNS[:2])
+            monkeypatch.setattr(P, "run_and_store", original)
+            seen.append(enter(folder))                      # still held after the runs, until the folder is closed
+            held = snapshot(results)
+        assert seen == [refused] * 3 and enter(folder) == "entered"
+        after = contents(folder)                            # released: every file is readable, .lock included
+        assert after.pop(".lock") == b"" and held.pop(".lock") == (folder / ".lock").stat().st_mtime_ns
+        assert after == held
+
+
+def test_the_lock_is_released_after_an_interruption(streams, monkeypatch):
+    def stop(*a, **k):
+        raise Stop
+    monkeypatch.setattr(P, "run_and_store", stop)
+    with short_folder() as root:
+        with pytest.raises(Stop), R.ResultsFolder(root / "r") as results:
+            go(results, streams, RUNS[:5])
+        assert enter(root / "r") == "entered" and contents(root / "r")[".lock"] == b""
+
+
+def test_the_snapshot_treats_only_the_lock_of_the_folder_differently(results):
+    (results.root / "x").mkdir()
+    other = results.root / "x" / ".lock"
+    other.write_bytes(b"1")
+    assert snapshot(results) == {"x/.lock": b"1", ".lock": (results.root / ".lock").stat().st_mtime_ns}
+    before = snapshot(results)
+    other.write_bytes(b"2")
+    assert snapshot(results) != before                      # content, a new file and the lock file are all noticed
+    other.write_bytes(b"1")
+    (results.root / "new").write_bytes(b"")
+    assert snapshot(results) != before
+    (results.root / "new").unlink()
+    assert snapshot(results) == before
+    os.utime(results.root / ".lock", ns=(0, 0))
+    assert snapshot(results) != before
+    if os.name == "nt":                                     # Windows: exactly this lock, and no blanket exception
+        with pytest.raises(PermissionError):
+            (results.root / ".lock").read_bytes()
+        with other.open("ab") as f:
+            f.seek(0)
+            R._lock(f.fileno())
+            try:
+                with pytest.raises(PermissionError):
+                    snapshot(results)
+            finally:
+                f.seek(0)
+                R._unlock(f.fileno())
+
+
 class Stop(BaseException):
     """The process ends here."""
 
@@ -149,13 +253,13 @@ def test_an_interrupted_pilot_is_continued(results, streams, monkeypatch):
     monkeypatch.setattr(P, "run_and_store", stopping)
     with pytest.raises(Stop):
         go(results, streams, runs)
-    kept = contents(results.root)
+    kept = snapshot(results)
     assert len(P.experiment_runs(results, "pilot")) == 2
     monkeypatch.setattr(P, "run_and_store", original)
     said = []
     assert go(results, streams, runs, say=said.append)["completed"] == 5
     assert said[0] == "pilot: 5 runs planned, 2 stored, 3 to do" and said[1].startswith("3/5 ")
-    now = contents(results.root)
+    now = snapshot(results)
     assert {k: now[k] for k in kept} == kept
     assert [r["kind"] for r in E.read_records(results, "pilot")] == ["start", "start", "end"]
     g, _ = G.build_aggregates(results, P.read_plan(results, "pilot"), code={"commit": COMMIT, "dirty": False})
@@ -168,8 +272,8 @@ def test_a_failed_run_is_kept_and_not_repeated(results, streams):
         failing(mp, 1)                                      # the first fit of the first run
         assert go(results, streams, runs, say=said.append) == count
     assert [x.split(": ")[-1] for x in said[1:]] == ["failed"] + ["completed"] * 4
-    before = contents(results.root)
-    assert go(results, streams, runs) == count and contents(results.root) == before
+    before = snapshot(results)
+    assert go(results, streams, runs) == count and snapshot(results) == before
     g, _ = G.build_aggregates(results, P.read_plan(results, "pilot"), code={"commit": COMMIT, "dirty": False})
     text = S.pilot_tables(g)
     assert "| **all** |  | 5 | 4 | 1 |" in text and "| – (–) |" in text and "| 0 / 1 |" in text
@@ -192,13 +296,13 @@ def test_another_plan_or_state_is_refused(results, streams, monkeypatch):
     assert not (results.root / "aggregates").exists()
     monkeypatch.setattr(P, "git_state", lambda root: dict(CODE))
     go(results, streams, runs)
-    before = contents(results.root)
+    before = snapshot(results)
     with pytest.raises(P.PilotError, match="another plan"):
         go(results, streams, RUNS[:10])
     monkeypatch.setattr(P, "git_state", lambda root: {**CODE, "commit": "d" * 40})
     with pytest.raises(P.PilotError, match="another plan"):
         go(results, streams, runs)
-    assert contents(results.root) == before
+    assert snapshot(results) == before
     (results.root / "aggregates" / "pilot" / P.PLAN).unlink()
     monkeypatch.setattr(P, "git_state", lambda root: dict(CODE))
     with pytest.raises(P.PilotError, match="has runs but no plan"):
