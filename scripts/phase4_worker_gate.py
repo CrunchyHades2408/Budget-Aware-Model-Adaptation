@@ -411,18 +411,18 @@ class Gate:
                 killed = time.perf_counter()
                 os.kill(parent_pid, signal.SIGTERM if WINDOWS else signal.SIGKILL)     # not only the launcher of a venv
                 parent.wait()
-                lock = _lock_is_free(folder / "results")    # a new experiment can start at once
+                lock = _lock_free_after(folder / "results") # a new experiment can start, also beside a worker
                 gone = watch.gone(3 * longest_fit + 60)
                 lives[state].append(time.perf_counter() - killed)
                 changed = _listing(folder) != before
-                if mark != state or not gone or changed or not lock:
-                    problems.append({"state": state, "mark": mark, "gone": gone, "changed": changed, "lock_free": lock})
-                self.trial("orphans", state=state, lived_s=lives[state][-1], gone=gone, changed=changed, lock_free=lock)
+                if mark != state or not gone or changed or lock is None:
+                    problems.append({"state": state, "mark": mark, "gone": gone, "changed": changed, "lock_free_after_s": lock})
+                self.trial("orphans", state=state, lived_s=lives[state][-1], gone=gone, changed=changed, lock_free_after_s=lock)
                 watch.close()
         self.measured["orphan_lifetime_s"] = {s: spread(v) for s, v in lives.items()}
         self.measured["slow_fit_in_this_process_s"] = longest_fit
         self.check("orphans", "after its parent is killed, the worker ends by itself in every state; nothing is written, "
-                   "and the results lock is free at once", not problems, problems or
+                   "and a new experiment gets the results lock", not problems, problems or
                    ", ".join(f"{s} max {max(v):.2f} s" for s, v in lives.items()) + f"; the running fit took {longest_fit:.2f} s")
         # Idle, starting and warm-up workers have no candidate fit to finish; a fitting one may finish its own (A-111).
         limits = {"idle": 10.0, "starting": 45.0, "sending": 15.0, "warm_up": 2 * longest_fit + 15, "fitting": 2 * longest_fit + 15}
@@ -446,13 +446,19 @@ def _listing(folder: Path) -> list:
     return sorted((str(p.relative_to(folder)), p.stat().st_size) for p in folder.rglob("*"))
 
 
-def _lock_is_free(results: Path) -> bool:
+def _lock_free_after(results: Path, limit_s: float = 2.0) -> float | None:
+    """Seconds until a new experiment could take the results lock; ``None`` if not within the limit.
+
+    Windows releases the locks of a killed process on its own, not at a promised moment."""
     from budget_adaptation.persistence.runs import ResultsFolder, StorageError
-    try:
-        with ResultsFolder(results):
-            return True
-    except StorageError:
-        return False
+    begin = time.perf_counter()
+    while time.perf_counter() - begin < limit_s:
+        try:
+            with ResultsFolder(results):
+                return time.perf_counter() - begin
+        except StorageError:
+            time.sleep(0.02)
+    return None
 
 
 def parent_process(state: str, folder: Path) -> None:
