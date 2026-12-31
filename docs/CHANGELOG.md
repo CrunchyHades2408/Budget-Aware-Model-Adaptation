@@ -2,6 +2,11 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 M4b: fit worker, Windows gate open] — 2027-01-01
+- `budget/worker.py`: one separate process that fits models under a deadline counted from the start of `Pipeline.fit`; times in shared memory;
+  every answer checked against its job. It is not used by any budget manager yet, and no existing file of the engine changed.
+- `scripts/phase4_worker_gate.py`: the M4b gate. `tests/unit/test_fit_worker.py`, `tests/fixtures/worker_faults.py`.
+
 ## [Phase 4 M4a: starting state and decisions; documentation only] — 2027-01-01
 - **A-104–A-113:** Phase 4 authorized on the local branch `phase-4-budget-baap` from `42c3467`; J1–J5 and D-06, D-07, D-09 recorded as approved.
 - Corrected with dated notes: Phase 3 is published and merged (PR #2–#4); the repository is public; holdout evaluation is not charged; exact caps;

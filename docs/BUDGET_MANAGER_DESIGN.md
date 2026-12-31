@@ -410,9 +410,14 @@ area, so that the parent can read them after the worker has been terminated.
 | exception in the fit | failed candidate; exact charge; the worker stays |
 | crash in the fit | failed candidate, marked as a crash; upper-bound charge |
 | timeout | discarded candidate; charge as in §11.1 |
-| crash or hang outside a fit | nothing charged; the run stops with its own error. The guard is process management, not fitting time |
-| damaged, wrong or late answer | never accepted; the worker is discarded |
+| crash or hang before a fit starts | no attempt, nothing charged; the run stops with its own error. The guard is process management, not fitting time |
+| crash or hang after the fit ended, before its answer | failed candidate; exact charge of the fit; the waiting is overhead |
+| damaged, wrong or late answer | never accepted; the worker is discarded; the fit that did run keeps its exact charge |
 | failed restart | own error; the run stops |
+
+**Code (M4b):** `budget/worker.py`, class `FitWorker`; its messages are a JSON header with raw bytes, and the model bytes are loaded only after
+hash, job, training rows and code have been compared. Guards: 60 s for start, transfer and process end; 900 s for a fit without an
+allowance (initial, warm-up, calibration). Gate: `scripts/phase4_worker_gate.py`. It is not connected to a budget manager yet (M4c).
 
 ### 11.6 What the worker may do
 

@@ -26,8 +26,8 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 
 | Milestone | Content | Status |
 |---|---|---|
-| M4a | Git state verified; documents and decisions reconciled | done (this commit) |
-| M4b | Worker process and its Windows gate | next |
+| M4a | Git state verified; documents and decisions reconciled | done, `6ef513f` |
+| M4b | Worker process and its Windows gate | implemented; **the Windows gate has not been run yet**. Linux rehearsals are no evidence for it |
 | M4c | Enforcing budget manager, profiles, custom budgets, calibration | not started; needs a passed M4b |
 | M4d | BAAP-v1 and candidate acceptance | not started |
 | M4e | Records, metrics, compliance and aggregate reports | not started |
