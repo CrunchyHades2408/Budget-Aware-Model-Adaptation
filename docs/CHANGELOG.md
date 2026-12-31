@@ -2,6 +2,20 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 M3j and M3k: validation pilot, report and close-out] — 2027-01-01
+### Code
+- `1b95197`: `experiments/pilot.py` (plan, run and continue, repeats) and `reporting/summary.py` (tables of the report).
+- `d41a569`: `pilot repeat` passes all stocks to the reader of the build; before, it stopped before the first repeat.
+### Tests
+- 29 new tests. `bbbaaf3`: every report column shows its own value. `4106bb6`: tests no longer read the held lock file. Windows acceptance
+  at `d41a569`: 2,615 collected, 2,612 passed, 3 skipped, 0 failed; 39 of 39 deliberate breaks caught.
+### Pilot
+- At `4106bb6`: 720 runs completed, 0 failed; 80 of 80 repeats identical; metrics and tables agree with an independent recalculation.
+  Neither P3 configuration asked for an update. Validation data and preliminary settings; nothing selected.
+### Docs
+- PHASE_3_IMPLEMENTATION_REPORT (new); implementation note in DECISION_LOG, no decision text changed; status in PHASE_STATUS, TESTING, README,
+  EXPERIMENTAL_PROTOCOL, DATA_SCHEMA, SOFTWARE_ARCHITECTURE and the specification.
+
 ## [Phase 3 M3i accepted; M3j authorized; documentation before the pilot] — 2026-12-31
 - `05bfcd8` (M3i): `evaluation/metrics.py`, `reporting/environment.py`, `reporting/aggregates.py`, `reporting/generations.py`; 331 new
   tests; no existing file changed. Windows acceptance: 2,586 collected, 2,583 passed, 3 skipped, 0 failed; all accepted digests

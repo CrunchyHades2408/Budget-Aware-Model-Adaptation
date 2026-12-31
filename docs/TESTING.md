@@ -12,7 +12,12 @@ reported, not hidden.
 **Documentation change (2026-12-28, A-97–A-102, A-44 amendment):** no code, test or configuration changed, so no test was run. The
 M3f results below describe the code of that date. The tests that asserted `SELECTED_PARQUET_VARIANT is None` were changed with M3h.
 
-**Phase 3 status (2026-12-30, M3h accepted):** 2,255 tests collected. Official acceptance run on Windows (`.venv-p3`),
+**Phase 3 status (2027-01-01, M3j accepted):** 2,615 tests collected: 2,612 passed, 3 skipped, 0 failed (Windows, `.venv-p3`), at commit
+`d41a569a392b9a200efdf39935b10ee5bc5dea06`; 29 M3j tests; 39 of 39 deliberate breaks caught. Log `windows_validation_m3j_d41a569_20270101T002756.log`,
+SHA-256 `a5f1b47088488a30addc2aeea0256b53a947c1a29fbaf75550371d6a00533e04`. All acceptance runs of M3i and M3j, the failed ones included:
+PHASE_3_IMPLEMENTATION_REPORT §6, §7 and §9.
+
+**Earlier Phase 3 status (2026-12-30, M3h accepted):** 2,255 tests collected. Official acceptance run on Windows (`.venv-p3`),
 2026-12-30 17:44–19:36 IST, result `ALL CHECKS PASSED` (70 checks), exit code 0, at commit
 `31f117750d02ae5b2568e540c5d363e49d7b14a9`. Full record with commands, environment and all hashes: PHASE_3_M3H_ACCEPTANCE_REPORT.
 
@@ -348,10 +353,17 @@ Mechanics tests use a 100,000-step calibration sample for speed; the R² accurac
 (500,000 steps). All random inputs use fixed seeds, so results are deterministic on a given platform.
 | `tests/unit/test_synthetic_reproducibility.py` | 11 | A-40: same-platform byte identity; last-bit differences equivalent; out-of-tolerance and discrete changes detected; missing files/streams; CLI exit codes; tolerance rule; `numerical_environment` in `provenance.json`; full-precision output |
 
-## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d, M3e, M3f, M3g, M3h)
+## 7. Phase 3 test suite (from 2026-12-20; milestones M1, M2.1, M2.2, M2.3, M2.4, M2.5, M3a, M3b, M3c, M3d, M3e, M3f, M3g, M3h, M3i, M3j)
 
 | File | Tests | Covers |
 |---|---|---|
+| `tests/integration/test_pilot.py` | 15 | M3j pilot on a small invented experiment: plan first, continuation, failed runs kept, repeats compared, another plan refused, lock, report tables, loading one stock from a build of several |
+| `tests/unit/test_pilot_plan.py` | 14 | M3j run matrix: exactly the approved 720 runs and 80 repeats; changed or pending settings refused |
+| `tests/integration/test_run_metrics.py` | 84 | M3i metrics written with a complete run and verified again from the stored tables |
+| `tests/unit/test_metrics.py` | 93 | M3i formulas of §3.2, null reasons, percentiles, reconciliation of times and deployments |
+| `tests/unit/test_aggregates.py` | 35 | M3i comparison tables: expected matrix, matching, aggregation, cohorts |
+| `tests/unit/test_generations.py` | 46 | M3i immutable generations, `CURRENT.json`, repeated and interrupted builds |
+| `tests/unit/test_experiment_environment.py` | 73 | M3i experiment records and environment rules |
 | `tests/unit/test_run_tables.py` | 13 | M3h table schemas and values: models, budget events, timings, timeline (one alarm per model, every request), null values, configuration of every policy |
 | `tests/unit/test_run_storage.py` | 67 | M3h run folders: run ID, OneDrive and path length refused, lock between processes and after a killed process, write once, manifest last, repeated rename, every kind of damage refused by reader and index, extension point (only `metrics.json`, once, only with tables, no change of other files) |
 | `tests/integration/test_stored_runs.py` | 87 | M3h complete runs of P0–P3, four families, real-like and synthetic streams: stored equals calculated; no influence on the run; repeat in a second process; failed and interrupted runs; contradictions between tables; ground truth not read before the end; no local path, no final-test value |

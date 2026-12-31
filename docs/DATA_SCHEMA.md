@@ -142,7 +142,7 @@ Code: `src/budget_adaptation/persistence/tables.py` (typed Parquet tables) and `
 JSON); the M2.4 determinism probe is `persistence/determinism.py` (§9.8) and the general table comparator is
 `persistence/compare.py` (§9.9). The run-table schemas are in `persistence/schemas.py`: `predictions` (§9.10) and
 `decisions` (version 1 §9.11, version 2 §9.12); run directories and the other run
-schemas are specified in §9.13 (A-99) and implemented in M3h, except the metrics (M3i). The approved Parquet variant is `zstd3` (§9.5, A-98).
+schemas are specified in §9.13 (A-99) and implemented in M3h, the metrics in M3i. The approved Parquet variant is `zstd3` (§9.5, A-98).
 
 ### 9.1 Canonical JSON (`jsonio`)
 
@@ -496,7 +496,7 @@ Version 2 has the 15 columns of version 1, identical and in the same order, foll
   A-40 between different ones, the two counts exact (A-49).
 * **Writing** as in version 1 (§9.11).
 
-### 9.13 Files of one run [APPROVED A-99, 2026-12-28; **implemented in M3h** (2026-12-30, `31f1177`), the columns of §9.13.1 in M3g; **not implemented**: §9.13.10 and §9.13.13 (M3i)]
+### 9.13 Files of one run [APPROVED A-99, 2026-12-28; **implemented in M3h** (2026-12-30, `31f1177`), the columns of §9.13.1 in M3g; §9.13.10 and §9.13.13 in M3i (`05bfcd8`)]
 
 One finished run is one write-once folder `results/<run_id>/`, outside Git. Run ID: EXPERIMENTAL_PROTOCOL §8.
 
@@ -692,7 +692,7 @@ Definitions: EXPERIMENTAL_PROTOCOL §3.1. Blocks:
 | `null_reasons` | det | for every `null` value above its reason |
 | `compute` | meas | `charged_s`, `initial_pipeline_fit_s`, `initial_wall_s`, `candidate_pipeline_fit_s`, `candidate_wall_s`, `run_wall_s`, `policy_us_median`, `policy_us_p99` |
 
-*Exact schema (A-100 clarification, 2026-12-30; not implemented, M3i).* The blocks above are unchanged. Definitions:
+*Exact schema (A-100 clarification, 2026-12-30; implemented in M3i).* The blocks above are unchanged. Definitions:
 EXPERIMENTAL_PROTOCOL §3.2.
 
 Canonical JSON (§9.1). All fields always exist; no others are allowed.
@@ -740,7 +740,7 @@ untuned settings.
 
 `statistical_tests.csv` and confidence intervals belong to Phase 5.
 
-*Clarification (A-99 clarification on comparison tables, 2026-12-30; not implemented, M3i).* It differs from the text above in these points:
+*Clarification (A-99 clarification on comparison tables, 2026-12-30; implemented in M3i).* It differs from the text above in these points:
 
 | Above | Now |
 |---|---|

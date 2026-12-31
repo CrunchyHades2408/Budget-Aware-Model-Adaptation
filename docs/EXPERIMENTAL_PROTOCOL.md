@@ -3,7 +3,7 @@
 **Status:** Phase 0 proposal **[PROPOSED]**, built on confirmed requirements (spec §5–§6, §9, §11). The five-strategy
 core comparison is **APPROVED** (DECISION_LOG A-18). The detector instantiation is **APPROVED** (A-23). Periods follow
 the approved 2015+ range (A-12) and the approved D-10 partitions (A-21). Phase 3 metrics (§3.1), the pilot run matrix (§4.1) and run storage (§8) are **APPROVED**
-(A-99, A-100, A-102; 2026-12-28). Run storage is implemented (M3h, 2026-12-30); metrics and pilot are not.
+(A-99, A-100, A-102; 2026-12-28). Run storage (M3h), metrics (M3i) and the pilot (M3j) are implemented; the pilot was carried out on 2026-12-31.
 **Notation:** RESEARCH_FORMULATION.md §3. Policy details: ADAPTATION_POLICY_DESIGN.md. Budgets:
 BUDGET_MANAGER_DESIGN.md.
 
@@ -176,7 +176,7 @@ evaluation set. This holds for every policy, family, D and profile.
 | End-to-end update overhead | parent wall − charged, per attempt | all |
 | Directional accuracy | share of origins with \(\operatorname{sign}(\hat y)=\operatorname{sign}(y)\), excluding \(y=0\). **Reported separately, never used for ranking, never interpreted as profitability** | all |
 
-### 3.1 Metrics in Phase 3 [APPROVED A-100, 2026-12-28; not implemented (M3i)]
+### 3.1 Metrics in Phase 3 [APPROVED A-100, 2026-12-28; implemented (M3i, `05bfcd8`)]
 
 *Clarified 2026-12-30: exact rules, and the points in which they go further than this section, are in §3.2. The text below is unchanged.*
 
@@ -224,7 +224,7 @@ single value is `null`. Runs that failed are listed. Policies are compared only 
 **Not in Phase 3:** directional accuracy, detection and adaptation delay, post-drift excess error, false requests, confidence
 intervals and tests. Budget compliance needs limits and starts in Phase 4.
 
-### 3.2 Clarification of §3.1 [APPROVED, A-100 clarification, 2026-12-30; not implemented (M3i)]
+### 3.2 Clarification of §3.1 [APPROVED, A-100 clarification, 2026-12-30; implemented (M3i, `05bfcd8`)]
 
 §3.1 stays as it was approved. This section makes it exact. Where both speak about the same point, this section applies. The points in
 which it goes further than §3.1 or changes it are:
@@ -651,7 +651,7 @@ cost: run tree families on 20 seeds, use fewer synthetic scenarios for GB, or us
 once, each pinned to one thread, and record machine load at run start and end. Timing-sensitive runs (budget
 sweeps) run alone.
 
-### 4.1 Run matrix of the Phase 3 pilot [APPROVED A-50, A-53, A-101, A-102; execution authorized 2026-12-31 (M3j)]
+### 4.1 Run matrix of the Phase 3 pilot [APPROVED A-50, A-53, A-101, A-102; carried out 2026-12-31 (M3j)]
 
 Source: `configs/experiments/phase3_pilot.yaml`, unchanged. One run is one stream, one model family, one policy configuration, one delay
 and one model seed.
@@ -803,6 +803,8 @@ the budget events in memory. No run ID, run directory or file of the table above
 
 *Implementation status (2026-12-30, after M3h, `31f1177`):* `run_and_store` (`experiments/storage.py`) writes every file of the table above
 except `metrics.json` (M3i). `results/index.csv` is rebuilt from the manifests. Aggregates and figures do not exist yet.
+
+*Implementation status (2027-01-01, after M3j):* `metrics.json` and the aggregates exist (M3i). Statistical tests and figures belong to Phase 5.
 
 Experiment-level outputs, all written by the engine (`reporting` module; spec §10.4):
 
