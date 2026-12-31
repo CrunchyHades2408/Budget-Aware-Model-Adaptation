@@ -372,9 +372,6 @@ def test_repeat_and_round_trip(real, tmp_path, family, variant):
         assert T.deterministic_digest(schema, x, variant=variant) == T.deterministic_digest(schema, y, variant=variant)
         with pytest.raises(FileExistsError):
             T.write_table(path, schema, x, variant=variant)
-    assert T.SELECTED_PARQUET_VARIANT is None
-    with pytest.raises(T.VariantSelectionPending):
-        T.table_bytes(DECISIONS, a.decisions)
 
 
 CHILD = """

@@ -55,7 +55,6 @@ def test_files_of_different_variants_are_equivalent(tmp_path, tables):
         r = C.compare_table_files(schema, a, b)
         assert r.outcome is EQ and r.byte_identical is False and r.deterministic_content_identical is True
         assert r.sha256_a != r.sha256_b
-    assert T.SELECTED_PARQUET_VARIANT is None
 
 
 @by_variant

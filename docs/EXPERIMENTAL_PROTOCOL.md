@@ -3,7 +3,7 @@
 **Status:** Phase 0 proposal **[PROPOSED]**, built on confirmed requirements (spec §5–§6, §9, §11). The five-strategy
 core comparison is **APPROVED** (DECISION_LOG A-18). The detector instantiation is **APPROVED** (A-23). Periods follow
 the approved 2015+ range (A-12) and the approved D-10 partitions (A-21). Phase 3 metrics (§3.1), the pilot run matrix (§4.1) and run storage (§8) are **APPROVED**
-(A-99, A-100, A-102; 2026-12-28), not implemented.
+(A-99, A-100, A-102; 2026-12-28). Run storage (M3h), metrics (M3i) and the pilot (M3j) are implemented; the pilot was carried out on 2026-12-31.
 **Notation:** RESEARCH_FORMULATION.md §3. Policy details: ADAPTATION_POLICY_DESIGN.md. Budgets:
 BUDGET_MANAGER_DESIGN.md.
 
@@ -176,7 +176,9 @@ evaluation set. This holds for every policy, family, D and profile.
 | End-to-end update overhead | parent wall − charged, per attempt | all |
 | Directional accuracy | share of origins with \(\operatorname{sign}(\hat y)=\operatorname{sign}(y)\), excluding \(y=0\). **Reported separately, never used for ranking, never interpreted as profitability** | all |
 
-### 3.1 Metrics in Phase 3 [APPROVED A-100, 2026-12-28; not implemented (M3i)]
+### 3.1 Metrics in Phase 3 [APPROVED A-100, 2026-12-28; implemented (M3i, `05bfcd8`)]
+
+*Clarified 2026-12-30: exact rules, and the points in which they go further than this section, are in §3.2. The text below is unchanged.*
 
 Metrics are calculated from the stored files of a finished run, never from memory. Only the metrics listed here are calculated.
 
@@ -222,6 +224,409 @@ single value is `null`. Runs that failed are listed. Policies are compared only 
 **Not in Phase 3:** directional accuracy, detection and adaptation delay, post-drift excess error, false requests, confidence
 intervals and tests. Budget compliance needs limits and starts in Phase 4.
 
+### 3.2 Clarification of §3.1 [APPROVED, A-100 clarification, 2026-12-30; implemented (M3i, `05bfcd8`)]
+
+§3.1 stays as it was approved. This section makes it exact. Where both speak about the same point, this section applies. The points in
+which it goes further than §3.1 or changes it are:
+
+| §3.1 | Now |
+|---|---|
+| "stored files of a finished run" | the stored tables of the run while its folder is still temporary, through the extension point (A-99 clarification of 2026-12-30). Comparison tables use finished runs only |
+| "blocked requests by reason code" | exactly the three codes of §3.2.1; a failed fit is not a blocked request |
+| "median and 99th percentile" | exact formula in §3.2.3 |
+| "every per-stock value is reported too"; "runs that failed are listed" | in `run_metrics.csv` (DATA_SCHEMA §9.13.13) |
+| "a `null` value is left out and counted" | left out for **all** policies of the comparison (§3.2.7) |
+| "policies are compared only on streams for which all of them finished" | cohort with counts of used, failed and excluded runs (§3.2.7) |
+| counts and times: "sum and mean over the runs" | the two policy times have a mean only, and its name says that it is a mean of per-run values |
+
+#### 3.2.1 Sessions, requests and attempts
+
+**There is no `request_id` or `session_id` in the stored tables, and M3i adds none.**
+
+| Term | Identity | Meaning |
+|---|---|---|
+| Session | `origin_idx` within a run | one row of `decisions` |
+| Request | (run, `origin_idx`) | the policy asked for an update **at that session** |
+| Attempt | (run, `origin_idx`) | a candidate fit was started at that session |
+
+**Can a request stay open across sessions?** The policy's wish can; the counted unit cannot. Each session is asked and counted anew.
+
+| Policy | After a session without a deployment |
+|---|---|
+| P1 | asks again at every session, because the period stays elapsed |
+| P2 | asks again only if its error rule still holds at the next session |
+| P3 | asks again at every session until a new model is deployed (A-93) |
+
+So `n_requests` counts **sessions with a request**, not separate alarms or episodes. Example, P3: alarm at session 10 without new
+labels; failed fit at 11; deployment at 12. That gives 3 requests, 1 blocked, 2 attempts, 1 failed, 1 completed and 1 deployment.
+
+**Multiple attempts.** At most one attempt per session, because the runner calls `decide` once and `update_model` at most once per
+session, and neither has a retry loop. Further attempts happen at later sessions, each with its own request.
+
+**Why requests = attempts + blocked always holds.**
+
+A request ends in exactly one of these ways (`updates.py`, `update_model`):
+
+| Outcome | `decision` | `reason_code` | `fit_attempted` | Counted as |
+|---|---|---|---|---|
+| No label newer than the model's window | WAIT | `W_NO_NEW_LABELS` | false | blocked |
+| Count budget refuses | REJECT | `R_BUDGET_COUNT_EXHAUSTED` | false | blocked |
+| Time budget refuses | REJECT | `R_BUDGET_TIME_INSUFFICIENT` | false | blocked |
+| Candidate fit fails | REJECT | `R_FIT_FAILED` | true | attempt, failed |
+| Fit succeeds and is deployed | RETRAIN | `T_PERIODIC`, `T_ERROR_THRESHOLD`, `T_DRIFT_ALARM` | true | attempt, completed, deployed |
+| Anything else | | | | the run stops with an error and has no metrics |
+
+The outcomes exclude each other and cover every case, so the identity holds **row by row**, not only in total. The other five approved
+codes (`W_NO_RETRAINING_POLICY`, `W_PERIOD_NOT_ELAPSED`, `W_INSUFFICIENT_FEEDBACK`, `W_NO_EVIDENCE`, `W_NO_ALARM`) are no request.
+
+**How it is checked on stored data**
+1. Every row of `decisions` is looked up in a complete table of the 12 approved codes. An unknown code, a wrong decision for a code, or
+   a wrong `fit_attempted` raises `MetricsError`.
+2. The result is compared with **independent** records, session by session: the `UPDATE_REQUEST` rows of `events`, and the candidate
+   `ADMISSION_GRANTED`, `FIT_STARTED` and `FIT_COMPLETED` or `FIT_FAILED` rows of `budget_events`.
+
+#### 3.2.2 Source of every value
+
+**`budget_events`: these five types are all that exist**
+
+| Event | `fit_kind` | Result |
+|---|---|---|
+| `FIT_STARTED` | initial | none; must exist once and be first |
+| | candidate | `n_attempts` |
+| `FIT_COMPLETED` | initial | none; must exist once and be second |
+| | candidate | `n_completed` |
+| `FIT_FAILED` | initial | not possible in a completed run: error |
+| | candidate | `n_failed` |
+| `ADMISSION_GRANTED` | null | no metric; must match the attempts |
+| `DEPLOYMENT_REGISTERED` | null | `n_deployed` |
+| any other name | | `MetricsError` |
+
+There is no event for a refused admission. Refusals are therefore counted from `decisions`.
+
+**All other sources**
+
+| Source | Result |
+|---|---|
+| `decisions`, number of rows | `n_sessions` |
+| `decisions.forecast_made` = false | `n_sessions_without_forecast` |
+| `decisions.decision`, `reason_code`, `fit_attempted` | `n_requests`, `n_blocked` (§3.2.1) |
+| `decisions.policy_us` | `policy_us_median`, `policy_us_p99` |
+| `predictions`, number of rows | `n_forecasts` |
+| `predictions.label_status` = `revealed` | `n_scored` |
+| `predictions.unavailable_reason` = `MISSING_LABEL`; `WITHHELD_FINAL_TEST` | `n_missing_label`; `n_withheld` |
+| `predictions.y_true`, `y_hat`, `y_hat_zero`, `y_hat_train_mean` | all of `errors` and `relative` |
+| `predictions.error` | check only: must equal `y_true - y_hat` exactly |
+| `budget_events.charged_after_s` of the last event | `charged_s` |
+| `timings` `initial_fit`: `pipeline_fit_s`; `wall_s` | `initial_pipeline_fit_s`; `initial_wall_s` |
+| `timings` `candidate_fit`: `pipeline_fit_s`; `wall_s`, completed and failed | `candidate_pipeline_fit_s`; `candidate_wall_s` |
+| `timings` `run_stream`: `wall_s` | `run_wall_s` |
+| `events` `UPDATE_REQUEST` | check of `n_requests` |
+| `events` `DRIFT_ALARM` | **no metric**: §3.1 has none, so alarms are not counted |
+| `models` | no metric; used for matching (§3.2.4) |
+| `est_cost_s`, `deadline_s`, `deadline_unlimited`, `since_first_event_s` | not used |
+
+Further checks: `n_sessions = n_forecasts + n_sessions_without_forecast`; `n_forecasts = n_scored + n_missing_label + n_withheld`;
+`n_attempts = n_completed + n_failed`; `n_completed = n_deployed` = number of rows of `models` minus 1.
+
+#### 3.2.3 Formulas
+
+**Errors.** Scored origins are the rows with `label_status = revealed`; n is their number. For each forecast f (`model`: `y_hat`;
+`zero`: `y_hat_zero`; `train_mean`: `y_hat_train_mean`), e = y_true - f as a 64-bit float:
+
+* `mae[f]` = fsum(|e|) / n
+* `rmse[f]` = sqrt(fsum(e * e) / n)
+
+**The four relative metrics.**
+
+| Metric | Numerator | Denominator |
+|---|---|---|
+| `mae_vs_zero` | `errors.mae.model` | `errors.mae.zero` |
+| `rmse_vs_zero` | `errors.rmse.model` | `errors.rmse.zero` |
+| `mae_vs_train_mean` | `errors.mae.model` | `errors.mae.train_mean` |
+| `rmse_vs_train_mean` | `errors.rmse.model` | `errors.rmse.train_mean` |
+
+Numerator and denominator use the same scored origins of the same run, unrounded. Below 1: the model has the smaller error. The
+training mean belongs to the deployed model and so depends on the policy; what follows from this is in §3.2.8.
+
+**Null rules, first match counts**
+
+| Reason | When |
+|---|---|
+| `no_scored_origins` | n = 0: all `errors` and `relative` |
+| `not_finite` | the result is not finite, or a value it needs is `null` for this reason |
+| `zero_denominator` | the denominator is exactly 0, also if the numerator is 0 |
+
+**Median and 99th percentile.** Sort the n values: x[0] <= ... <= x[n-1]. For q = 50 or 99, in whole numbers:
+
+    a = q * (n - 1);  k = a // 100;  r = a % 100
+    result = x[k]                                   if r = 0
+    result = x[k] + (r / 100) * (x[k+1] - x[k])     otherwise
+
+* n = 1: the only value, for both. n = 2: the median is the midpoint; p99 is x[0] + 0.99 * (x[1] - x[0]).
+* Empty input: `MetricsError`. It cannot occur in a valid run, which has at least one session; it is never turned into 0 or `null`.
+* This is NumPy's default method (`linear`). The tests compare with NumPy to 1e-12 relative, because NumPy may round the last bit
+  differently.
+* The calculation uses only the standard library. NumPy is already a dependency of the project, and the reader of stored runs returns
+  NumPy arrays, which are converted to plain lists first. No dependency is added.
+
+**Times and the charged total.** *Order:* `event_idx` must be 0, 1, 2, ... in file order. This is the order in which the budget manager
+logged the events; clock readings are not used for ordering.
+
+*Reconciliation:* Start with c = 0.0 and d = 0. For each event in order: if it is a finished or failed candidate fit, c = c +
+`charged_s`; if it is `DEPLOYMENT_REGISTERED`, d = d + 1. After **every** event, `charged_after_s == c` and `n_deployed_after == d`
+must hold.
+
+The comparison is exact, with no tolerance. The budget manager makes the same additions in the same order on 64-bit floats, and Parquet
+stores them without loss. `charged_s` of each fit must also equal its row in `timings`, and must be 0.0 for the initial fit.
+
+| Case | Result |
+|---|---|
+| Candidate fits exist | `charged_s` = `charged_after_s` of the last event |
+| No candidate fit | `charged_s`, `candidate_pipeline_fit_s` and `candidate_wall_s` are exactly 0.0, not `null` |
+| No event at all, or no completed initial fit | `MetricsError`: a completed run always has at least the two initial events |
+
+`candidate_pipeline_fit_s` and `candidate_wall_s` are added in the same event order. In Phase 3 the first therefore equals `charged_s`
+exactly, which is one more check.
+
+#### 3.2.4 Which runs may stand together in a table
+
+**Expected matrix.** The code that builds the tables receives an `ExpectedMatrix`, made **before** the runs from the approved
+configuration. For the pilot it belongs to M3j.
+
+| Level | Fields |
+|---|---|
+| Matrix | `schema_version`, `experiment_id`, `commit`, `package_version` |
+| Per run | the 10 key fields of the run manifest; `config_sha256`; `config_ref`; the complete expected `data` block |
+
+`config_sha256` covers the whole `config.json`: stage, stream, feature set, family, all model parameters, seed, window, delay, all
+policy and detector parameters, budget profile and limits. One changed parameter therefore makes a run unexpected.
+
+**Refused, naming the run:** an expected run is missing; a run of this `experiment_id` is not in the matrix; two runs have the same
+key; hash, reference, data block or commit differ from the matrix; the working tree was changed (`dirty`); a completed run has no
+`metrics.json` or it fails `verify_metrics`. A run repeated for verification uses its own `experiment_id`.
+
+**Matching levels**
+
+| Level | Must be equal | Fields |
+|---|---|---|
+| **1. All runs** | everywhere | `experiment_id`; stage `validation`; feature set; window; budget profile and limits; commit, clean tree, package version; manifest and table schema versions; load 1/1 with `exclusive_lock`; environment (§3.2.5). Real data also: build ID and SHA-256 of `features.csv` and `partitions.json` |
+| **2. One stream** | over all its families, policies and delays | `source_sha256`; first and last session and date (the split); the scored set: origins, label states and `y_true`; MAE and RMSE of the zero forecast |
+| **3. One model setting** | all runs of a family; all runs of a policy and detector | family: all parameters and the model seed. Policy: all parameters and `config_ref` |
+| **4. One start** | stream and delay, over all families and policies | initial training window: first and last origin, number of rows, training mean. Within one family also the training fingerprint |
+
+The initial window depends on the delay, because labels arrive later. The fingerprint contains the family, so it can only be compared
+within one.
+
+**What may vary**
+
+| Table | Free dimension | Controlled in each comparison |
+|---|---|---|
+| `model_comparison.csv` | **family** with its approved parameters | stream (with scenario and generation seed), delay, policy P0, profile, model seed, window; levels 1, 2 and 4 |
+| `policy_comparison.csv` | **policy-detector configuration:** policy, detector and all their approved parameters together | data kind, scenario, family with parameters, delay, profile, model seed, window, the same set of streams; levels 1 to 4 |
+
+#### 3.2.5 Environment of the experiment
+
+**Two sources, because the accepted run manifest does not change**
+* **Per run,** already in every run manifest (`environment`, DATA_SCHEMA §9.13.8).
+* **Experiment records (new).** The script that carries out the experiment writes one at the **beginning and end of every session**,
+  that is, of every process that carries out runs. They hold what the run manifest does not record.
+
+The items of a record are in DATA_SCHEMA §9.13.15.
+
+Each record is a write-once file, `aggregates/<experiment_id>/records/<number>_<start or end>.json`. Only the standard library is used
+to read the Windows items. Off Windows they are recorded as `not_applicable`.
+
+**Every run is covered without relying on clocks.** A run belongs to the interval between the last record that does not list it and the
+first one that does. The first record must list none of the runs, and one record must list all of them. If a session is interrupted and
+has no `end` record, the next `start` record closes the gap. Records written after all runs exist are ignored.
+
+| Item | A difference is |
+|---|---|
+| Operating system, release, version with build | **material** |
+| **Revision (UBR): any change, during a session or between sessions, also if `ucrtbase.dll` is identical** | **material** |
+| `ucrtbase.dll` | **material** |
+| Python version, implementation, compiler; machine type; byte order | **material** |
+| All ten recorded packages, among them NumPy, SciPy, scikit-learn, River, pandas, PyArrow | **material** |
+| NumPy's BLAS library: name and version | **material** |
+| Loaded thread pools: version and thread count of a library present in both runs. This is the state outside fitting; every fit is limited to one thread by the accepted model code | **material** |
+| Thread environment variables | **material** |
+| CPU model; number of logical cores | **material** (A-49 clarification) |
+| **Power plan, power mode, AC or battery, battery saver** | recorded; a change does not refuse the tables but sets `timing_conditions_changed` in the table manifest and lists the records concerned |
+| Charge in percent | recorded only |
+| Windows edition and display version, if version and revision are equal | not material |
+| PyArrow's own thread counts; a thread pool that only one run lists | not material |
+| `platform` text, `model_source` | not compared: derived from other items |
+| Time, run ID, folder path | irrelevant |
+
+**Rules**
+1. A material difference between any two runs or records refuses the **whole** table set, because `policy_comparison.csv` contains
+   times. The message names the runs or records and the item. For a changed revision the reason is stated as "timing and runtime not
+   comparable"; it does not claim that forecasts differ.
+2. A material item that cannot be read counts as a difference, never as equal.
+3. Finished runs are not affected and stay valid as single runs. Only the comparison is refused.
+
+**Limitation: background load is not controlled.** Other programs, virus scans, indexing, updates in the background, temperature and
+processor frequency can change fit times, wall times and policy times. The lock excludes only a second experiment process in the same
+results folder. Power is recorded only at the beginning and end of a session, so a change in between that is reversed is not seen.
+Times are therefore descriptive measurements under recorded, not controlled, conditions; small differences between policies must not be
+interpreted. MAE, RMSE, ratios and counts do not depend on load, because the budget of Phase 3 is unlimited. The Phase 3 report repeats
+this limitation.
+
+**Practical consequence:** pause Windows updates before the pilot, and run it on AC power with a fixed power plan.
+
+#### 3.2.6 Aggregation
+
+**Grouping keys**
+
+| Table | One row per | Real | Synthetic |
+|---|---|---|---|
+| `run_metrics.csv` | expected run | stream = stock; scenario and generation seed empty | stream, scenario and generation seed filled |
+| `model_comparison.csv` | data kind, stream, scenario, generation seed, family, delay, profile, model seed, window; P0 only | one row per stock | one row per scenario **and** seed |
+| `policy_comparison.csv` | data kind, scenario, family, policy, detector, delay, profile, model seed, window | averaged over **stocks** | averaged over **generation seeds** within one scenario |
+
+Only one dimension is ever averaged: the stream. Everything else is a key, so a mean over data kinds, scenarios, families, policies,
+detectors, delays, windows or model seeds cannot arise. No row has the value "all".
+
+**Structure of the approved data**
+
+| | Real data | Synthetic data |
+|---|---|---|
+| Stream | one per stock, for example `real_INFY` | one per scenario **and** generation seed |
+| Streams per stock | exactly 1 | there are no stocks |
+| Generation seeds per stream | none | exactly 1; five seeds are five streams |
+| `model_seed` | one fixed value, 42 | one fixed value, 42 |
+| Runs per stream and policy configuration | exactly 1 | exactly 1 |
+
+Aggregation therefore has **two levels**:
+
+1. **Run:** every scored origin has the same weight. Result: one value x per metric.
+2. **Streams,** within one row of `policy_comparison.csv`: with the m streams of the cohort,
+   mean = fsum(x) / m and sd = sqrt(fsum((x - mean)^2) / (m - 1)).
+   For real data the streams are the stocks; for synthetic data they are the seeds of **one** scenario.
+
+| Question | Answer |
+|---|---|
+| Are seeds averaged within streams? | No. A synthetic stream has one generation seed. Seeds are averaged **over** streams, within one scenario. |
+| Are streams averaged within stocks? | There is nothing to average: a stock has one stream. |
+| How do stocks get equal weight? | Each stock gives exactly one value to the mean, whatever its number of origins, updates or fit seconds. |
+| How is `model_seed` handled? | It is a key column of every table, never an average. Phase 3 has the single value 42 (A-53); a second value in one matrix is refused. If a later approved protocol uses several, they would give **separate rows**. An average over them would need its own decision. |
+
+For m = 1 the sd is empty; for m = 0 mean and sd are empty. Relative metrics are means of the per-run ratios. There is no further
+level: no mean over scenarios, families, policies, delays or data kinds.
+
+**Worked example.** All numbers are invented; they are not results.
+
+**Real, two stocks,** one family, one delay, `mae_vs_zero`:
+
+| | Stock 1 (718 origins) | Stock 2 (650 origins) | mean | sd | n |
+|---|---|---|---|---|---|
+| P0 | 0.99 | 1.03 | (0.99 + 1.03) / 2 = **1.010** | 0.0283 | 2 |
+| P1 | 0.97 | 1.07 | (0.97 + 1.07) / 2 = **1.020** | 0.0707 | 2 |
+
+The different numbers of origins have no influence: each stock counts one half.
+
+**Synthetic, one scenario, five intended seeds.** The P1 run of seed 1003 failed. `mae_vs_zero`:
+
+| | 1000 | 1001 | 1002 | 1003 | 1004 | mean | sd | n |
+|---|---|---|---|---|---|---|---|---|
+| P0 | 0.98 | 1.02 | 1.00 | *(0.90)* | 1.04 | **1.010** | 0.0258 | 4 |
+| P1 | 0.96 | 1.00 | 1.02 | failed | 1.02 | **1.000** | 0.0283 | 4 |
+
+* P0: expected 5, used 4, failed 0, excluded 1. P1: expected 5, used 4, failed 1, excluded 0.
+* Why this matters: with all five of its seeds P0 would show 0.988 and look better than P1. On the seeds both completed, the order is
+  reversed.
+* If the run of seed 1003 were **absent** instead of stored as failed, no table would be built.
+
+**One undefined metric.** For P1 and seed 1001, `rmse_vs_zero` is `null`, for example with the reason `not_finite`. Seed 1001 is then
+left out of **this metric** for both policies: `rmse_vs_zero_n` = 3 (seeds 1000, 1002, 1004) in both rows. `mae_vs_zero_n` stays 4, and
+the `n_runs_...` columns do not change.
+
+**A stock without a valid value.** A stock has one stream. If its value is undefined for one configuration, the stock leaves that metric
+for all configurations; it is not replaced by 0. The common number is reported in `<metric>_n`, next to `n_runs_expected`. If no stream
+remains, mean and sd are empty and `<metric>_n` is 0. Metrics with different `<metric>_n` must not be set against each other without
+saying so.
+
+**Not part of the protocol:** several streams per stock, several generation seeds per stream, or several model seeds. Such data are
+refused.
+
+#### 3.2.7 Cohorts
+
+A **comparison block** is one data kind, scenario, family, delay, profile, model seed and window. Its cohort is the set of streams for
+which **every** expected policy configuration completed. Only these enter means, standard deviations, counts and times.
+
+| Column | Meaning, per policy configuration |
+|---|---|
+| `n_runs_expected` | runs in the matrix |
+| `n_runs_used` | completed and stream in the cohort |
+| `n_runs_failed` | stored as failed |
+| `n_runs_excluded` | **completed**, but left out because another policy failed on that stream |
+
+Always: expected = used + failed + excluded. Example with 10 stocks, where only P2 fails, and only on TITAN:
+
+| Policy | expected | used | failed | excluded |
+|---|---|---|---|---|
+| P2 | 10 | 9 | 1 | 0 |
+| each other configuration | 10 | 9 | 0 | 1 |
+
+Nothing disappears: `run_metrics.csv` keeps the values of excluded runs and marks them.
+
+**Per metric:** if a metric is `null` for one policy on one stream, that stream is left out of **this metric for all policies** of the
+block. `_n` shows the number used, and it is equal in all rows of a block. The `n_runs_...` columns describe runs and do not change.
+
+**The model table is matched, but excludes nothing.** It does not need the same treatment, because it contains **no averages**. Each
+row is one run, and families are compared on the same stream row by row, so a failure elsewhere cannot distort a value. Leaving
+completed rows out would also break the rule that every per-stock value is reported.
+
+The matching state is shown instead: `n_families_expected`, `n_families_completed` and `families_matched`. Anyone who averages this
+table later must use only rows with `families_matched = 1`. A failed run keeps its row, with empty metrics.
+
+In the pilot, linear and gradient boosting have one synthetic stream and the other two families have more. The expected number is
+therefore counted per stream and delay.
+
+#### 3.2.8 What a policy comparison means
+
+**Configurations, not isolated policies.** A row stands for one complete configuration. Phase 3 has five: P0; P1 with 63 sessions; P2
+with its threshold and window; P3 with ADWIN; P3 with Page–Hinkley.
+
+| Comparison | What changes | What may be said |
+|---|---|---|
+| P0, P1 or P2 against P3 with one detector | policy **and** detector | "configuration A had a smaller or larger value than configuration B on these streams". **No** effect of the policy alone, and **no** superiority of a policy |
+| P3 with ADWIN against P3 with Page–Hinkley | detector type and its parameters | a difference between two detector configurations within P3; not which detector is better in general |
+| P0, P1 and P2 with each other | the rule and its parameters | a difference between these settings; other settings could change it |
+
+* Tables and texts always name the full configuration, for example "P3 with ADWIN", never only "P3". The two P3 configurations are
+  never averaged or merged, and the better one never stands for P3.
+* Phase 3 makes no superiority claim at all: the settings are preliminary, the data are validation data, and nothing is selected (A-101).
+* The file keeps its approved name `policy_comparison.csv`. The table manifest states: `comparison_unit = policy_detector_configuration`.
+
+**Which metrics have a common reference**
+
+| Metric | Reference | Between policies of one block |
+|---|---|---|
+| `mae_model`, `rmse_model` | none; same scored origins for all | **valid** |
+| `mae_vs_zero`, `rmse_vs_zero` | zero forecast: identical for all policies, families and delays of a stream | **valid** |
+| `mae_zero`, `rmse_zero` | is the reference itself | identical by construction; a check, not a comparison |
+| `mae_train_mean`, `rmse_train_mean` | mean of the training window of the model **in use** | **policy-dependent diagnostic** |
+| `mae_vs_train_mean`, `rmse_vs_train_mean` | the same | **policy-dependent diagnostic** |
+
+**Why the last four are different.** A policy that updates its model also changes the training window, and with it the reference. The
+ratio can fall because the model got better or because the reference got worse. Two policies with the same model error can have
+different ratios.
+
+**Rules**
+* The per-run values stay in `metrics.json` and `run_metrics.csv`. There they answer: did this run's model do better than the mean of
+  its own training data?
+* In `policy_comparison.csv` they stay as diagnostics. Their names begin with `policy_dependent_`, they stand after the
+  common-reference columns, and the table manifest gives every column its role.
+* They are never used to rank policies or to claim that one is better, in tables, reports or text.
+* In `model_comparison.csv` they keep their normal names. There P0 never updates, so all families of one stream and delay share the
+  same training mean (checked at level 4 of §3.2.4).
+
+**Common-reference metrics are not a verdict either.** They are descriptive, for validation data and preliminary settings, within one
+family, delay and scenario. Phase 3 selects nothing (A-101); tests and confidence intervals belong to Phase 5. The mean of the ratios
+is not the ratio of the means, so both `mae_model` and `mae_vs_zero` are given.
+
+
 ## 4. Experimental design [PROPOSED; to be re-sized after Phase 3]
 
 Factors: stream (10 stocks; NIFTY 50 is not a target in Phase 3, A-46; see §9), model family (4), policy (5: the core
@@ -246,7 +651,7 @@ cost: run tree families on 20 seeds, use fewer synthetic scenarios for GB, or us
 once, each pinned to one thread, and record machine load at run start and end. Timing-sensitive runs (budget
 sweeps) run alone.
 
-### 4.1 Run matrix of the Phase 3 pilot [APPROVED A-50, A-53, A-101, A-102; not executed (M3j)]
+### 4.1 Run matrix of the Phase 3 pilot [APPROVED A-50, A-53, A-101, A-102; carried out 2026-12-31 (M3j)]
 
 Source: `configs/experiments/phase3_pilot.yaml`, unchanged. One run is one stream, one model family, one policy configuration, one delay
 and one model seed.
@@ -284,6 +689,9 @@ configuration and 360 per delay.
 * **Reproducibility (A-49):** repeating a run in an equivalent environment gives byte-identical deterministic content; measured times
   differ. Repeats serve verification only, are stored as runs of their own and are **not** part of the 720. Which runs are
   repeated is fixed in the authorization of M3j, before any result is seen.
+  *(2026-12-31, before the first run; execution note to A-49 and A-102:)* 80 runs, `phase3_pilot_repeat`: every family, policy
+  configuration and delay once per data kind, on ICICIBANK (40), on `concept_abrupt_medium` with seed 1000 (20) and on the smoke-check
+  stream (20). Compared are status, all deterministic table contents and all metrics except times. A difference is reported, not hidden.
 * **Completeness:** before execution the generated run list must have exactly 720 different entries with the partial sums above. After it, every
   entry is accounted for as completed or failed.
 * **Duration:** about 1.5 to 2 hours for one pass in one process. This is an **estimate** extrapolated from the INFY runs of the M3f
@@ -380,7 +788,7 @@ A-40 tolerances, not by bytes.
 
 *Reference forecasts (2026-12-24, A-85):* `predictions` schema version 1 does not contain them. They stay required
 (A-45) and are added with schema version 2 in M3g (formerly "M4", A-97). *Implemented 2026-12-29 (`e52a206`):* a run returns
-version 2 in memory; the file itself belongs to M3h.
+version 2 in memory; the file is written since M3h.
 
 *Decision log (2026-12-25, A-88):* `decisions` schema version 1 (DATA_SCHEMA §9.11) has one row per session of the stage,
 also for sessions without a forecast. It holds the decision, the reason code, the model version before and after, the
@@ -393,6 +801,11 @@ supporting values of the decision. P0 keeps version 1. P3 uses version 2 with `n
 *Implementation status (2026-12-27, after M3f):* the runner returns both tables, the deployed models, the budget state and
 the budget events in memory. No run ID, run directory or file of the table above is produced yet.
 
+*Implementation status (2026-12-30, after M3h, `31f1177`):* `run_and_store` (`experiments/storage.py`) writes every file of the table above
+except `metrics.json` (M3i). `results/index.csv` is rebuilt from the manifests. Aggregates and figures do not exist yet.
+
+*Implementation status (2027-01-01, after M3j):* `metrics.json` and the aggregates exist (M3i). Statistical tests and figures belong to Phase 5.
+
 Experiment-level outputs, all written by the engine (`reporting` module; spec §10.4):
 
 | Path | Content |
@@ -402,6 +815,10 @@ Experiment-level outputs, all written by the engine (`reporting` module; spec §
 | `results/aggregates/<experiment_id>/policy_comparison.csv` | metrics and costs by policy × family × D × profile × data_kind (means, sd, bootstrap CIs) |
 | `results/aggregates/<experiment_id>/statistical_tests.csv` | paired tests, effect sizes, Holm-adjusted p-values |
 | `artifacts/figures/<experiment_id>/` | static figures for every dashboard view and for the report |
+
+*Clarified 2026-12-30 (A-99 clarification on comparison tables):* the tables of one build stand in an immutable folder of their own,
+`results/aggregates/<experiment_id>/<generation ID>/`, with `run_metrics.csv` as a third table and a manifest (DATA_SCHEMA §9.13.13 and
+§9.13.14). Bootstrap confidence intervals and tests stay in Phase 5.
 
 Aggregated tables and figures are regenerated **only** from these files by scripts in `scripts/` (spec §9.4, §11).
 A schema version field and a regression test protect this structure (spec §12.1). The Phase 7 dashboard reads

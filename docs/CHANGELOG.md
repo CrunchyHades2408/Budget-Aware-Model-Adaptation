@@ -2,6 +2,69 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 signed off; documentation only] — 2027-01-01
+- **A-103:** Phase 3 COMPLETED, user sign-off 2027-01-01. Accepted HEAD `0470d6c22e5596837f213232f48957596059906a`. No code, test, configuration, dependency,
+  result or evidence hash changed; the accepted limitations stay in force.
+- GitHub publication of the Phase 3 branch is authorized and not yet verified. Phase 4 is not started.
+- Status in DECISION_LOG, PHASE_STATUS, README, PHASE_3_IMPLEMENTATION_REPORT (status paragraph only) and the specification (v1.25). Two line
+  breaks in the head of the specification are written as `<br>` instead of trailing spaces, so that `git diff --check` is clean.
+
+## [Phase 3 M3j and M3k: validation pilot, report and close-out] — 2027-01-01
+### Code
+- `1b95197`: `experiments/pilot.py` (plan, run and continue, repeats) and `reporting/summary.py` (tables of the report).
+- `d41a569`: `pilot repeat` passes all stocks to the reader of the build; before, it stopped before the first repeat.
+### Tests
+- 29 new tests. `bbbaaf3`: every report column shows its own value. `4106bb6`: tests no longer read the held lock file. Windows acceptance
+  at `d41a569`: 2,615 collected, 2,612 passed, 3 skipped, 0 failed; 39 of 39 deliberate breaks caught.
+### Pilot
+- At `4106bb6`: 720 runs completed, 0 failed; 80 of 80 repeats identical; metrics and tables agree with an independent recalculation.
+  Neither P3 configuration asked for an update. Validation data and preliminary settings; nothing selected.
+### Docs
+- PHASE_3_IMPLEMENTATION_REPORT (new); implementation note in DECISION_LOG, no decision text changed; status in PHASE_STATUS, TESTING, README,
+  EXPERIMENTAL_PROTOCOL, DATA_SCHEMA, SOFTWARE_ARCHITECTURE and the specification.
+
+## [Phase 3 M3i accepted; M3j authorized; documentation before the pilot] — 2026-12-31
+- `05bfcd8` (M3i): `evaluation/metrics.py`, `reporting/environment.py`, `reporting/aggregates.py`, `reporting/generations.py`; 331 new
+  tests; no existing file changed. Windows acceptance: 2,586 collected, 2,583 passed, 3 skipped, 0 failed; all accepted digests
+  reproduced; 94 runs, 3,069 metric values and 11,966 table cells agree with an independent recalculation; 109 of 109 deliberate breaks
+  caught. The first run of the acceptance failed because of an error in the check script; both logs are kept.
+- Written before the first pilot run: which 80 runs are repeated (EXPERIMENTAL_PROTOCOL §4.1); `planned_runs.json` (DATA_SCHEMA §9.13.14).
+- DECISION_LOG: implementation note to A-97, A-99 and A-100; execution note to A-49 and A-102. No decision text changed. PHASE_STATUS.
+
+## [Phase 3 M3i: clarification of metrics and comparison tables; documentation only] — 2026-12-30
+- A-100 clarification: exact meaning of requests, sources and formulas of every metric, matching of runs, environment rules, aggregation,
+  cohorts, and what a policy comparison may say. No metric added or removed.
+- A-99 clarification on comparison tables: `run_metrics.csv`, exact columns, `n_runs_failed`, immutable generation folders with a complete
+  generation ID, `CURRENT.json`, publishing under the M3h lock, repeated builds, experiment records.
+- The approved texts are unchanged; dated notes point to the new sections. EXPERIMENTAL_PROTOCOL §3.1 (note), §3.2 (new), §8 (note);
+  DATA_SCHEMA §9.13.10 (exact schema), §9.13.13 (exact columns), §9.13.14 and §9.13.15 (new); DECISION_LOG; PHASE_STATUS. No code, test or
+  configuration change. M3i is not implemented.
+
+## [Phase 3 M3h: run storage and manifest; documentation close-out] — 2026-12-30
+### Code
+- `31f1177`: `persistence/runs.py` (new: results folder with an exclusive lock, run ID, write-once files, manifest, verified reader, run
+  index, extension point); `experiments/storage.py` (new: `run_and_store`, `config.json`, tables, checks between the stored tables);
+  `persistence/schemas.py` (`MODELS`, `BUDGET_EVENTS`, `TIMINGS`, `EVENTS`); `persistence/tables.py` (`SELECTED_PARQUET_VARIANT` is
+  `zstd3`, A-98).
+- Unchanged: run loop, model-update lifecycle, models, streams, policies, drift detectors, budget manager, configuration, dependencies.
+### Tests
+- 167 new tests (80 unit, 87 integration); in eight existing test files only the assertions that no variant is selected changed; no test
+  was removed. Windows acceptance: 2,255 collected, 2,252 passed, 3 skipped, 0 failed; 70 of 70 checks; the accepted M3e, M3f and M3g
+  checks, unchanged, gave the accepted digests; 80 INFY, 5 synthetic and 1 failed run stored and read again; 67 of 67 deliberate breaks
+  caught. Log and hashes: PHASE_3_M3H_ACCEPTANCE_REPORT.
+- **Limitation:** INFY only on real data; no P3 run on real data had a successful deployment. No metric was calculated.
+### Decisions
+- None new. Implementation note to A-97, A-98 and A-99; their texts are unchanged.
+### Docs
+- PHASE_3_M3H_ACCEPTANCE_REPORT (new); TESTING (status, §7); PHASE_STATUS (M3h complete; M3i–M3k not implemented); DECISION_LOG;
+  DATA_SCHEMA §9, §9.5, §9.7, §9.10–§9.13; EXPERIMENTAL_PROTOCOL (status, §8); SOFTWARE_ARCHITECTURE §3, §4, §11; README. The
+  specification stays v1.24: only its status and the close-out plan change, because no decision was added.
+
+## [Phase 3 M3h: clarification of the run storage design; documentation only] — 2026-12-30
+- A-99 clarification, original text unchanged: metrics are added through one pre-finalization extension point, so that a finished folder
+  is never changed; one experiment process per results folder, by an operating-system lock; `ground_truth_sha256` covers the exact
+  `ground_truth.json` bytes and is provenance. DECISION_LOG; DATA_SCHEMA §9.13. No code, test or configuration change.
+
 ## [Phase 3 M3g: zero and training-window-mean reference forecasts; documentation close-out] — 2026-12-29
 ### Code
 - `e52a206`: `models/forecaster.py` (`FittedModel.train_mean`, the exact mean of the training targets, fixed at the fit and not part of
