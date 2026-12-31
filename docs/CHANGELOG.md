@@ -2,6 +2,13 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 3 signed off; documentation only] — 2027-01-01
+- **A-103:** Phase 3 COMPLETED, user sign-off 2027-01-01. Accepted HEAD `0470d6c22e5596837f213232f48957596059906a`. No code, test, configuration, dependency,
+  result or evidence hash changed; the accepted limitations stay in force.
+- GitHub publication of the Phase 3 branch is authorized and not yet verified. Phase 4 is not started.
+- Status in DECISION_LOG, PHASE_STATUS, README, PHASE_3_IMPLEMENTATION_REPORT (status paragraph only) and the specification (v1.25). Two line
+  breaks in the head of the specification are written as `<br>` instead of trailing spaces, so that `git diff --check` is clean.
+
 ## [Phase 3 M3j and M3k: validation pilot, report and close-out] — 2027-01-01
 ### Code
 - `1b95197`: `experiments/pilot.py` (plan, run and continue, repeats) and `reporting/summary.py` (tables of the report).

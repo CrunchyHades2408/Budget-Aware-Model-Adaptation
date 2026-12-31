@@ -8,7 +8,7 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 | 0 — Research design and feasibility | — | **COMPLETED** (milestone, user 2026-12-18) | passed |
 | 1 — Financial data acquisition and preprocessing (incl. environment) | Engine | **COMPLETED** (user sign-off 2026-12-19 19:29 IST, A-33); final build `build-20261219T135331Z-b39f2445`; accepted limitations and evidence backlog in DECISION_LOG §2 A-33, §5B | passed |
 | 2 — Synthetic drift simulation and delayed feedback | Engine | **COMPLETED** (user sign-off 2026-12-20, A-41); merged into `main` by PR #1, merge `b59dedd`; Windows and Linux 236 passed, 2 skipped, 0 failed | passed |
-| 3 — Forecasting models and adaptation baselines (+ budget interface, ADR-004) | Engine | **IMPLEMENTED AND ACCEPTED ON WINDOWS; final user review pending** — M0–M3k done, 2027-01-01, report `docs/PHASE_3_IMPLEMENTATION_REPORT.md`; authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; M0, M1 (A-53 follow-up) accepted; M2 plan approved (A-54–A-58); M2.1 (environment, `threadpoolctl` dependency, dependency API tests) accepted; M2.2 accepted (Windows 398 passed / 3 skipped; Linux 399 / 2); M2.3 (canonical JSON, typed Parquet tables; A-59–A-63) accepted (Windows 476 / 3); Windows-first workflow (A-64); **M2.4 Parquet determinism probe complete**: M2.4a (`4a70e89`), M2.4b (`8909b2e`) and its corrective follow-up (`1e0ab80`) accepted on Windows (581 passed / 3 skipped) and Linux (582 / 2), M2.4c documentation and decisions A-65–A-72 (report `docs/PHASE_3_M24_DETERMINISM_REPORT.md`); **M2.5 general table comparator complete**: M2.5a (`b02dee8`) accepted on Windows (664 passed / 3 skipped) and Linux (665 / 2), M2.5b documentation and decisions A-73–A-78; no Parquet variant selected at that point (approved later, A-98); **M3a** (streams and label gate, `7798bb1`; Windows 824 passed / 3 skipped) and **M3b** (prediction table, `5d5db0b`; Windows 923 / 3) accepted, A-79–A-84; **M3c** (four forecasting models, `77135a4`; Windows 1,128 / 3) accepted, A-86; **M3d COMPLETE** (fit timer `d33c82a`; run loop, permissive budget manager, decision log and P0 `012c0fc`; Windows 1,353 / 3), A-87, A-88; **M3e COMPLETE** (P1 and P2 policies `ea0b335`; shared model-update lifecycle and decision table version 2 `e41a6b3`; Windows 1,602 / 3), A-89–A-92; **M3f COMPLETE** (P3 drift-detector baseline with ADWIN or Page–Hinkley, `8fe8b73`; Windows 1,949 / 3), A-92 amendment, A-93–A-96; no real INFY run had a deployment; **close-out decisions recorded 2026-12-28** (A-97–A-102, A-44 amendment): Parquet variant `zstd3` approved; **M3g COMPLETE** (zero and training-window-mean reference forecasts, prediction table version 2, `e52a206`; Windows 2,085 / 3), A-45, A-85, A-97; **M3h COMPLETE** (run storage and manifest, Parquet variant `zstd3`, `31f1177`; Windows 2,252 / 3), A-97–A-99; **M3i COMPLETE** (metrics and comparison tables, `05bfcd8`; Windows 2,583 / 3); **M3j COMPLETE** (pilot: 720 of 720 runs completed, 80 of 80 repeats identical; `4106bb6`, correction `d41a569`; Windows 2,612 / 3); **M3k COMPLETE** (report) | Phase 3 acceptance gate (spec §13); user approval |
+| 3 — Forecasting models and adaptation baselines (+ budget interface, ADR-004) | Engine | **COMPLETED** (user sign-off 2027-01-01, A-103); accepted HEAD `0470d6c`; M0–M3k done, report `docs/PHASE_3_IMPLEMENTATION_REPORT.md`; authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; M0, M1 (A-53 follow-up) accepted; M2 plan approved (A-54–A-58); M2.1 (environment, `threadpoolctl` dependency, dependency API tests) accepted; M2.2 accepted (Windows 398 passed / 3 skipped; Linux 399 / 2); M2.3 (canonical JSON, typed Parquet tables; A-59–A-63) accepted (Windows 476 / 3); Windows-first workflow (A-64); **M2.4 Parquet determinism probe complete**: M2.4a (`4a70e89`), M2.4b (`8909b2e`) and its corrective follow-up (`1e0ab80`) accepted on Windows (581 passed / 3 skipped) and Linux (582 / 2), M2.4c documentation and decisions A-65–A-72 (report `docs/PHASE_3_M24_DETERMINISM_REPORT.md`); **M2.5 general table comparator complete**: M2.5a (`b02dee8`) accepted on Windows (664 passed / 3 skipped) and Linux (665 / 2), M2.5b documentation and decisions A-73–A-78; no Parquet variant selected at that point (approved later, A-98); **M3a** (streams and label gate, `7798bb1`; Windows 824 passed / 3 skipped) and **M3b** (prediction table, `5d5db0b`; Windows 923 / 3) accepted, A-79–A-84; **M3c** (four forecasting models, `77135a4`; Windows 1,128 / 3) accepted, A-86; **M3d COMPLETE** (fit timer `d33c82a`; run loop, permissive budget manager, decision log and P0 `012c0fc`; Windows 1,353 / 3), A-87, A-88; **M3e COMPLETE** (P1 and P2 policies `ea0b335`; shared model-update lifecycle and decision table version 2 `e41a6b3`; Windows 1,602 / 3), A-89–A-92; **M3f COMPLETE** (P3 drift-detector baseline with ADWIN or Page–Hinkley, `8fe8b73`; Windows 1,949 / 3), A-92 amendment, A-93–A-96; no real INFY run had a deployment; **close-out decisions recorded 2026-12-28** (A-97–A-102, A-44 amendment): Parquet variant `zstd3` approved; **M3g COMPLETE** (zero and training-window-mean reference forecasts, prediction table version 2, `e52a206`; Windows 2,085 / 3), A-45, A-85, A-97; **M3h COMPLETE** (run storage and manifest, Parquet variant `zstd3`, `31f1177`; Windows 2,252 / 3), A-97–A-99; **M3i COMPLETE** (metrics and comparison tables, `05bfcd8`; Windows 2,583 / 3); **M3j COMPLETE** (pilot: 720 of 720 runs completed, 80 of 80 repeats identical; `4106bb6`, correction `d41a569`; Windows 2,612 / 3); **M3k COMPLETE** (report) | passed |
 | 4 — Custom BAAP-v1 algorithm and budget enforcement | Engine | Not started | — |
 | 5 — Experiments, comparison and evaluation | Engine | Not started | — |
 | 6 — Research engine integration, validation and reproducibility audit | Engine | Not started | — |
@@ -16,15 +16,31 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 
 ## Status categories (A-19)
 
-* **Phase completion:** Phases 0, 1 and 2 completed; Phase 3 implemented and accepted on Windows, final user review pending; Phases 4–7 not started.
-* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-102, plus the dated A-35 correction, A-44 amendment, A-49 clarification, A-86 implementation note, A-92 amendment, the clarifications of A-93, A-94 and A-96, the two A-99 clarifications, the A-100 clarification and the implementation notes to A-93–A-96, to A-45, A-85, A-97 and A-99, and to A-97, A-98 and A-99). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
+* **Phase completion:** Phases 0, 1, 2 and 3 completed; Phases 4–7 not started.
+* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-103, plus the dated A-35 correction, A-44 amendment, A-49 clarification, A-86 implementation note, A-92 amendment, the clarifications of A-93, A-94 and A-96, the two A-99 clarifications, the A-100 clarification and the implementation notes to A-93–A-96, to A-45, A-85, A-97 and A-99, and to A-97, A-98 and A-99). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
 * **Pending decisions:** DECISION_LOG §4 (later-phase items: D-06, D-07, D-09, D-12, P-13, P-15, P-17–P-19, P-21, P-22, P-24). Phase 3 entry items D-05, D-11, P-14, P-16, P-20, P-32, P-42–P-44 decided (A-43–A-51). Evidence backlog: §5B (U-01, U-02a–c, U-03, U-06; optional U-04).
 * **Blocked or open verification tasks:** DECISION_LOG §5 (V-01–V-04 NSE validation, corporate actions, holiday
   list; V-05 Yahoo on Windows; V-10 Windows install; …).
 
-## Next gate (2027-01-01, Phase 3 implemented)
+## Next gate (2027-01-01, Phase 3 signed off)
 
-**Next: the user's final review of Phase 3** (PHASE_3_IMPLEMENTATION_REPORT). Phase 4 does not start and nothing is merged without it.
+**Phase 3 is COMPLETED and SIGNED OFF** by the user on 2027-01-01 (A-103). Final accepted implementation and documentation HEAD:
+`0470d6c22e5596837f213232f48957596059906a`.
+
+| | |
+|---|---|
+| Windows acceptance | 2,612 passed, 3 skipped, 0 failed |
+| Deliberate breaks | 39 of 39 caught |
+| Pilot | 720 of 720 runs completed |
+| Repeats | 80 of 80 identical |
+| GitHub publication of the Phase 3 branch | authorized by the user; **not yet verified as completed** |
+| Phase 4 | **not started**; needs its own authorization |
+
+The limitations of PHASE_3_IMPLEMENTATION_REPORT §8 stay in force. Hard budget enforcement is not delivered; it belongs to Phase 4.
+
+## Earlier next gate (2027-01-01, Phase 3 implemented)
+
+*Then open: the user's final review of Phase 3 (PHASE_3_IMPLEMENTATION_REPORT), given the same day as A-103.*
 
 * **M3j code** accepted at `4106bb6` (log `windows_validation_m3j_4106bb6_20261231T203517.log`) and, with one correction, at `d41a569` (log
   `windows_validation_m3j_d41a569_20270101T002756.log`, SHA-256 `a5f1b47088488a30addc2aeea0256b53a947c1a29fbaf75550371d6a00533e04`; 2,615 tests collected, 2,612 passed, 3 skipped, 0 failed).
@@ -91,7 +107,7 @@ only. M3d itself contains no model update, run folder, manifest, metrics or pers
 | M3h | Run storage: run folders, manifest, run index, the remaining table schemas, Parquet variant `zstd3` in the code (A-98, A-99); **COMPLETE** (implementation and Windows acceptance), accepted 2026-12-30, `31f1177` |
 | M3i | Metrics and first comparison tables, calculated from stored runs (A-100, A-99 and their clarifications of 2026-12-30); **COMPLETE** (implementation and Windows acceptance 2026-12-31), `05bfcd8` |
 | M3j | Validation-only pilot, 720 runs (A-50, A-53, A-101, A-102); **COMPLETE**, 2027-01-01: 720 of 720 runs completed, 80 of 80 repeats identical; `1b95197`, `bbbaaf3`, `4106bb6`, `d41a569` |
-| M3k | Phase 3 report, acceptance gate and status change; **COMPLETE**, 2027-01-01; final user review pending |
+| M3k | Phase 3 report, acceptance gate and status change; **COMPLETE**, 2027-01-01; Phase 3 signed off the same day (A-103) |
 
 **Approved Phase 3 deliverables and their milestones.** None is dropped. One is moved out of Phase 3 by a dated amendment.
 

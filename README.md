@@ -198,7 +198,7 @@ Phase 1 snapshot (download and build IDs, SHA-256 of every raw file and build ou
 | 0 — Research design and feasibility | **Complete** (2026-12-18) |
 | 1 — Financial data acquisition and preprocessing | **Complete and signed off** (2026-12-19, decision A-33) |
 | 2 — Synthetic drift simulation and delayed feedback | **Complete and signed off** (2026-12-20, decision A-41) — merged into `main` (PR #1, merge `b59dedd`); Windows and Linux 236 passed, 2 skipped |
-| 3 — Forecasting models and adaptation baselines | **Implemented and accepted on Windows; final review pending** — authorized 2026-12-20 (A-42); entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; milestones M3a–M3k complete; validation pilot of 720 runs, report [`docs/PHASE_3_IMPLEMENTATION_REPORT.md`](docs/PHASE_3_IMPLEMENTATION_REPORT.md) ([`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md)) |
+| 3 — Forecasting models and adaptation baselines | **Complete and signed off** (2027-01-01, decision A-103) — not yet merged into `main`; Windows 2,612 passed, 3 skipped; entry decisions A-43–A-52; branch `phase-3-forecasting-baselines`; milestones M3a–M3k complete; validation pilot of 720 runs, report [`docs/PHASE_3_IMPLEMENTATION_REPORT.md`](docs/PHASE_3_IMPLEMENTATION_REPORT.md) ([`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md)) |
 | 4 — BAAP-v1 algorithm and budget enforcement | Not started |
 | 5 — Experiments, comparison and evaluation | Not started |
 | 6 — Research-engine integration, validation and reproducibility audit | Not started |
@@ -230,7 +230,7 @@ partitions with an evaluation mask; reports and diagnostics; a standalone NSE va
 * **Phase 2** (complete, A-41): seeded synthetic financial-like streams with known no / abrupt / gradual /
   recurring drift (concept, covariate, volatility, combined); delayed-feedback tracker (D ∈ {0, 1, 5, 20});
   OS-independent build IDs (A-38).
-* **Phase 3** (implemented, final review pending, A-42): forecasting models (linear, Ridge, random forest, gradient boosting) and the four
+* **Phase 3** (complete, A-103): forecasting models (linear, Ridge, random forest, gradient boosting) and the four
   adaptation baselines under test-then-train evaluation, with the budget-manager interface (permissive) and a
   validation-only pilot (A-50) of 720 runs with preliminary settings; nothing was selected.
 * **Phase 4:** BAAP-v1 and hard budget enforcement (update count and cumulative retraining time).

@@ -1,7 +1,8 @@
 # Phase 3 Implementation Report — Forecasting Models and Adaptation Baselines
 
-**Status:** every approved part of Phase 3 (M0–M3k) is implemented and its Windows acceptance checks have passed. The phase waits for the
-user's final review. Phase 4 is not started. Nothing of M3h–M3k has been pushed, and nothing of Phase 3 has been merged into `main`.
+**Status: COMPLETED — signed off by the user on 2027-01-01 (A-103).** Every approved part of Phase 3 (M0–M3k) is implemented and its Windows
+acceptance checks have passed. Accepted HEAD: `0470d6c22e5596837f213232f48957596059906a`. Phase 4 is not started. State at the sign-off:
+nothing of M3h–M3k has been pushed, and nothing of Phase 3 has been merged into `main`; publication is authorized, not yet verified.
 
 | | |
 |---|---|
