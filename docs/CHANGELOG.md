@@ -2,6 +2,13 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Version 1: reduced Phases 5 to 7] — 2027-01-02
+- **A-119–A-123:** scope, artificial control and Gate S, seed roles, execution set, statistics. Plan: `docs/VERSION_1_PLAN.md`; open work: `docs/VERSION_2_ROADMAP.md`.
+- New package `version1/` with the command `bama-v1`; `configs/version1/`; `persistence/reader.py`; `dashboard/`; `scripts/version1_deliberate_breaks.py`.
+- `experiments/decision_log_v3.py`: policies whose name begins with `p4_baap_v1_variant_` are checked by the rules of BAAP-v1. No other accepted module, and
+  no approved configuration, is changed.
+- Corrected documents: README, PHASE_STATUS, SOFTWARE_ARCHITECTURE §3, RESEARCH_FORMULATION §3.7.
+
 ## [Phase 4 signed off] — 2027-01-01
 - **A-118:** the user signed off Phase 4 as complete. Documentation only.
 

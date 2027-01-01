@@ -892,6 +892,8 @@ U-06; no corporate-action event may become VERIFIED without the original officia
 
 ### Phase 5 — Experiments, comparison and evaluation
 
+**Dated note, 2027-01-02 (A-119; the text below is unchanged):** Version 1 delivers this phase under a documented reduced scope. Not completed: tuning grids and frozen settings, the reserved final test, and the full set of ablations, delays and scenarios. See `docs/VERSION_1_PLAN.md` §2.
+
 **Tasks:** Implement and run the validation tuning grids and freeze the selected configurations before any test run (v1.24, A-44 amendment); run matched experiments over real and synthetic datasets; evaluate across all 10 stocks and NIFTY benchmark where available; repeat synthetic experiments across seeds; vary feedback delay, drift type/severity, update/time budgets and policy parameters; perform ablations; generate metrics, statistical summaries and plots.
 
 **Deliverables:** Reproducible experiment configs, immutable run outputs (incl. `events.parquet`), file-based run index, engine-computed aggregate tables (model and policy comparisons, synthetic vs real, statistical tests), engine-generated static figures, sensitivity/ablation analysis, and Phase 5 report. These outputs must satisfy the §10.4 contract so that Phase 7 needs no new computation.
@@ -900,6 +902,8 @@ U-06; no corporate-action event may become VERIFIED without the original officia
 
 ### Phase 6 — Research engine integration, validation and reproducibility audit
 
+**Dated note, 2027-01-02 (A-119; the text below is unchanged):** Version 1 carries out this phase for the state of Version 1. It must be repeated for Version 2.
+
 **Tasks:** Consolidate reusable APIs; validate configuration and experiment registry; test end-to-end runs; verify clean-environment setup; check result persistence and export; profile runtime and monitoring overhead; perform reproducibility audit; freeze a research-engine release candidate.
 
 **Deliverables:** Integrated research engine, stable CLI/scripts, validated experiment store, documentation, test report, reproducibility checklist, and Phase 6 report.
@@ -907,6 +911,8 @@ U-06; no corporate-action event may become VERIFIED without the original officia
 **Acceptance gate:** A new user can set up the project and reproduce a documented representative experiment; all critical tests pass; configuration, outputs, logs, and artefacts are linked; no dashboard dependency is required to run research experiments (verified by running the engine and its tests in an environment without Streamlit installed); the §10.4 output contract is validated by schema tests.
 
 ### Phase 7 — Streamlit dashboard and final research documentation
+
+**Dated note, 2027-01-02 (A-119; the text below is unchanged):** Version 1 delivers dashboard, technical report, presentation and demonstration guide. The complete research paper is not delivered and stays open.
 
 **Tasks:** Build a lightweight, local, read-only Streamlit dashboard over engine outputs (§10.4) with these views: actual vs predicted returns; forecasting-model comparisons; MAE and RMSE; concept drift events (synthetic ground truth vs detected alarms); retraining decisions (RETRAIN/WAIT/REJECT with reason codes); retraining history; update-count budget consumption; cumulative retraining-time budget consumption; comparison of all adaptation strategies; synthetic vs real-world results; plus run selection, filters and export of displayed tables. Prepare the final technical report, paper draft, presentation and demonstration. **Approved boundaries (A-15–A-17):** experiments are launched exclusively through command-line scripts or commands. The dashboard must not launch experiments, retrain models or execute experiment configurations. It may select, filter, sort and compare persisted runs. It reads outputs through a read-only Python loader that reuses the engine's tested data structures and schemas without mutable access, and never uses network requests, REST APIs or a separate backend. It prefers Streamlit's built-in charts and engine-generated visualisations, using Plotly only where an interactive view genuinely requires it.
 

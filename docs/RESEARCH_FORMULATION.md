@@ -158,6 +158,9 @@ where \(\epsilon_{\text{kill}}\) is the measured hard-stop overshoot. It was 5â€
 *Dated note, 2027-01-01 (A-108):* compliance is judged as \(C_s\le B\), without the allowance \(\epsilon_{\text{kill}}\). Only a fit that is
 stopped at its deadline can exceed B, and then the overrun is reported. Charged time is the candidate fit only.
 
+*Correction, 2027-01-02:* a fit that ends by itself just after its allowance can exceed B as well. It happened once in Phase 4 (0.043 ms; the candidate
+was rejected, charged and reported).
+
 ### 3.8 Objective and evaluation
 
 The *ideal* problem is a constrained sequential decision problem:
