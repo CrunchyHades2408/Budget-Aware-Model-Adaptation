@@ -74,6 +74,7 @@ the user, reversible), Proposed (awaiting approval), Superseded}.
 * **Note 2027-01-01:** **Accepted** (D-07, A-107, A-108, A-111), under the condition that the Windows gate M4b passes. Changed against the
   decision below: a stopped fit is charged its observed time, not the remaining budget; the worker is restarted only for another
   admitted candidate. No Windows Job Object is used.
+  The gate passed on 2027-01-01 (A-114).
 * **Decision:** admission control (λ = 1.25 × max of last 5 charged times) plus a deadline on a persistent worker
   process; terminate on overrun, charge the remaining budget, restart the worker (overhead not charged).
 * **Alternatives:** admission-only (unbounded overshoot); staged `warm_start` (changes the training procedure);

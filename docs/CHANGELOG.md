@@ -2,6 +2,11 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 M4b gate passed; M4c: budget manager with limits] — 2027-01-01
+- **A-114:** the M4b gate passed on Windows (29 of 29 criteria, commit `4654f57`).
+- `budget/enforcing.py`, `profiles.py`, `calibration.py`, `records.py`, `configs/budgets_phase4.yaml`: profiles and custom budgets, seven-fit
+  calibration, estimate, admission, charge, deployment count. `budget/protocol.py` and `budget/permissive.py` unchanged.
+
 ## [Phase 4 M4b: orphan trials outside OneDrive, no empty passes] — 2027-01-01
 - **Windows rehearsal of `1c42e91` failed (28 of 29 criteria):** the orphan trials put their results folders below the output folder, which is in
   OneDrive, and the storage refused them as it must (A-03). No orphan trial ran, yet six orphan criteria were reported as met. Both were errors

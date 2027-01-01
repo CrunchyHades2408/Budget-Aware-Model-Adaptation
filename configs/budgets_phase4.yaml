@@ -1,0 +1,24 @@
+# Phase 4 budgets (validated by budget_adaptation.budget.profiles; unknown keys rejected). configs/budgets.yaml stays the
+# Phase 3 file and is not changed.
+schema_version: 1
+
+scope: per_run                    # [APPROVED D-05, A-43, A-106] one independent budget per run
+default_profile: moderate         # [APPROVED D-06, A-106]
+
+profiles:                         # [APPROVED D-06, A-106] K = round(L / period_sessions), B = multiplier * K * tau_ref
+  strict: {period_sessions: 126, multiplier: 0.8}
+  moderate: {period_sessions: 63, multiplier: 1.0}
+  relaxed: {period_sessions: 21, multiplier: 1.25}
+
+calibration:                      # [APPROVED D-06, A-106] tau_ref = median of the fits, per (stream, family, environment)
+  n_fits: 7                       # one fit from each of seven fresh, warmed-up workers
+  retries_per_fit: 1              # an invalid fit is recorded and repeated once with a new worker
+
+estimate:                         # [APPROVED D-07, A-107]
+  safety_factor: 1.25
+  history: 5                      # charged candidate fits that are looked at
+
+accounting:                       # [APPROVED A-87, A-108]
+  charged_interval: pipeline_fit  # of a candidate, from the worker's clock
+  stopped_fit_charge: confirmed_stop_upper_bound
+  holdout_evaluation_charged: false

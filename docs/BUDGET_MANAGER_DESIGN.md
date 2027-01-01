@@ -417,7 +417,15 @@ area, so that the parent can read them after the worker has been terminated.
 
 **Code (M4b):** `budget/worker.py`, class `FitWorker`; its messages are a JSON header with raw bytes, and the model bytes are loaded only after
 hash, job, training rows and code have been compared. Guards: 60 s for start, transfer and process end; 900 s for a fit without an
-allowance (initial, warm-up, calibration). Gate: `scripts/phase4_worker_gate.py`. It is not connected to a budget manager yet (M4c).
+allowance (initial, warm-up, calibration). Gate: `scripts/phase4_worker_gate.py`, passed on Windows (A-114).
+
+**Code (M4c):** `budget/profiles.py` (profiles, custom budgets), `budget/calibration.py`, `budget/records.py` (records that extend those of the
+unchanged `protocol.py`) and `budget/enforcing.py` (`EnforcingBudgetManager`). Configuration: `configs/budgets_phase4.yaml`; the loader accepts
+only the approved values.
+
+Reason codes of a fit without a model: `R_FIT_FAILED` (exception in the fit), `R_FIT_TIMEOUT`, `R_WORKER_CRASH` (crash in the fit, or a crash or
+hang before the answer) and `R_INVALID_ANSWER`. The deadline that a caller passes must be the remaining time; an estimate that a caller passes
+is recorded and decides nothing.
 
 ### 11.6 What the worker may do
 
