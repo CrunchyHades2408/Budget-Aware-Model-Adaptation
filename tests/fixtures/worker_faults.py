@@ -5,6 +5,7 @@ warm-up; the faults start with the second job (``SECOND``), except where the nam
 """
 from __future__ import annotations
 
+import json
 import os
 import pickle
 import sys
@@ -58,13 +59,21 @@ def _needs_one_thread(self, X, y):
 _WRITES: list[str] = []
 
 
-def _note_writes(event, args):
+def _write_of(event, args) -> str | None:
+    """What an audit event opened for writing or changed; ``None`` for every other event."""
     if event == "open":
-        _, mode, flags = args
-        if any(c in (mode or "") for c in "wax+") or (flags or 0) & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND):
-            _WRITES.append(str(args[0]))
-    elif event in ("os.mkdir", "os.rename", "os.remove", "os.rmdir", "os.link", "os.symlink", "os.truncate", "subprocess.Popen"):
-        _WRITES.append(f"{event} {args[0]}")
+        name, mode, flags = args
+        writes = any(c in (mode or "") for c in "wax+") or (flags or 0) & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND)
+        return str(name) if writes and str(name).lower() != os.devnull else None
+    if event in ("os.mkdir", "os.rename", "os.remove", "os.rmdir", "os.link", "os.symlink", "os.truncate", "subprocess.Popen"):
+        return f"{event} {args[0]}"
+    return None
+
+
+def _note_writes(event, args):
+    what = _write_of(event, args)
+    if what:
+        _WRITES.append(what)
 
 
 def _report_writes(header, blobs, slots):
@@ -190,3 +199,73 @@ class Fault:
 
     def __call__(self, conn, slots, token):
         _run(self.name, conn, slots, token)
+
+
+# ---------------------------------------------------------------------------------------------- after the parent's end (A-111)
+class _Channel:
+    """The worker's channel. ``on_loss`` runs once when the parent turns out to be gone."""
+
+    def __init__(self, conn, on_loss):
+        self._conn, self._on_loss = conn, on_loss
+
+    def _guarded(self, call, *args):
+        try:
+            return call(*args)
+        except (EOFError, OSError):
+            self._on_loss()
+            raise
+
+    def send_bytes(self, message):
+        return self._guarded(self._conn.send_bytes, message)
+
+    def recv_bytes(self):
+        return self._guarded(self._conn.recv_bytes)
+
+
+class Observed:
+    """The real worker with a journal: every job, every write and its own end, with the time. ``fault`` names what it does
+    wrong once its parent is gone: ``stays``, ``another_job``, ``writes_result`` or ``saves_candidate``."""
+
+    def __init__(self, journal: str, fault: str | None = None):
+        self.journal, self.fault = journal, fault
+
+    def __call__(self, conn, slots, token):
+        handle, last = os.open(self.journal, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_APPEND), []
+
+        def note(event, **values):
+            storage = sorted(m for m in tuple(sys.modules) if m.startswith(
+                ("budget_adaptation.persistence", "budget_adaptation.experiments", "budget_adaptation.reporting")))
+            line = json.dumps({"event": event, "at_s": time.perf_counter(), "storage_code": storage, **values})
+            os.write(handle, (line + "\n").encode("ascii"))
+
+        def watch_writes(event, args):
+            what = _write_of(event, args)
+            if what:
+                note("write", what=what)
+
+        def fit(header, blobs, slots):
+            last[:] = [header, blobs, slots]
+            note("job", job=header["job"])
+            message = _REAL_ANSWER(header, blobs, slots)
+            note("job_ended", job=header["job"])
+            return message
+
+        def parent_lost():
+            note("parent_lost")
+            if self.fault == "stays":
+                time.sleep(600)
+            elif self.fault == "another_job":
+                worker._fit(*last)
+            elif self.fault == "writes_result":
+                with open("results/metrics.json", "w") as f:
+                    f.write("{}")
+            elif self.fault == "saves_candidate":
+                with open("results/model.bin", "wb") as f:
+                    f.write(worker._unpack(_REAL_ANSWER(*last))[1][0])
+            elif self.fault:
+                raise ValueError(self.fault)
+
+        sys.addaudithook(watch_writes)
+        worker._fit = fit
+        worker.worker_main(_Channel(conn, parent_lost), slots, token)
+        note("ended")

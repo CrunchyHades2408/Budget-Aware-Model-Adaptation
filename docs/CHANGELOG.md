@@ -2,6 +2,12 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 M4b: safety of the gate harness] — 2027-01-01
+- `scripts/phase4_worker_gate.py`: bounded handshake with the parent of each orphan trial; every worker, parent, watch and pipe is released on
+  every path; a worker that outlives its permitted time is ended by its own process handle, recorded and counted as a failure. The orphan test
+  now tells a finished current fit from a refusal to exit, another job, a written file and a stored candidate. Counts and limits unchanged;
+  `budget/worker.py` unchanged. New: `tests/unit/test_worker_gate.py`.
+
 ## [Phase 4 M4b: fit worker, Windows gate open] — 2027-01-01
 - `budget/worker.py`: one separate process that fits models under a deadline counted from the start of `Pipeline.fit`; times in shared memory;
   every answer checked against its job. It is not used by any budget manager yet, and no existing file of the engine changed.
