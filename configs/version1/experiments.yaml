@@ -1,0 +1,39 @@
+# Version 1 experiments, VALIDATION DATA ONLY (A-119 to A-123; docs/VERSION_1_PLAN.md). Unknown keys are refused, and the numbers of
+# runs are checked against the approved ones in the code. No policy setting is selected or tuned here.
+schema_version: 1
+stage: validation
+test_data_access: forbidden
+phase4: configs/experiments/phase4_validation.yaml      # unchanged: data, models, model seeds, policies, budgets, BAAP-v1
+strong_control: configs/version1/strong_control.yaml
+
+configurations: [p0_no_retraining, p1_periodic, p2_error_threshold, p3_adwin, p3_page_hinkley, p4_baap_v1]
+
+scenarios:                        # mechanism, pattern, severity; strong: true uses the artificial control
+  none: {mechanism: none, pattern: none, severity: none, strong: false}
+  volatility_abrupt_medium: {mechanism: volatility, pattern: abrupt, severity: medium, strong: false}
+  concept_abrupt_medium: {mechanism: concept, pattern: abrupt, severity: medium, strong: false}
+  concept_gradual_medium: {mechanism: concept, pattern: gradual, severity: medium, strong: false}
+  concept_recurring_medium: {mechanism: concept, pattern: recurring, severity: medium, strong: false}
+  concept_abrupt_strong_artificial: {mechanism: concept, pattern: abrupt, severity: high, strong: true}
+  none_strong_signal_artificial: {mechanism: none, pattern: none, severity: none, strong: true}
+
+seeds:                            # one role per seed; roles are never mixed (A-121)
+  consumed_design: [900, 901, 902, 903, 904, 905, 906, 907, 908, 909]
+  gate_s: [910, 911, 912, 913, 914, 915, 916, 917, 918, 919]
+  experiments: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]
+
+budgets:                          # K: deployments or null (the stream length); b: multiple of tau_ref
+  ktightbtight: {k: 3, b: 3.5}
+  ktightbfree: {k: 3, b: 60.0}
+  kfreebtight: {k: null, b: 3.5}
+  kfreebfree: {k: null, b: 60.0}
+
+variants:                         # one change of BAAP-v1 each; everything else has the approved starting value
+  kappa_zero: {kappa: 0.0}                  # A1
+  alarm_ignored: {gamma: 1.0}               # A2: with gamma 1 the alarm asks for the same deterioration as without it
+  accept_all: {}                            # A3: every completed candidate is deployed; budget and deadline stay
+  no_cooldown: {c: 1}                       # A5: an attempt blocks no later session
+  delta_acc_zero: {delta_acc: 0.0}
+  delta_acc_two_percent: {delta_acc: 0.02}
+  tau_low: {tau0: 0.02}
+  tau_high: {tau0: 0.1}

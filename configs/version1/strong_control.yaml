@@ -1,0 +1,7 @@
+# ARTIFICIAL POSITIVE CONTROL of Version 1 (approved 2027-01-02, A-120). Not a realistic market scenario.
+# The approved generator file is not changed. Only the values below replace its values, for the scenarios that name this file.
+schema_version: 1
+label: artificial_positive_control
+base: configs/synthetic_drift.yaml
+target_r2: 0.20                   # outside the approved levels 0.02, 0.05, 0.10 (A-36)
+concept_delta: 0.4596             # E[(g_A - g_B)^2] / Var(y_A): both momentum terms are reversed completely
