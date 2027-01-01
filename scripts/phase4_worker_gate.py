@@ -17,10 +17,12 @@ import os
 import pickle
 import platform
 import queue
+import shutil
 import signal
 import statistics
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -448,35 +450,64 @@ class Gate:
             growth(f"parent, {self.size['cycles']} starts and ends", samples)
 
     def orphans(self) -> None:
-        area, journals = self.out / "orphan_area", self.out / "orphan_journals"
-        area.mkdir()
-        journals.mkdir()
         begin = time.perf_counter()
         fit_model(slow_spec(), rows(1), stream_id="gate", delay=0, version=1)
-        fit_s = time.perf_counter() - begin
-        results = []
-        for i in range(self.size["kills"]):
-            for state in STATES:
-                r = orphan_trial(state, area / f"{state}_{i}", journals / f"{state}_{i}.jsonl", fit_s)
-                self.trial("orphans", **r)
-                self.forced += [{"test": "orphans", "state": state, **f} for f in r["forced_cleanup"]]
-                results.append(r)
+        fit_s, results, area = time.perf_counter() - begin, [], working_area()
+        journals = area / "journals"
+        journals.mkdir()
+        try:
+            for i in range(self.size["kills"]):
+                for state in STATES:
+                    r = orphan_trial(state, area / f"{state}_{i}", journals / f"{state}_{i}.jsonl", fit_s)
+                    self.trial("orphans", **r)
+                    self.forced += [{"test": "orphans", "state": state, **f} for f in r["forced_cleanup"]]
+                    results.append(r)
+        finally:
+            shutil.copytree(journals, self.out / "orphan_journals")       # evidence; the results folders may not go there (A-03)
+            self.measured["orphan_area"] = self._leave(area, results)
         self.measured["orphan_lifetime_s"] = {
-            s: spread(r["lived_s"] for r in results if r["state"] == s and not r["forced_cleanup"]) for s in STATES}
+            s: spread(r["lived_s"] for r in results if r["state"] == s and r["executed"] and not r["forced_cleanup"])
+            for s in STATES}
         self.measured["orphan_behaviour"] = {s: sorted({str(r["behaviour"]) for r in results if r["state"] == s}) for s in STATES}
         self.measured["slow_fit_in_this_process_s"] = fit_s
+        self.orphan_criteria(results)
 
-        def without(what: str, *faults: str) -> None:
+    def _leave(self, area: Path, results: list[dict]) -> str:
+        """Remove the working area, but only if every trial was carried out and every process of it has ended."""
+        if len(results) != self.size["kills"] * len(STATES) or not all(r["executed"] and r["stopped"] for r in results):
+            print(f"    kept as evidence: {area}", flush=True)
+            return f"kept as evidence: {area}"
+        end = time.perf_counter() + 10.0
+        while True:                                         # Windows: a scanner may hold a new file for a moment
+            try:
+                shutil.rmtree(area)
+                return "removed"
+            except OSError as e:
+                if time.perf_counter() >= end:
+                    print(f"    not removed ({e}): {area}", flush=True)
+                    return f"not removed ({e}): {area}"
+                time.sleep(0.2)
+
+    def orphan_criteria(self, results: list[dict]) -> None:
+        """A criterion is met only if every planned trial was carried out in every state and none of them broke it."""
+        n = self.size["kills"]
+        executed = {s: sum(r["state"] == s and r["executed"] for r in results) for s in STATES}
+        complete = all(executed[s] == n for s in STATES) and len(results) == n * len(STATES)
+        count = f"{sum(executed.values())} of {n * len(STATES)} trials executed: " + ", ".join(
+            f"{s} {executed[s]}/{n}" for s in STATES)
+
+        def check(what: str, *faults: str) -> None:
             bad = [{k: r[k] for k in ("state", "faults", "detail")} for r in results if set(faults) & set(r["faults"])]
-            self.check("orphans", what, not bad, bad or f"{len(results)} parents killed")
-        without("every trial reached its state and its parent was ended", "handshake_failed", "parent_survived")
-        without("after its parent is killed, the worker ends by itself in every state", "refused_to_exit")
+            self.check("orphans", what, complete and not bad,
+                       f"{count}; {bad}" if bad else count if complete else f"NOT SHOWN, {count}")
+        check("every trial reached its state and its parent was ended", *NOT_EXECUTED, "process_left")
+        check("after its parent is killed, the worker ends by itself in every state", "refused_to_exit")
         # Only a worker in a fit may live on, and only until that fit is over (A-111).
-        without("no worker lives longer than its current step", "refused_to_exit", "outlived_its_step")
-        without("no worker takes another job", "accepted_another_job")
-        without("no worker writes a file", "wrote_files")
-        without("no worker stores or deploys a candidate", "persisted_candidate")
-        without("a new experiment gets the results lock", "lock_not_free")
+        check("no worker lives longer than its current step", "refused_to_exit", "outlived_its_step")
+        check("no worker takes another job", "accepted_another_job")
+        check("no worker writes a file", "wrote_files")
+        check("no worker stores or deploys a candidate", "persisted_candidate")
+        check("a new experiment gets the results lock", "lock_not_free")
 
     def clock(self) -> None:
         trips = spread(s.clock_round_trip_s for s in self.starts)
@@ -488,6 +519,32 @@ class Gate:
 
 
 # ---------------------------------------------------------------------------------------------- orphans (J4, A-111)
+# With one of these faults a trial shows nothing about the worker's life after its parent.
+NOT_EXECUTED = ("handshake_failed", "parent_survived", "worker_not_confirmed", "state_not_exercised")
+
+
+def working_area(base: Path | None = None) -> Path:
+    """A new folder for the results folders of the orphan trials, outside OneDrive (A-03), whatever ``--out`` is."""
+    if base is None:
+        if WINDOWS and not os.environ.get("LOCALAPPDATA"):
+            raise RuntimeError("LOCALAPPDATA is not set; there is no verified temporary folder")
+        base = Path(os.environ["LOCALAPPDATA"]) / "Temp" if WINDOWS else Path(tempfile.gettempdir())
+    base = base.resolve(strict=True)
+    _require_outside_onedrive(base)
+    area = Path(tempfile.mkdtemp(prefix="bama_m4b_orphans_", dir=base)).resolve(strict=True)
+    _require_outside_onedrive(area)
+    return area
+
+
+def _require_outside_onedrive(folder: Path) -> None:
+    """The rule of the real storage (it only looks at the path here), and the OneDrive folders that Windows knows."""
+    from budget_adaptation.persistence.runs import ResultsFolder, StorageError
+    ResultsFolder(folder / "results")                       # raises StorageError for a path in OneDrive
+    for name in ("OneDrive", "OneDriveConsumer", "OneDriveCommercial"):
+        if os.environ.get(name) and folder.is_relative_to(Path(os.environ[name]).resolve()):
+            raise StorageError(f"the working area must be outside OneDrive (A-03): {folder}")
+
+
 class HandshakeError(RuntimeError):
     """The parent of an orphan trial did not say what it had to say in time."""
 
@@ -499,6 +556,7 @@ class ParentProcess:
         self.parent: Watch | None = None                    # the Python process; in a Windows venv not the started launcher
         self.worker: Watch | None = None
         self.forced: list[dict] = []
+        self.stopped = False                                # set on leaving: every process of the trial has ended
         self._lines: queue.Queue[str | None] = queue.Queue()
         self._popen = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, cwd=folder,
                                        env={**os.environ, "TMP": str(folder), "TEMP": str(folder), "TMPDIR": str(folder)})
@@ -517,6 +575,7 @@ class ParentProcess:
         try:
             self.end_parent()
             self.end_worker()
+            self.stopped = self._popen.poll() is not None and all(x is None or x.gone() for x in (self.parent, self.worker))
         finally:
             for watch in (self.parent, self.worker):
                 if watch is not None:
@@ -577,42 +636,77 @@ def orphan_limit_s(state: str, fit_s: float) -> float:
     return {"idle": 10.0, "starting": 45.0, "sending": 15.0}.get(state, 2 * fit_s + 15)
 
 
+def observed_state(events: list[dict], killed: float) -> str:
+    """In which state the worker really was when its parent was killed, from the worker's own journal."""
+    jobs = [e for e in events if e["event"] == "job" and e["at_s"] <= killed]
+    if not jobs:
+        return "starting"
+    later = events[events.index(jobs[-1]) + 1:]
+    if any(e["event"] == "sent" for e in later):            # its answer arrived, so the worker waited for the next job
+        return "idle"
+    fit_end = next((e["fit_end_s"] for e in later if e["event"] == "job_ended"), None)
+    if fit_end is not None and fit_end <= killed:
+        return "sending"
+    return "warm_up" if len(jobs) == 1 else "fitting"
+
+
 def orphan_trial(state: str, folder: Path, journal: Path, fit_s: float, *, command: list[str] | None = None,
                  wait_s: float | None = None, handshake_s: float = HANDSHAKE_S) -> dict:
     """Kill a parent in ``state`` and report what its worker did. ``faults`` is empty only if J4 was respected in every point.
 
-    The worker is observed through a journal outside ``folder`` and through the operating system. It is ended by force only after
-    ``wait_s``, which is longer than any permitted life, and that is always a fault."""
+    The worker is observed through a journal outside ``folder`` and through the operating system. ``executed`` is true only if
+    parent and worker existed, the worker was in ``state`` by its own journal, the parent was ended and the worker was observed
+    afterwards; without that, the trial shows nothing. The worker is ended by force only after ``wait_s``, which is longer than
+    any permitted life, and that is always a fault."""
     (folder / "results").mkdir(parents=True)
     command = command or [sys.executable, "-B", str(Path(__file__).resolve()), "--parent", state, "--out", str(folder),
                           "--journal", str(journal)]
     wait_s = 3 * fit_s + 60 if wait_s is None else wait_s
-    r = {"state": state, "faults": [], "detail": None, "behaviour": None, "lived_s": None, "lock_free_after_s": None,
-         "forced_cleanup": [], "jobs": None, "writes": None}
-    with ParentProcess(command, folder) as p:
-        r["forced_cleanup"] = p.forced
-        try:
+    r = {"state": state, "executed": False, "observed_state": None, "faults": [], "detail": None, "behaviour": None,
+         "parent_pid": None, "worker_pid": None, "lived_s": None, "lock_free_after_s": None, "forced_cleanup": [],
+         "stopped": False, "jobs": None, "writes": None}
+    p = ParentProcess(command, folder)
+    try:
+        with p:
+            r["forced_cleanup"] = p.forced
             p.parent = p.expect_process("parent", handshake_s)
+            r["parent_pid"] = p.parent.pid
             p.worker = p.expect_process("worker", handshake_s)
+            r["worker_pid"] = p.worker.pid
             said = p.expect("state", handshake_s + 3 * fit_s)
             if said != state:
                 raise HandshakeError(f"state {said!r} instead of {state!r}")
-        except HandshakeError as e:
-            r["faults"], r["detail"] = ["handshake_failed"], str(e)
-            return r                                        # leaving the block ends the parent and the worker
-        before, killed = _listing(folder), time.perf_counter()
-        if not p.end_parent():
-            r["faults"].append("parent_survived")
-        r["lock_free_after_s"] = _lock_free_after(folder / "results")     # a new experiment can start, also beside a worker
-        gone = p.worker.gone(wait_s)
-        r["lived_s"] = time.perf_counter() - killed
-        if not gone:
-            r["faults"].append("refused_to_exit")
-            p.end_worker()
-        elif r["lived_s"] > orphan_limit_s(state, fit_s):
-            r["faults"].append("outlived_its_step")
-        new = sorted(set(_listing(folder)) - set(before))
+            if p.worker.pid == p.parent.pid or p.parent.gone() or p.worker.gone():
+                raise HandshakeError("parent and worker are not two running processes")
+            before, killed = _listing(folder), time.perf_counter()
+            if not p.end_parent():
+                r["faults"].append("parent_survived")
+            r["lock_free_after_s"] = _lock_free_after(folder / "results")     # a new experiment can start, also beside a worker
+            gone = p.worker.gone(wait_s)
+            r["lived_s"] = time.perf_counter() - killed
+            if not gone:
+                r["faults"].append("refused_to_exit")
+                p.end_worker()
+            elif r["lived_s"] > orphan_limit_s(state, fit_s):
+                r["faults"].append("outlived_its_step")
+            new = sorted(set(_listing(folder)) - set(before))
+    except HandshakeError as e:                             # leaving the block has ended the parent and the worker
+        r["faults"], r["detail"], r["behaviour"] = ["handshake_failed"], str(e), "not_executed"
+        return r
+    finally:
+        r["stopped"] = p.stopped
+    if not p.stopped:
+        r["faults"].append("process_left")
     events = [json.loads(x) for x in journal.read_text(encoding="utf-8").splitlines()] if journal.exists() else []
+    r["observed_state"] = observed_state(events, killed)
+    if r["observed_state"] != state:
+        r["faults"].append("state_not_exercised")
+        r["detail"] = f"the journal shows {r['observed_state']!r}"
+    # A worker whose parent is killed while it starts may end before it can write its journal; the others have written it.
+    pids = {e["pid"] for e in events if e["event"] == "started"}
+    if pids != {r["worker_pid"]} and not (state == "starting" and not events):
+        r["faults"].append("worker_not_confirmed")
+        r["detail"] = f"worker {r['worker_pid']}, journal of {sorted(pids)}"
     jobs = [e for e in events if e["event"] == "job"]
     ended = [e for e in events if e["event"] == "job_ended"]
     r["jobs"], r["writes"] = len(jobs), [e["what"] for e in events if e["event"] == "write"] + [n for n, _ in new]
@@ -625,14 +719,17 @@ def orphan_trial(state: str, folder: Path, journal: Path, fit_s: float, *, comma
         r["faults"].append("persisted_candidate")
     if r["lock_free_after_s"] is None:
         r["faults"].append("lock_not_free")
-    if r["faults"]:
+    r["executed"] = not set(r["faults"]) & set(NOT_EXECUTED)
+    if not r["executed"]:
+        r["behaviour"] = "not_executed"
+    elif r["faults"]:
         r["behaviour"] = "fault"
     elif len(jobs) > len(ended):
         r["behaviour"] = "ended_during_its_job"
-    elif ended and ended[-1]["at_s"] > killed:
+    elif state in ("warm_up", "fitting"):
         r["behaviour"] = "finished_its_current_fit"
     else:
-        r["behaviour"] = "ended_without_a_job"
+        r["behaviour"] = "ended_without_another_fit"
     return r
 
 

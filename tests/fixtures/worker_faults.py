@@ -203,10 +203,10 @@ class Fault:
 
 # ---------------------------------------------------------------------------------------------- after the parent's end (A-111)
 class _Channel:
-    """The worker's channel. ``on_loss`` runs once when the parent turns out to be gone."""
+    """The worker's channel. ``on_sent`` runs after every delivered message, ``on_loss`` when the parent turns out to be gone."""
 
-    def __init__(self, conn, on_loss):
-        self._conn, self._on_loss = conn, on_loss
+    def __init__(self, conn, on_sent, on_loss):
+        self._conn, self._on_sent, self._on_loss = conn, on_sent, on_loss
 
     def _guarded(self, call, *args):
         try:
@@ -216,7 +216,8 @@ class _Channel:
             raise
 
     def send_bytes(self, message):
-        return self._guarded(self._conn.send_bytes, message)
+        self._guarded(self._conn.send_bytes, message)
+        self._on_sent()
 
     def recv_bytes(self):
         return self._guarded(self._conn.recv_bytes)
@@ -247,7 +248,7 @@ class Observed:
             last[:] = [header, blobs, slots]
             note("job", job=header["job"])
             message = _REAL_ANSWER(header, blobs, slots)
-            note("job_ended", job=header["job"])
+            note("job_ended", job=header["job"], fit_start_s=slots[worker._START], fit_end_s=slots[worker._END])
             return message
 
         def parent_lost():
@@ -267,5 +268,6 @@ class Observed:
 
         sys.addaudithook(watch_writes)
         worker._fit = fit
-        worker.worker_main(_Channel(conn, parent_lost), slots, token)
+        note("started", pid=os.getpid())
+        worker.worker_main(_Channel(conn, lambda: note("sent"), parent_lost), slots, token)
         note("ended")

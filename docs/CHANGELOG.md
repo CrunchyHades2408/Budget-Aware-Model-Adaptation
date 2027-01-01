@@ -2,6 +2,15 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 M4b: orphan trials outside OneDrive, no empty passes] — 2027-01-01
+- **Windows rehearsal of `1c42e91` failed (28 of 29 criteria):** the orphan trials put their results folders below the output folder, which is in
+  OneDrive, and the storage refused them as it must (A-03). No orphan trial ran, yet six orphan criteria were reported as met. Both were errors
+  of the harness. 236 tests and the 22 other criteria passed on Windows.
+- `scripts/phase4_worker_gate.py`: the trials use a new folder below the user's temporary folder, checked with the rule of the real storage.
+  It is removed only if every trial was executed and every process has ended. A trial counts as executed only if parent and worker existed and
+  the worker's own journal shows the state; an orphan criterion is met only if all planned trials of all five states were executed.
+  Counts, limits, the storage code and `budget/worker.py` unchanged.
+
 ## [Phase 4 M4b: safety of the gate harness] — 2027-01-01
 - `scripts/phase4_worker_gate.py`: bounded handshake with the parent of each orphan trial; every worker, parent, watch and pipe is released on
   every path; a worker that outlives its permitted time is ended by its own process handle, recorded and counted as a failure. The orphan test
