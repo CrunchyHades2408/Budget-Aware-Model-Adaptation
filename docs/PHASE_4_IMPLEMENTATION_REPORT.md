@@ -1,6 +1,6 @@
 # Phase 4 Implementation Report: BAAP-v1 and budget enforcement
 
-**Status: final, 2027-01-01. Implementation and Windows acceptance are complete at commit `f32d8a7`. The sign-off of Phase 4 is the owner's decision.**
+**Status: final, 2027-01-01. Implementation and Windows acceptance are complete at commit `f32d8a7`. Phase 4 was signed off by the owner on 2027-01-01 (A-118).**
 
 Enforcing a budget is not the same as using it well. This report shows whether limits hold and records agree. It makes no statement about
 which policy forecasts better, and none about drift detection. All experiments use validation data up to 2021-12-31 and synthetic validation seeds.
@@ -32,7 +32,7 @@ tests. No fit had to be stopped by force in these runs; that is shown by the M4b
 | Not implemented | nothing of the approved Phase 4 scope. Separate evidence and holdout windows, other δ_acc and ablations belong to Phase 5 |
 | Failed acceptance criteria | none |
 | Known research limitations | §19 |
-| Owner decisions | sign-off of Phase 4; push and merge; how runs with an overrun enter Phase 5 comparisons (§20) |
+| Owner decisions | sign-off given (A-118). Open: push and merge; how runs with an overrun enter Phase 5 comparisons (§20) |
 
 ### Evidence
 

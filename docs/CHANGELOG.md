@@ -2,6 +2,9 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 signed off] — 2027-01-01
+- **A-118:** the user signed off Phase 4 as complete. Documentation only.
+
 ## [Phase 4 Windows acceptance and final report] — 2027-01-01
 - **A-117:** Windows acceptance of `f32d8a7` passed; `docs/PHASE_4_IMPLEMENTATION_REPORT.md` completed from its logs and raw results. Documentation only.
 
