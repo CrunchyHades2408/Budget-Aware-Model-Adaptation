@@ -155,6 +155,9 @@ N_s \le K \quad\text{and}\quad C_s \le B + \epsilon_{\text{kill}} \quad \forall 
 where \(\epsilon_{\text{kill}}\) is the measured hard-stop overshoot. It was 5–13 ms in the Phase 0 probe
 (BUDGET_MANAGER_DESIGN §6) and must be reported per run. **No candidate is deployed if \(C_s > B\).**
 
+*Dated note, 2027-01-01 (A-108):* compliance is judged as \(C_s\le B\), without the allowance \(\epsilon_{\text{kill}}\). Only a fit that is
+stopped at its deadline can exceed B, and then the overrun is reported. Charged time is the candidate fit only.
+
 ### 3.8 Objective and evaluation
 
 The *ideal* problem is a constrained sequential decision problem:

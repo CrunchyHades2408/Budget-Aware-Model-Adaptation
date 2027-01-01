@@ -24,6 +24,16 @@ REASON_CODES = MappingProxyType({
     "R_BUDGET_COUNT_EXHAUSTED": REJECT, "R_BUDGET_TIME_INSUFFICIENT": REJECT, "R_FIT_FAILED": REJECT,
 })
 
+# Further codes of Phase 4 (A-109, A-112, A-115). A list of its own: the codes above keep their number and meaning, and the
+# Phase 3 decision tables still refuse these.
+PHASE4_CODES_VERSION = 1
+PHASE4_CODES = MappingProxyType({
+    "W_COOLDOWN": WAIT, "W_ALARM_WITHOUT_DETERIORATION": WAIT,
+    "T_DETERIORATION": RETRAIN, "T_DETERIORATION_WITH_ALARM": RETRAIN,
+    "R_FIT_TIMEOUT": REJECT, "R_WORKER_CRASH": REJECT, "R_INVALID_ANSWER": REJECT, "R_CANDIDATE_NOT_BETTER": REJECT,
+})
+ALL_CODES = MappingProxyType({**REASON_CODES, **PHASE4_CODES})
+
 
 class PolicyError(ValueError):
     """A decision outside the approved vocabulary."""
@@ -46,10 +56,10 @@ class PolicyDecision:
     diagnostics: Diagnostics | None = None
 
     def __post_init__(self) -> None:
-        if REASON_CODES.get(self.reason_code) is None:
+        if ALL_CODES.get(self.reason_code) is None:
             raise PolicyError(f"unknown reason code {self.reason_code!r}")
-        if self.decision != REASON_CODES[self.reason_code]:
-            raise PolicyError(f"{self.reason_code} belongs to {REASON_CODES[self.reason_code]}, not {self.decision!r}")
+        if self.decision != ALL_CODES[self.reason_code]:
+            raise PolicyError(f"{self.reason_code} belongs to {ALL_CODES[self.reason_code]}, not {self.decision!r}")
 
 
 @dataclass(frozen=True)

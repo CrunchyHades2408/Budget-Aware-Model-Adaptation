@@ -2,6 +2,62 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 signed off] — 2027-01-01
+- **A-118:** the user signed off Phase 4 as complete. Documentation only.
+
+## [Phase 4 Windows acceptance and final report] — 2027-01-01
+- **A-117:** Windows acceptance of `f32d8a7` passed; `docs/PHASE_4_IMPLEMENTATION_REPORT.md` completed from its logs and raw results. Documentation only.
+
+## [Phase 4 M4f: acceptance and validation code] — 2027-01-01
+- `experiments/phase4_validation.py`: also `smoke`, a short test of the whole chain in a temporary folder.
+- `scripts/phase4_deliberate_breaks.py`: 21 deliberate breaks in temporary copies, each with the test that must notice it.
+- `scripts/phase4_phase3_compatibility.py`: the stored Phase 3 runs, their tables and 40 repeated runs, checked with the Phase 4 code.
+
+## [Phase 4 M4e: records, compliance, replay, aggregates] — 2027-01-01
+- **A-116:** runs with limits are stored with manifest version 2 (DATA_SCHEMA §9.14). The Phase 3 schemas, reader, writer, tables and their code
+  fingerprint are unchanged.
+- New: `persistence/schemas_phase4.py`, `runs_phase4.py`, `evaluation/metrics_phase4.py`, `compliance.py`, `experiments/phase4_storage.py`,
+  `timing_trace.py` (trace and replay), `phase4_validation.py` (driver of the M4f experiments), `reporting/budget_tables.py`,
+  `scripts/phase4_check_tables.py` (independent check of the tables).
+
+## [Phase 4 M4d: BAAP-v1 and candidate acceptance] — 2027-01-01
+- `policies/baap.py`, `models/holdout.py`, `configs/baap_v1.yaml`, `experiments/phase4_config.py`: BAAP-v1 with the approved starting values.
+- `experiments/updates.py`, `runner.py`: the estimate reaches `admit`; a policy with an acceptance test is asked before the deployment; runs with
+  limits write decision table version 3 (`experiments/decision_log_v3.py`). P0–P3 and runs without limits are unchanged.
+- **A-115:** eight Phase 4 reason codes in a list of their own.
+
+## [Phase 4 M4b gate passed; M4c: budget manager with limits] — 2027-01-01
+- **A-114:** the M4b gate passed on Windows (29 of 29 criteria, commit `4654f57`).
+- `budget/enforcing.py`, `profiles.py`, `calibration.py`, `records.py`, `configs/budgets_phase4.yaml`: profiles and custom budgets, seven-fit
+  calibration, estimate, admission, charge, deployment count. `budget/protocol.py` and `budget/permissive.py` unchanged.
+
+## [Phase 4 M4b: orphan trials outside OneDrive, no empty passes] — 2027-01-01
+- **Windows rehearsal of `1c42e91` failed (28 of 29 criteria):** the orphan trials put their results folders below the output folder, which is in
+  OneDrive, and the storage refused them as it must (A-03). No orphan trial ran, yet six orphan criteria were reported as met. Both were errors
+  of the harness. 236 tests and the 22 other criteria passed on Windows.
+- `scripts/phase4_worker_gate.py`: the trials use a new folder below the user's temporary folder, checked with the rule of the real storage.
+  It is removed only if every trial was executed and every process has ended. A trial counts as executed only if parent and worker existed and
+  the worker's own journal shows the state; an orphan criterion is met only if all planned trials of all five states were executed.
+  Counts, limits, the storage code and `budget/worker.py` unchanged.
+
+## [Phase 4 M4b: safety of the gate harness] — 2027-01-01
+- `scripts/phase4_worker_gate.py`: bounded handshake with the parent of each orphan trial; every worker, parent, watch and pipe is released on
+  every path; a worker that outlives its permitted time is ended by its own process handle, recorded and counted as a failure. The orphan test
+  now tells a finished current fit from a refusal to exit, another job, a written file and a stored candidate. Counts and limits unchanged;
+  `budget/worker.py` unchanged. New: `tests/unit/test_worker_gate.py`.
+
+## [Phase 4 M4b: fit worker, Windows gate open] — 2027-01-01
+- `budget/worker.py`: one separate process that fits models under a deadline counted from the start of `Pipeline.fit`; times in shared memory;
+  every answer checked against its job. It is not used by any budget manager yet, and no existing file of the engine changed.
+- `scripts/phase4_worker_gate.py`: the M4b gate. `tests/unit/test_fit_worker.py`, `tests/fixtures/worker_faults.py`.
+
+## [Phase 4 M4a: starting state and decisions; documentation only] — 2027-01-01
+- **A-104–A-113:** Phase 4 authorized on the local branch `phase-4-budget-baap` from `42c3467`; J1–J5 and D-06, D-07, D-09 recorded as approved.
+- Corrected with dated notes: Phase 3 is published and merged (PR #2–#4); the repository is public; holdout evaluation is not charged; exact caps;
+  deadline from the start of the fit; compliance without an allowance; ADR-012 implemented.
+- New authoritative sections: BUDGET_MANAGER_DESIGN §11, ADAPTATION_POLICY_DESIGN §11, EXPERIMENTAL_PROTOCOL §3.3. Specification v1.26.
+- No code, test, configuration or evidence changed.
+
 ## [Phase 3 signed off; documentation only] — 2027-01-01
 - **A-103:** Phase 3 COMPLETED, user sign-off 2027-01-01. Accepted HEAD `0470d6c22e5596837f213232f48957596059906a`. No code, test, configuration, dependency,
   result or evidence hash changed; the accepted limitations stay in force.

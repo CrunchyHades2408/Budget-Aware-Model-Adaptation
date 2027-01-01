@@ -4,6 +4,9 @@
 acceptance checks have passed. Accepted HEAD: `0470d6c22e5596837f213232f48957596059906a`. Phase 4 is not started. State at the sign-off:
 nothing of M3h–M3k has been pushed, and nothing of Phase 3 has been merged into `main`; publication is authorized, not yet verified.
 
+> **Dated correction, 2027-01-01 (A-104):** the last sentence was wrong or is out of date. Parts of Phase 3 had already been merged by PR #2
+> and PR #3. The complete Phase 3 is published and was merged by PR #4 (`main` = `42c3467`).
+
 | | |
 |---|---|
 | Branch | `phase-3-forecasting-baselines`, from `b59dedd` |

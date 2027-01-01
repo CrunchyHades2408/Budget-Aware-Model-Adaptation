@@ -55,8 +55,10 @@ def _check_row(r: DecisionRow, forecastable: bool, versions: dict[int, str], rel
 
 
 def decision_table_columns(stream: StreamData, rows: Sequence[DecisionRow], predictions: dict, *, delay: int,
-                           policy: str, config_ref: str | None) -> dict[str, np.ndarray | np.ma.MaskedArray]:
-    """Columns of ``DECISIONS``, one row per stage session. ``predictions``: the finished prediction columns."""
+                           policy: str, config_ref: str | None,
+                           check=_check_row) -> dict[str, np.ndarray | np.ma.MaskedArray]:
+    """Columns of ``DECISIONS``, one row per stage session. ``predictions``: the finished prediction columns. ``check`` is
+    replaced only by version 3, which has more codes."""
     sessions = [r.origin_idx for r in rows]
     if sessions != list(range(stream.stage_start, stream.stage_end)):
         raise DecisionLogError("the decisions do not cover every session of the stage once, in order")
@@ -64,7 +66,7 @@ def decision_table_columns(stream: StreamData, rows: Sequence[DecisionRow], pred
     released = Counter(zip(predictions["revealed_at_idx"].tolist(),
                            (status == REVEALED for status in predictions["label_status"])))
     for r in rows:
-        _check_row(r, bool(stream.forecastable[r.origin_idx]), versions, released)
+        check(r, bool(stream.forecastable[r.origin_idx]), versions, released)
     if any(a.model_version_after != b.model_version_before for a, b in zip(rows, rows[1:])):
         raise DecisionLogError("the model version changes between two sessions without a decision")
     n, dates = len(rows), stream.session_dates

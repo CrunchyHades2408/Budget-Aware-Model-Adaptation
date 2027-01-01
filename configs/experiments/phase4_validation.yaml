@@ -1,0 +1,32 @@
+# Phase 4 validation experiments (validated by budget_adaptation.experiments.phase4_config; unknown keys rejected).
+# VALIDATION DATA ONLY (A-50, A-113): the guards are those of Phase 3 and are fixed in code. These runs check the
+# implementation. They select, rank and tune nothing.
+schema_version: 1
+purpose: implementation_verification
+stage: validation
+test_data_access: forbidden
+phase3_pilot: configs/experiments/phase3_pilot.yaml    # data, model parameters, model seeds and baseline settings
+budgets: configs/budgets_phase4.yaml
+baap: configs/baap_v1.yaml
+
+# policy configurations of every block, in this order; the period of P1 is that of the profile
+configurations: [p0_no_retraining, p1_periodic, p2_error_threshold, p3_adwin, p3_page_hinkley, p4_baap_v1]
+
+set_a:                            # representative development pilot, 180 runs
+  experiment_id: phase4_set_a
+  profiles: [moderate]
+  delays: [0, 5]
+  real: {stocks: [ICICIBANK, INFY, RELIANCE], families: [ridge, random_forest, gradient_boosting]}
+  synthetic: {scenarios: [concept_abrupt_medium], seeds: [1000, 1001, 1002], families: [ridge, random_forest]}
+
+set_b:                            # all ten stocks, for the aggregate reports, 240 runs
+  experiment_id: phase4_set_b
+  delays: [0]
+  real:
+    stocks: [ICICIBANK, INFY, RELIANCE, MARUTI, SUNPHARMA, HINDUNILVR, BHARTIARTL, TATASTEEL, LT, TITAN]
+    profiles: {gradient_boosting: [strict, moderate, relaxed], random_forest: [moderate]}
+
+set_c:                            # replay of every run of A and B, and independent repeats fixed here beforehand, 24 runs
+  repeat_of: set_b
+  repeat_stocks: [ICICIBANK]
+  experiment_id: phase4_set_c

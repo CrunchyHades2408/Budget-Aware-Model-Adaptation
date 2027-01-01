@@ -160,7 +160,7 @@ evaluation set. This holds for every policy, family, D and profile.
 | Deployed updates | number of RETRAIN decisions (N) |
 | Retraining operations attempted | number of candidate fits started (all outcomes) |
 | Cumulative charged retraining time | C (seconds), definition in BUDGET_MANAGER_DESIGN §2 |
-| Budget compliance | two booleans: N ≤ K; C ≤ B + ε_kill; plus overshoot in seconds |
+| Budget compliance | two booleans: N ≤ K; C ≤ B + ε_kill; plus overshoot in seconds. *2027-01-01 (A-108): the second one is C ≤ B, without an allowance; the overrun is reported next to it* |
 
 **Secondary metrics:**
 
@@ -626,6 +626,20 @@ different ratios.
 family, delay and scenario. Phase 3 selects nothing (A-101); tests and confidence intervals belong to Phase 5. The mean of the ratios
 is not the ratio of the means, so both `mae_model` and `mae_vs_zero` are given.
 
+
+### 3.3 Phase 4 validation design (approved 2027-01-01, A-113; carried out 2027-01-01, A-117)
+
+Validation data only. "Six configurations" means P0, P1 with the period of the profile, P2, P3 with ADWIN, P3 with Page–Hinkley, and BAAP-v1.
+
+| Set | Purpose | Content | Runs |
+|---|---|---|---:|
+| A | Representative pilot | 3 stocks × Ridge, random forest, gradient boosting, and `concept_abrupt_medium` × 3 seeds × Ridge, random forest; six configurations; moderate; D = 0 and 5 | 180 |
+| B | Ten-stock verification | 10 stocks, six configurations, D = 0: gradient boosting with all three profiles, random forest with moderate | 240 |
+| C | Repeatability | replay of all 420 runs; 24 independent repeats, chosen before the first run | – |
+| D | Constructed stress tests | exhaustion by count and by time, timeout, crash, rejection, custom and unequal budgets, a failed stream | – |
+
+Set A is no evidence for ten stocks; Set B is. These sets check that the implementation is correct. They support no statement on effectiveness,
+no ranking and no choice of parameters.
 
 ## 4. Experimental design [PROPOSED; to be re-sized after Phase 3]
 

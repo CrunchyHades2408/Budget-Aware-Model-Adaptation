@@ -1,0 +1,21 @@
+# BAAP-v1 (validated by budget_adaptation.experiments.phase4_config; unknown keys and any other value are rejected).
+# Starting values, not optimised and not claimed to be optimal. Phase 4 runs no grid; alternatives, for example
+# delta_acc in {0, 0.02}, are Phase 5 validation experiments and need their own configuration.
+schema_version: 1
+policy: p4_baap_v1
+status: starting_values           # [APPROVED D-09, A-109]
+
+n_min: 40                         # revealed errors of a later model before its first decision
+n_r: 40                           # recent window; for the first model also the reference window before it
+h: 40                             # acceptance holdout, the latest labelled rows
+c: 20                             # cooldown: an attempt at s blocks s+1 ... s+19
+tau0: 0.05
+kappa: 0.1
+gamma: 0.5
+delta_acc: 0.01                   # accept if MAE(candidate) <= (1 - delta_acc) * MAE(current)
+
+detector:                         # unchanged Page-Hinkley settings (A-95); input differs from P3 on purpose
+  kind: page_hinkley
+  input: abs_error_over_volatility    # |e_t| / max(r_std20_t, sigma_min); P3 uses raw |e_t|
+  sigma_min: 0.0001
+  params: {mode: up, threshold: 50.0, delta: 0.005, min_instances: 30, alpha: 0.9999}
