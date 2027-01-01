@@ -2,6 +2,11 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 M4f: acceptance and validation code] — 2027-01-01
+- `experiments/phase4_validation.py`: also `smoke`, a short test of the whole chain in a temporary folder.
+- `scripts/phase4_deliberate_breaks.py`: 21 deliberate breaks in temporary copies, each with the test that must notice it.
+- `scripts/phase4_phase3_compatibility.py`: the stored Phase 3 runs, their tables and 40 repeated runs, checked with the Phase 4 code.
+
 ## [Phase 4 M4e: records, compliance, replay, aggregates] — 2027-01-01
 - **A-116:** runs with limits are stored with manifest version 2 (DATA_SCHEMA §9.14). The Phase 3 schemas, reader, writer, tables and their code
   fingerprint are unchanged.

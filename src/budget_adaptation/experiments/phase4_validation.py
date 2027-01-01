@@ -3,6 +3,7 @@
 They check the implementation: limits hold, records agree, replays are identical. They select, rank and tune nothing, and say
 nothing about which policy is better. Order of the actions, each of which continues where it was interrupted:
 
+    smoke       eight runs of the first stock, with replay and tables, in a temporary folder that is removed; no evidence
     calibrate   tau_ref of every stream and family, once, before any run
     run a|b     180 and 240 runs; the plan is written before the first one
     replay      every completed run of both sets is calculated again from its timing trace
@@ -16,6 +17,7 @@ import datetime as dt
 import importlib.metadata
 import json
 import sys
+import tempfile
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -256,11 +258,30 @@ def compare_all(results: ResultsFolder, config: Phase4Config) -> dict:
             "n_same_forecasts": sum(p["same_forecasts"] for p in pairs), "pairs": pairs}
 
 
+def smoke(config: Phase4Config, build: Path, *, say: Say) -> bool:
+    """Does the whole chain work here? Takes a few minutes, so that an error does not show up after hours."""
+    first = ("real", config.validation.set_b.real.stocks[0])
+    runs = tuple(r for r in planned_runs(config, "a") if r.stream == first and r.delay == 0
+                 and (r.family == "ridge" or (r.family == "random_forest" and r.configuration in ("p1_periodic", "p4_baap_v1"))))
+    streams = load_streams(config.phase3, build, runs)
+    with tempfile.TemporaryDirectory(prefix="p4") as folder, ResultsFolder(Path(folder) / "r") as results:
+        calibrations = calibrate_all(results, config, streams, runs, say=say)
+        count = carry_out(results, config, streams, calibrations, runs, experiment="phase4_smoke", say=say)
+        out = replay_all(results, config, streams, calibrations, runs, experiment="phase4_smoke", say=say)
+        stored = list_runs(results, "phase4_smoke")
+        for r in stored:
+            verify_run(r)
+        _, summary = build_tables(results, read_plan(results, "phase4_smoke"), stored)
+    ok = count["completed"] == len(runs) == out["identical"] == summary["completed"]
+    say(f"P4-SMOKE {'ok' if ok else 'NOT OK'} {json.dumps(count)} replays identical {out['identical']}")
+    return ok
+
+
 # ------------------------------------------------------------------ command line
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m budget_adaptation.experiments.phase4_validation", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=["plan", "calibrate", "run", "replay", "repeat", "tables"])
+    parser.add_argument("action", choices=["plan", "smoke", "calibrate", "run", "replay", "repeat", "tables"])
     parser.add_argument("set", nargs="?", choices=["a", "b"], help="for run and tables")
     parser.add_argument("--build", type=Path, help="Phase 1 build of record")
     parser.add_argument("--results", type=Path, help="results folder for Phase 4, outside OneDrive")
@@ -274,6 +295,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if a.action == "plan":
         say(f"set a {len(sets['a'])}, set b {len(sets['b'])}, repeats {len(sets['c'])} runs; {len(pairs)} calibrations")
         return 0
+    if a.action == "smoke" and a.build is not None:
+        return 0 if smoke(config, a.build, say=say) else 1
     if a.build is None or a.results is None or (a.action in ("run", "tables")) != (a.set is not None):
         parser.error("--build and --results are needed; 'run' and 'tables' need a or b, the others take no set")
     everything = sets["a"] + sets["b"]

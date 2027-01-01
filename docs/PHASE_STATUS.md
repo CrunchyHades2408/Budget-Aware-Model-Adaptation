@@ -31,7 +31,7 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 | M4c | Enforcing budget manager, profiles, custom budgets, calibration | implemented, 107 tests on Linux; Windows with M4f |
 | M4d | BAAP-v1 and candidate acceptance | implemented on Linux; Windows with M4f |
 | M4e | Records, metrics, compliance and aggregate reports | implemented on Linux; Windows with M4f |
-| M4f | Validation runs, replay, acceptance and report | in progress |
+| M4f | Validation runs, replay, acceptance and report | code complete; Linux suite 2,994 passed, 2 skipped, 0 failed; **Windows acceptance and the validation runs are open** |
 
 No Phase 4 result exists yet.
 
