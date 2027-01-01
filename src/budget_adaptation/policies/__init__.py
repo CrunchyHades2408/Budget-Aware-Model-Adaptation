@@ -1,4 +1,5 @@
-"""Adaptation policies (Phase 3 M3d-M3f): decision vocabulary, policy interface and the baselines P0, P1, P2, P3."""
+"""Adaptation policies: decision vocabulary, policy interface, the baselines P0 to P3 (Phase 3 M3d-M3f) and, in ``baap``,
+BAAP-v1 (Phase 4 M4d)."""
 from .base import (REASON_CODES, REJECT, RETRAIN, WAIT, Diagnostics, NoRetraining, Policy, PolicyContext,
                    PolicyDecision, PolicyError)
 from .drift_detector import DriftRetraining

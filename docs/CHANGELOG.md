@@ -2,6 +2,12 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 M4d: BAAP-v1 and candidate acceptance] — 2027-01-01
+- `policies/baap.py`, `models/holdout.py`, `configs/baap_v1.yaml`, `experiments/phase4_config.py`: BAAP-v1 with the approved starting values.
+- `experiments/updates.py`, `runner.py`: the estimate reaches `admit`; a policy with an acceptance test is asked before the deployment; runs with
+  limits write decision table version 3 (`experiments/decision_log_v3.py`). P0–P3 and runs without limits are unchanged.
+- **A-115:** eight Phase 4 reason codes in a list of their own.
+
 ## [Phase 4 M4b gate passed; M4c: budget manager with limits] — 2027-01-01
 - **A-114:** the M4b gate passed on Windows (29 of 29 criteria, commit `4654f57`).
 - `budget/enforcing.py`, `profiles.py`, `calibration.py`, `records.py`, `configs/budgets_phase4.yaml`: profiles and custom budgets, seven-fit

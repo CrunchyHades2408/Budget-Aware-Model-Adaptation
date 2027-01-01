@@ -247,5 +247,9 @@ of the same size (EXPERIMENTAL_PROTOCOL §6), so tuning effort is matched.
 * Missing labels are not revealed observations.
 * Every session has exactly one decision record, also in the cooldown and without a forecast.
 * The detector input stays the standardised error of §3 (S3). P3 keeps raw absolute errors (A-95). The Page–Hinkley settings are unchanged.
+* A reference with a skill ratio of 0 (a perfect reference window) also gives `W_NO_EVIDENCE`, because no relative change exists.
+* Further outcomes of a fit: `R_WORKER_CRASH` and `R_INVALID_ANSWER` (A-115). Both start the cooldown.
+* **Code (M4d):** `policies/baap.py`; `models/holdout.py` (both models in one batch each); the acceptance step in `experiments/updates.py`;
+  the context in `experiments/runner.py`. `configs/baap_v1.yaml` is accepted only with the approved values.
 * **Limitation:** with \(n_r=h=40\) the recent window and the holdout are the same 40 labels, not only overlapping ones. This favours
   acceptance, and the reference of an accepted model is optimistic. Separate windows are a Phase 5 experiment.
