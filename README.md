@@ -45,8 +45,9 @@ BAAP-v1 (budget-aware adaptation policy, version 1; design in
 [`docs/BUDGET_MANAGER_DESIGN.md`](docs/BUDGET_MANAGER_DESIGN.md)) is the policy whose behaviour the project will
 evaluate: whether allocating a limited retraining budget according to delayed error evidence, drift signals and the
 remaining budget can keep forecasting error competitive while using fewer or better-timed updates than
-conventional strategies. It is compared against four baselines in a five-strategy core comparison (A-18). **It has
-not been implemented yet** (Phase 4).
+conventional strategies. It is compared against four baselines in a five-strategy core comparison (A-18). It is
+implemented with untuned starting values; its Windows acceptance is open
+([`docs/PHASE_4_IMPLEMENTATION_REPORT.md`](docs/PHASE_4_IMPLEMENTATION_REPORT.md)).
 
 ## 4. Forecast target and market scope
 
@@ -233,7 +234,7 @@ partitions with an evaluation mask; reports and diagnostics; a standalone NSE va
 * **Phase 3** (complete, A-103): forecasting models (linear, Ridge, random forest, gradient boosting) and the four
   adaptation baselines under test-then-train evaluation, with the budget-manager interface (permissive) and a
   validation-only pilot (A-50) of 720 runs with preliminary settings; nothing was selected.
-* **Phase 4:** BAAP-v1 and hard budget enforcement (update count and cumulative retraining time).
+* **Phase 4** (in progress): BAAP-v1 and hard budget enforcement (update count and cumulative retraining time).
 * **Phase 5:** tuning-grid runner and selection on validation data (A-44 amendment); experiments on synthetic and real streams; accuracy, cost and compliance comparison.
 * **Phase 6:** integration, validation and reproducibility audit.
 * **Phase 7:** local read-only Streamlit viewer and final documentation.
