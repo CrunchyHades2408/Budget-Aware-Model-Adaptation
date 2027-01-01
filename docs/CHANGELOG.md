@@ -2,6 +2,9 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 Windows acceptance and final report] — 2027-01-01
+- **A-117:** Windows acceptance of `f32d8a7` passed; `docs/PHASE_4_IMPLEMENTATION_REPORT.md` completed from its logs and raw results. Documentation only.
+
 ## [Phase 4 M4f: acceptance and validation code] — 2027-01-01
 - `experiments/phase4_validation.py`: also `smoke`, a short test of the whole chain in a temporary folder.
 - `scripts/phase4_deliberate_breaks.py`: 21 deliberate breaks in temporary copies, each with the test that must notice it.

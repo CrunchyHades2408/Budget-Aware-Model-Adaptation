@@ -627,7 +627,7 @@ family, delay and scenario. Phase 3 selects nothing (A-101); tests and confidenc
 is not the ratio of the means, so both `mae_model` and `mae_vs_zero` are given.
 
 
-### 3.3 Phase 4 validation design (approved 2027-01-01, A-113; not carried out yet)
+### 3.3 Phase 4 validation design (approved 2027-01-01, A-113; carried out 2027-01-01, A-117)
 
 Validation data only. "Six configurations" means P0, P1 with the period of the profile, P2, P3 with ADWIN, P3 with Page–Hinkley, and BAAP-v1.
 
