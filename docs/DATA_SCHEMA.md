@@ -978,3 +978,40 @@ EXPERIMENTAL_PROTOCOL §3.2.5.
 | Time (UTC); kind (`start` or `end`); IDs of the runs of this experiment that exist at this moment | |
 
 Off Windows the Windows items are recorded as `not_applicable`. An item that cannot be read is recorded as such.
+
+### 9.14 Runs with limits (Phase 4; A-112, A-116)
+
+Manifest version 2. Code: `persistence/schemas_phase4.py`, `persistence/runs_phase4.py`, `experiments/phase4_storage.py`. Runs of Phase 3
+(manifest version 1) keep their files, rules and reader. Nothing is converted; each reader refuses the other version, an unknown version,
+reason code or event.
+
+| File | Version | Content |
+|---|---|---|
+| `config.json` | 2 | as version 1; `budget` is the resolved budget with `tau_ref_s` and the hash of its calibration; BAAP-v1 with all parameters |
+| `predictions.parquet`, `models.parquet` | 2, 1 | unchanged |
+| `decisions.parquet` | 3 | one row per session; version 2 and: `trigger`, `attempt_idx`, `remaining_deployments`, `remaining_s`, `next_cost_s`, `sessions_since_attempt`, `skill_recent`, `skill_reference`, `deterioration`, `cost_fraction`, `threshold`, `alarm`, `no_evidence_cause` |
+| `budget_events.parquet` | 2 | version 1 and: `reason`, `attempt_idx`, `supplied_cost_s`, `charge_basis`, `overrun_s`, `uncertainty_s`. First event: `WORKER_STARTED` |
+| `timings.parquet` | 2 | also `worker_start`, `warm_up_fit` and `evaluation`; only `candidate_fit` is charged |
+| `events.parquet` | 2 | derived from `decisions` and `budget_events` alone; also `CANDIDATE_REJECTED` |
+| `attempts.parquet` | 1 | one row per started candidate fit: `attempt_id`, `attempt_idx`, `stream_id`, `symbol`, `family`, `policy`, `profile`, `delay`, `origin_idx`, `origin_date`, `trigger`, `current_version`, `candidate_version`, `training_sha256`, `admitted`, `est_cost_s`, `remaining_deployments_before`, `remaining_s_before`, `worker_started`, `outcome`, `timeout_kind`, `error`, `charged_s`, `charge_basis`, `uncertainty_s`, `overrun_s`, `before_fit_s`, `after_fit_s`, `detected_after_deadline_s`, `stop_latency_s`, `holdout_first_origin_idx`, `holdout_last_origin_idx`, `holdout_n`, `holdout_mae_candidate`, `holdout_mae_current`, `holdout_skill_candidate`, `evaluation_s`, `accepted`, `deployed`, `result`, `remaining_deployments_after`, `remaining_s_after` |
+| `timing_trace.json` | `bama.timing_trace/1` | every measured time that can influence a decision, in full precision: calibration, worker starts, initial fit, attempts, order of events, and a hash over the content |
+| `metrics.json` | 2 | blocks as version 1; `updates` with every Phase 4 outcome |
+| `compliance.json` | 1 | see below |
+| `ground_truth_ref.json` | 1 | synthetic streams only, unchanged |
+
+A failed run holds `config.json` and, if the initial fit was made, a trace with `complete: false`. The key field `profile` is `strict`,
+`moderate`, `relaxed` or `custom<label>`. An `attempt_id` is `<stream_id>:a<number>`.
+
+**`compliance.json`**: `allocated`, `used`, `remaining` (deployments, charged seconds), `share_of_time_used`, `counts` (attempts, timeouts,
+failed fits, worker crashes, invalid answers, rejected candidates, sessions blocked by each limit, worker starts), `overrun_s`, `max_overrun_s`,
+`max_termination_overshoot_s` (deadline to confirmed end), `charge_uncertainty_s`, `uncharged_s` by kind, `within` (each limit), `compliant`.
+The time limit counts as respected only if **no** attempt has an overrun; there is no allowance.
+
+**Replay digest** (manifest field `replay_digest`): one hash over all tables, metrics, compliance and the trace. Left out, because a replay
+measures them again: `policy_us`, `since_first_event_s`, `evaluation_s`, `wall_s` of `evaluation` and `run_stream`, and the values derived
+from these. Everything else must be identical in a replay (`experiments/timing_trace.py`). Like the deterministic digests, it depends on the
+PyArrow version.
+
+**Aggregates** (`reporting/budget_tables.py`): `runs.csv` has one row per planned run, `groups.csv` one per comparison block and policy
+configuration, in `aggregates/<experiment>/budget_tables/<hash of the content>/`. Expected, completed, failed and missing runs are counted;
+a group adds up the budgets that its runs were given. Calibrations are in `aggregates/phase4_calibration/`.

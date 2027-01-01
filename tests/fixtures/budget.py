@@ -21,7 +21,8 @@ def budget(k: int = 3, b: float = 8.0, tau: float = 1.0, label: str = "customtes
 
 
 class ScriptedWorker:
-    """``seconds(n, job)`` gives the fit time of candidate ``n`` (1, 2, …), or the name of a failure of ``budget.worker``."""
+    """``seconds(n, job)`` gives the fit time of candidate ``n`` (1, 2, …), or the name of a failure of ``budget.worker``;
+    ``finished_late`` is a fit that ends by itself a quarter of a second after its allowance."""
     alive = False
 
     def __init__(self, warm_up, stream_id, seconds: Callable | None = None, initial_s: float = INITIAL_S):
@@ -49,7 +50,10 @@ class ScriptedWorker:
             self.n += 1
             what = self.seconds(self.n, job)
         outcome, model, error, kind = W.COMPLETED, None, None, None
-        if type(what) is str:
+        if what == W.FINISHED_LATE:
+            outcome, error, kind = W.TIMEOUT, "the fit ended after its allowance", W.FINISHED_LATE
+            t["t_end"] = start + allowance_s + 0.25
+        elif type(what) is str:
             outcome, error = what, "made up"
             if what == W.FIT_CRASH:
                 t |= {"t_detected": start + 0.5, "t_stopped": start + 0.5}

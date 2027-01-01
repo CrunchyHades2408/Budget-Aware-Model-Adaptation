@@ -16,7 +16,7 @@ from budget_adaptation.experiments.phase4_config import CONFIGURATIONS, load_pha
 from budget_adaptation.experiments.runner import RunError, run_stream
 from budget_adaptation.experiments.storage import rows_of
 from budget_adaptation.models.holdout import absolute_errors, split_holdout
-from budget_adaptation.persistence.schemas import DECISIONS_V3
+from budget_adaptation.persistence.schemas_phase4 import DECISIONS_V3
 from budget_adaptation.persistence.tables import validate_columns
 from budget_adaptation.policies.base import NoRetraining, PolicyContext
 from budget_adaptation.policies.periodic import PeriodicRetraining

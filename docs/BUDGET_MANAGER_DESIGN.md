@@ -439,3 +439,6 @@ files; this is separation in the code, not a sandbox (A-111).
 The timing trace holds the calibration, the initial fit time and, for every attempt, the session, allowance, estimate, charge, charging
 basis and outcome, with full precision and a hash. A replay manager with the same six methods takes these values from the trace. It has
 no clock and no worker (A-110).
+
+**Records (M4e):** DATA_SCHEMA §9.14. Compliance per run is calculated from the stored tables by `evaluation/compliance.py`, not taken from
+the manager. Replay: `experiments/timing_trace.py` uses this same manager and replaces only the worker.

@@ -2,6 +2,13 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Phase 4 M4e: records, compliance, replay, aggregates] — 2027-01-01
+- **A-116:** runs with limits are stored with manifest version 2 (DATA_SCHEMA §9.14). The Phase 3 schemas, reader, writer, tables and their code
+  fingerprint are unchanged.
+- New: `persistence/schemas_phase4.py`, `runs_phase4.py`, `evaluation/metrics_phase4.py`, `compliance.py`, `experiments/phase4_storage.py`,
+  `timing_trace.py` (trace and replay), `phase4_validation.py` (driver of the M4f experiments), `reporting/budget_tables.py`,
+  `scripts/phase4_check_tables.py` (independent check of the tables).
+
 ## [Phase 4 M4d: BAAP-v1 and candidate acceptance] — 2027-01-01
 - `policies/baap.py`, `models/holdout.py`, `configs/baap_v1.yaml`, `experiments/phase4_config.py`: BAAP-v1 with the approved starting values.
 - `experiments/updates.py`, `runner.py`: the estimate reaches `admit`; a policy with an acceptance test is asked before the deployment; runs with

@@ -39,7 +39,8 @@ from ..budget.records import EnforcedState
 from ..features.core import FEATURES
 from ..feedback.tracker import REVEALED
 from ..models.forecaster import FittedModel, ModelSpec
-from ..persistence.schemas import DECISIONS, DECISIONS_V2, DECISIONS_V3
+from ..persistence.schemas import DECISIONS, DECISIONS_V2
+from ..persistence.schemas_phase4 import DECISIONS_V3
 from ..persistence.tables import TableSchema
 from ..policies.baap import AttemptView, BudgetAwareContext, BudgetView
 from ..policies.base import RETRAIN, WAIT, NoRetraining, Policy, PolicyContext, PolicyDecision
