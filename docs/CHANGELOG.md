@@ -5,6 +5,8 @@ All meaningful code, schema, research-design and documentation changes. Dates ar
 ## [Version 1: correction of the repeats step] — 2027-01-02
 - **A-124:** `scripts/version1_repeats.py` replaces `bama-v1 repeats`; `scripts/version1_resume_check.py` is a read-only check before and after.
   Nothing below `src` or `configs` is changed, so calibrations, runs and the frozen execution set stay valid. Tests: `tests/integration/test_version1_repeats.py`.
+- Tests only: one new test read the held `.lock` of an open results folder, which Windows refuses. It now uses `snapshot`, moved from `test_pilot.py` to
+  `tests/fixtures/runs.py`; `contents` refuses a held lock on every system; the lock of the repeats is tested separately.
 
 ## [Version 1: reduced Phases 5 to 7] — 2027-01-02
 - **A-119–A-123:** scope, artificial control and Gate S, seed roles, execution set, statistics. Plan: `docs/VERSION_1_PLAN.md`; open work: `docs/VERSION_2_ROADMAP.md`.

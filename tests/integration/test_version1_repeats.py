@@ -8,6 +8,7 @@ import pytest
 
 from budget_adaptation.experiments.phase4_storage import run_and_store_enforced
 from budget_adaptation.experiments.pilot import PLAN
+from budget_adaptation.persistence import runs as R
 from budget_adaptation.persistence.runs import ResultsFolder
 from budget_adaptation.reporting.aggregates import AggregateError, ExpectedMatrix, ExpectedRun
 from budget_adaptation.reporting.environment import experiment_folder
@@ -15,7 +16,7 @@ from budget_adaptation.utils.paths import repo_root
 from budget_adaptation.version1 import driver as D
 from budget_adaptation.version1 import plan as P
 from tests.fixtures.phase4 import arguments, make_stream, scripted
-from tests.fixtures.runs import contents, short_folder
+from tests.fixtures.runs import contents, enter, short_folder, snapshot
 
 sys.path.insert(0, str(repo_root() / "scripts"))
 import version1_repeats as S  # noqa: E402
@@ -196,10 +197,14 @@ def check(case, *more, total=4):
 
 
 def test_the_check_before_and_after_the_repeats(case, tmp_path):
-    before = contents(case.results.root)
+    before = snapshot(case.results)                         # the folder is open: every file, and size and time of the held .lock
+    assert ".lock" in before and sum(n.endswith("/manifest.json") for n in before) == 4
     code, text = check(case, "--snapshot", tmp_path / "s.json")
-    assert code == 0 and "0 problems" in text and "stored    4" in text and contents(case.results.root) == before
-    case.repeats()
+    assert code == 0 and "0 problems" in text and "stored    4" in text and snapshot(case.results) == before
+    first = case.repeats()
+    after, new = snapshot(case.results), {r.run_id for r in D.runs_of(case.results.root, D.REPEATS)}
+    assert {n: after.get(n) for n in before} == before and first["completed"] == len(new) == 2
+    assert all(n.split("/")[0] in new or n.startswith(f"aggregates/{D.REPEATS}/") for n in after.keys() - before.keys())
     code, text = check(case, "--against", tmp_path / "s.json")
     assert code == 0 and "changed or missing now: 0" in text and "'repeat runs': 2" in text
     code, text = check(case)                                # as a check before the repeats, remains are a problem
@@ -219,3 +224,57 @@ def test_the_check_notices_a_missing_and_a_damaged_run(case, tmp_path):
     path = case.first() / "metrics.json"
     path.write_bytes(path.read_bytes() + b" ")
     assert "damaged" in check(case)[1]
+
+
+# ------------------------------------------------------------------ the lock, apart from the contents
+def refused(case):
+    return f"another process writes to {case.results.root}"
+
+
+def test_the_lock_is_held_during_the_repeats_and_released_after_them(monkeypatch):
+    seen = []
+    with short_folder() as root:
+        with ResultsFolder(root / "r") as results:
+            case = Case(results, monkeypatch)
+            store = D.run_and_store_enforced
+
+            def watched(*a, **k):
+                seen.append(enter(results.root))
+                return store(*a, **k)
+            monkeypatch.setattr(D, "run_and_store_enforced", watched)
+            case.repeats()
+            seen.append(enter(results.root))                # still held after the repeats, until the folder is closed
+            held = snapshot(results)
+        assert seen == [refused(case)] * 3 and enter(results.root) == "entered"
+        after = contents(results.root)                      # released: every file is readable, .lock included
+        assert after.pop(".lock") == b"" and held.pop(".lock") == (results.root / ".lock").stat().st_mtime_ns and after == held
+
+
+def test_the_lock_is_released_after_refused_repeats(monkeypatch):
+    with short_folder() as root:
+        with pytest.raises(D.DriverError, match="not stored"), ResultsFolder(root / "r") as results:
+            case = Case(results, monkeypatch)
+            shutil.move(case.first(), root / "elsewhere")
+            case.repeats()
+        assert enter(root / "r") == "entered" and contents(root / "r")[".lock"] == b""
+
+
+def test_a_held_lock_cannot_be_read_on_any_system_and_nothing_else_is_excused(case):
+    """The failure of 2 January 2027 on Windows: ``contents`` of an open results folder. Linux alone would have allowed it."""
+    with pytest.raises(PermissionError) as e:
+        contents(case.results.root)
+    assert e.value.errno == 13 and (e.value.filename is None or e.value.filename.endswith(".lock"))
+    before = snapshot(case.results)
+    other = case.first() / ".lock"                          # any other held file is an error also for the snapshot
+    with other.open("ab") as f:
+        f.seek(0)
+        R._lock(f.fileno())
+        try:
+            with pytest.raises(PermissionError):
+                snapshot(case.results)
+        finally:
+            f.seek(0)
+            R._unlock(f.fileno())
+    assert snapshot(case.results) != before                 # the new file is noticed
+    other.unlink()
+    assert snapshot(case.results) == before

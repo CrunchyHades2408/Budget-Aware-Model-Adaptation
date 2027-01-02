@@ -7,9 +7,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import subprocess
-import sys
-from pathlib import Path
 
 import pytest
 
@@ -23,7 +20,7 @@ from budget_adaptation.reporting import environment as E
 from budget_adaptation.reporting import generations as G
 from budget_adaptation.reporting import summary as S
 from budget_adaptation.streams import load_real_streams, synthetic_stream
-from tests.fixtures.runs import contents, short_folder
+from tests.fixtures.runs import contents, enter, short_folder, snapshot
 from tests.fixtures.streams import SYMBOLS, small_synthetic
 from tests.integration.test_drift_updates import loud
 from tests.integration.test_model_updates import failing
@@ -71,24 +68,6 @@ def results():
 
 def go(results, streams, runs=RUNS, experiment_id="pilot", **k):
     return P.carry_out(results, CONFIG, streams, runs, experiment_id=experiment_id, **k)
-
-
-def snapshot(results) -> dict[str, bytes | int]:
-    """Every file of an open results folder with its bytes; for ``.lock`` of the folder itself its size and file time.
-
-    The fixture holds the lock of the results folder during the whole test. Windows locks a byte of ``.lock`` against
-    every other handle, this process included, so its bytes cannot be read then. Only this one path is treated
-    differently; it is not left out, and any other file that cannot be read is an error. The file is always empty, so
-    size and time describe it completely. That the lock itself works is tested separately below.
-    """
-    lock = results.root / R._LOCK
-    results.require_lock()
-    out: dict[str, bytes | int] = {
-        p.relative_to(results.root).as_posix(): p.read_bytes()
-        for p in sorted(results.root.rglob("*")) if p.is_file() and p != lock}
-    state = lock.stat()
-    assert state.st_size == 0
-    return {**out, ".lock": state.st_mtime_ns}
 
 
 def test_a_complete_experiment(results, streams):
@@ -157,26 +136,6 @@ def test_every_column_of_the_report_shows_its_own_value():
 
 
 # ------------------------------------------------------------------ the lock during and after a pilot
-ENTER = """
-import sys
-from budget_adaptation.persistence.runs import ResultsFolder, StorageError
-try:
-    with ResultsFolder(sys.argv[1]):
-        print("entered")
-except StorageError as e:
-    print(e)
-"""
-
-
-def enter(root) -> str:
-    """What a second process gets when it opens the results folder."""
-    source = Path(P.__file__).resolve().parents[2]
-    p = subprocess.run([sys.executable, "-B", "-c", ENTER, str(root)], capture_output=True, text=True,
-                       env={**os.environ, "PYTHONPATH": str(source)})
-    assert p.returncode == 0, p.stderr
-    return p.stdout.strip()
-
-
 def test_the_lock_is_held_during_a_pilot_and_released_after_it(streams, monkeypatch):
     """``snapshot`` does not read ``.lock``; this test shows that nothing is hidden by that."""
     seen, original = [], P.run_and_store
