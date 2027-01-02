@@ -83,4 +83,4 @@ def _init(policy):
     kind = type(policy)
     return {NoRetraining: lambda: {}, PeriodicRetraining: lambda: {"period": policy.period},
             ErrorThreshold: lambda: {"tau_e": policy.tau_e, "n_e": policy.n_e}, BaapPolicy: lambda: {"params": policy.params},
-            }.get(kind, lambda: {"detector": policy.detector, "params": dict(policy.params)})()
+            }.get(BaapPolicy if isinstance(policy, BaapPolicy) else kind, lambda: {"detector": policy.detector, "params": dict(policy.params)})()

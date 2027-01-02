@@ -79,6 +79,18 @@ abstraction is left to Phase 2/3, where the feedback tracker consumes `features.
 | `utils` | Logging, timing, environment capture, hashing, seeding | `capture_environment()`, `stable_hash()` (P1); `experiment_environment()`, `single_thread()` (P3 M2.2, `utils/environment.py`) | — |
 | `dashboard/` (outside the package; Phase 7 only) | Local read-only Streamlit viewer: run selection, filtering, sorting and comparison of persisted runs, plots of engine outputs, export of displayed tables | imports only `persistence.RunReader`/`RunIndex` and reads `results/aggregates` (P7) | compute metrics, fit or predict, run policies, launch experiments, retrain models or execute configurations (A-15); write to `results/`; be imported by the engine |
 
+**Added in Phase 4 (2027-01-01) and Version 1 (2027-01-02); this list completes the table above:**
+
+| Module | Content |
+|---|---|
+| `policies/baap.py`, `models/holdout.py` | BAAP-v1 and its acceptance test (implemented, A-109) |
+| `budget/{records, profiles, calibration, worker, enforcing}.py` | profiles and custom budgets, reference fit times, fit process with deadline, hard limits (A-106–A-108, A-114) |
+| `experiments/{updates, decision_log_v3, phase4_config, phase4_storage, phase4_validation, timing_trace}.py` | update step, decision table 3, configuration, storage, driver, replay (A-112–A-116) |
+| `evaluation/{metrics_phase4, compliance}.py`, `persistence/{schemas_phase4, runs_phase4}.py`, `reporting/budget_tables.py` | metrics and compliance of runs with limits, their files and tables |
+| `version1/{plan, driver, measures, statistics, tables, figures, cli}.py` | reduced Phase 5 experiments, Gate S, execution set, statistics, tables, figures and the command `bama-v1` (A-119–A-123) |
+| `persistence/reader.py` | `RunReader`, the read-only reader (A-16) |
+| `dashboard/{app, views}.py` (outside the package) | read-only Streamlit dashboard; imports the reader and the engine's figure functions only |
+
 Dependency direction (no cycles): `utils` ← `data`/`synthetic` ← `streams` ← `features` ← `feedback`, `models`,
 `drift` ← `policies`, `budget` ← `experiments` ← `evaluation` ← `reporting`. `persistence` is used by
 `experiments`, `evaluation` and `reporting`. The **dashboard depends on `persistence` (read side) only; nothing in

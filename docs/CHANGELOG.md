@@ -2,6 +2,23 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Version 1: reports for the review] — 2027-01-02
+- `docs/VERSION_1_REPORT.md` (generated from the stored tables by `scripts/version1_report.py`), `docs/VERSION_1_ACCEPTANCE.md`, `docs/DEMONSTRATION_GUIDE.md`.
+- `scripts/version1_review_check.py`: read-only facts for the review and the reproduction in a fresh environment. Nothing below `src` or `configs` is changed.
+
+## [Version 1: correction of the repeats step] — 2027-01-02
+- **A-124:** `scripts/version1_repeats.py` replaces `bama-v1 repeats`; `scripts/version1_resume_check.py` is a read-only check before and after.
+  Nothing below `src` or `configs` is changed, so calibrations, runs and the frozen execution set stay valid. Tests: `tests/integration/test_version1_repeats.py`.
+- Tests only: one new test read the held `.lock` of an open results folder, which Windows refuses. It now uses `snapshot`, moved from `test_pilot.py` to
+  `tests/fixtures/runs.py`; `contents` refuses a held lock on every system; the lock of the repeats is tested separately.
+
+## [Version 1: reduced Phases 5 to 7] — 2027-01-02
+- **A-119–A-123:** scope, artificial control and Gate S, seed roles, execution set, statistics. Plan: `docs/VERSION_1_PLAN.md`; open work: `docs/VERSION_2_ROADMAP.md`.
+- New package `version1/` with the command `bama-v1`; `configs/version1/`; `persistence/reader.py`; `dashboard/`; `scripts/version1_deliberate_breaks.py`.
+- `experiments/decision_log_v3.py`: policies whose name begins with `p4_baap_v1_variant_` are checked by the rules of BAAP-v1. No other accepted module, and
+  no approved configuration, is changed.
+- Corrected documents: README, PHASE_STATUS, SOFTWARE_ARCHITECTURE §3, RESEARCH_FORMULATION §3.7.
+
 ## [Phase 4 signed off] — 2027-01-01
 - **A-118:** the user signed off Phase 4 as complete. Documentation only.
 

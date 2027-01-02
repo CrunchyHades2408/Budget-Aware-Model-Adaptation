@@ -20,6 +20,7 @@ from ..streams.predictions import _nullable, _plain
 from .decision_log import DecisionLogError, DecisionRow, _check_diagnostics, decision_table_columns
 from .updates import ATTEMPT_REJECTIONS
 
+VARIANT_PREFIX = "p4_baap_v1_variant_"                    # one change of BAAP-v1 each (Version 1, A-122); checked by the same rules
 VALUES = (("elapsed_sessions", np.int64), ("n_errors", np.int64), ("mae_reference", np.float64), ("mae_recent", np.float64))
 BAAP_VALUES = (("sessions_since_attempt", np.int64), ("skill_recent", np.float64), ("skill_reference", np.float64),
                ("deterioration", np.float64), ("cost_fraction", np.float64), ("threshold", np.float64), ("alarm", np.bool_),
@@ -80,7 +81,7 @@ def decision_table_columns_v3(stream: StreamData, rows: Sequence[DecisionRow], d
     out = decision_table_columns(stream, rows, predictions, delay=delay, policy=policy, config_ref=config_ref, check=_check_row)
     if not len(diagnostics) == len(budget) == len(rows):
         raise DecisionLogError(f"{len(diagnostics)} diagnostics and {len(budget)} budget rows for {len(rows)} decisions")
-    baap = policy == BaapPolicy.name
+    baap = policy == BaapPolicy.name or policy.startswith(VARIANT_PREFIX)
     values = [(BaapDiagnostics() if baap else Diagnostics()) if d is None else d for d in diagnostics]
     revealed_at = Counter((at, version) for at, version, status in
                           zip(predictions["revealed_at_idx"].tolist(), predictions["model_version"],
