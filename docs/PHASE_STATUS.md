@@ -24,6 +24,8 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 
 ## Next gate (2027-01-02): review of Version 1 by the user
 
+All Windows steps of the experiments passed on 2027-01-02. Results: `docs/VERSION_1_REPORT.md`; checklist with open items: `docs/VERSION_1_ACCEPTANCE.md`; demonstration: `docs/DEMONSTRATION_GUIDE.md`.
+
 Plan and acceptance criteria: `docs/VERSION_1_PLAN.md`. What stays open: `docs/VERSION_2_ROADMAP.md`. No phase is accepted before the user's sign-off.
 
 ## Earlier gate: Phase 4 (signed off 2027-01-01, merged into `main` the same day)

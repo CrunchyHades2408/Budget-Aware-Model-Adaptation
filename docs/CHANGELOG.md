@@ -2,6 +2,10 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Version 1: reports for the review] — 2027-01-02
+- `docs/VERSION_1_REPORT.md` (generated from the stored tables by `scripts/version1_report.py`), `docs/VERSION_1_ACCEPTANCE.md`, `docs/DEMONSTRATION_GUIDE.md`.
+- `scripts/version1_review_check.py`: read-only facts for the review and the reproduction in a fresh environment. Nothing below `src` or `configs` is changed.
+
 ## [Version 1: correction of the repeats step] — 2027-01-02
 - **A-124:** `scripts/version1_repeats.py` replaces `bama-v1 repeats`; `scripts/version1_resume_check.py` is a read-only check before and after.
   Nothing below `src` or `configs` is changed, so calibrations, runs and the frozen execution set stay valid. Tests: `tests/integration/test_version1_repeats.py`.
