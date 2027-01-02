@@ -17,7 +17,7 @@ any dashboard). **Part 2, local read-only Streamlit dashboard** = Phase 7 only.
 ## Status categories (A-19)
 
 * **Phase completion:** Phases 0, 1, 2, 3 and 4 completed; Phases 5–7 not completed: Version 1 with reduced scope in progress (A-119).
-* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-123, plus the dated A-35 correction, A-44 amendment, A-49 clarification, A-86 implementation note, A-92 amendment, the clarifications of A-93, A-94 and A-96, the two A-99 clarifications, the A-100 clarification and the implementation notes to A-93–A-96, to A-45, A-85, A-97 and A-99, and to A-97, A-98 and A-99). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
+* **Confirmed decisions:** DECISION_LOG §2 (A-01 … A-124, plus the dated A-35 correction, A-44 amendment, A-49 clarification, A-86 implementation note, A-92 amendment, the clarifications of A-93, A-94 and A-96, the two A-99 clarifications, the A-100 clarification and the implementation notes to A-93–A-96, to A-45, A-85, A-97 and A-99, and to A-97, A-98 and A-99). Delegated: §3 (B-01 … B-11; B-12 approved as A-52).
 * **Pending decisions:** DECISION_LOG §4 (later-phase items: D-12, P-13, P-15, P-17–P-19, P-21, P-22, P-24). Phase 3 entry items D-05, D-11, P-14, P-16, P-20, P-32, P-42–P-44 decided (A-43–A-51). Evidence backlog: §5B (U-01, U-02a–c, U-03, U-06; optional U-04).
 * **Blocked or open verification tasks:** DECISION_LOG §5 (V-01–V-04 NSE validation, corporate actions, holiday
   list; V-05 Yahoo on Windows; V-10 Windows install; …).

@@ -2,6 +2,10 @@
 
 All meaningful code, schema, research-design and documentation changes. Dates are ISO (IST).
 
+## [Version 1: correction of the repeats step] — 2027-01-02
+- **A-124:** `scripts/version1_repeats.py` replaces `bama-v1 repeats`; `scripts/version1_resume_check.py` is a read-only check before and after.
+  Nothing below `src` or `configs` is changed, so calibrations, runs and the frozen execution set stay valid. Tests: `tests/integration/test_version1_repeats.py`.
+
 ## [Version 1: reduced Phases 5 to 7] — 2027-01-02
 - **A-119–A-123:** scope, artificial control and Gate S, seed roles, execution set, statistics. Plan: `docs/VERSION_1_PLAN.md`; open work: `docs/VERSION_2_ROADMAP.md`.
 - New package `version1/` with the command `bama-v1`; `configs/version1/`; `persistence/reader.py`; `dashboard/`; `scripts/version1_deliberate_breaks.py`.
